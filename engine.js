@@ -7,7 +7,7 @@ function day(t,c){const p=parts(t,c);return Date.UTC(p[0],p[1]-1,p[2]);}function
 const pad=n=>String(n).padStart(2,'0'),mod=(a,b)=>(a%b+b)%b;function fmt(v,seconds=false){const s=mod(Math.floor(v*60+1e-6),86400);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+(seconds?':'+pad(s%60):'')}
 function civil(t,c,seconds=false){const p=parts(t,c);return pad(p[3])+':'+pad(p[4])+(seconds?':'+pad(p[5]):'')}
 function rawDay(d,c){const tz=offset(d+12*3600000,c),base=d-tz*3600000;const lon=c.lon+360*Math.round((15*tz-c.lon)/360);return S.rawSchedule(base,{...c,tz,lon});}
-function calculatedSchedule(d,c){const raw=rawDay(d,c),mode=c.globalMode||'strict',r=G.resolve(raw,rawDay(d-D,c),rawDay(d+D,c),c,()=>rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)})),times=r.times.map((t,i)=>Math.ceil(t/M)*M+(c.margin||0)*M+(c.offsets?.[i]||0)*M);if(!(times[0]<r.rise&&r.rise<times[1])||!times.every((t,i)=>!i||t>times[i-1])||times.some(t=>day(t,c)!==d))throw Error('Jadwal tidak valid. Periksa lokasi, zona waktu dan koreksi.');const basis=r.source.includes('reference')?rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)}):raw;return {times,rise:r.rise,d,source:r.source,solarNoon:basis.times[1],duhaRise:basis.duha};}
+function calculatedSchedule(d,c){const raw=rawDay(d,c),mode=c.globalMode||'strict',r=G.resolve(raw,rawDay(d-D,c),rawDay(d+D,c),c,()=>rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)})),times=r.times.map((t,i)=>Math.ceil(t/M)*M+(c.margin||0)*M+(c.offsets?.[i]||0)*M);if(!(times[0]<r.rise&&r.rise<times[1])||!times.every((t,i)=>!i||t>times[i-1])||times.some(t=>day(t,c)!==d))throw Error('Jadwal tidak valid. Periksa lokasi, zona waktu dan koreksi.');const basis=r.source.includes('reference')?rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)}):raw;return {times,rise:r.rise,d,source:r.source,solarNoon:basis.times[1],duhaRise:basis.duha,solarSet:basis.times[3],lowSun:basis.lowSun};}
 const timeApi={day,offset,civil};
 function importTimetable(csv,source,c){return T.make(csv,source,c,timeApi)}
 function compareTimetable(csv,c){return T.compare(T.parse(csv,c,timeApi),d=>calculatedSchedule(d,c))}
@@ -41,7 +41,35 @@ function sunnahWindows(d,c,data=anchors(d,c)){
  }
  return {duha,previousNight:night(yesterday,today),nextNight:night(today,tomorrow)};
 }
+// Solar markers and caution windows for voluntary prayer. Never clock anchors.
+function prayerRestrictions(d,c,data=anchors(d,c)){
+ const t=data.today,imported=t.source.includes('imported'),reference=t.source.includes('reference');
+ const raw=imported?rawDay(d,c):null;
+ const source=imported?'imported-estimate':reference?'reference':'solar-estimate';
+ const noon=imported?raw.times[1]:t.solarNoon,set=imported?raw.times[3]:t.solarSet,low=imported?raw.lowSun:t.lowSun;
+ const down=x=>Math.floor(x/M)*M,up=x=>Math.ceil(x/M)*M;
+ const marker=(id,name,time,origin)=>Number.isFinite(time)&&day(time,c)===d&&time>=data.a[0].t&&time<data.a.at(-1).t?{id,name,available:true,time,ist:state(time,data).ist,source:origin}:{id,name,available:false};
+ function range(id,name,start,end,kind,note){
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||day(start,c)!==d||day(end,c)!==d||start<data.a[0].t||end>=data.a.at(-1).t)return {id,name,available:false,kind,note};
+  return {id,name,available:true,start,end,startIST:state(start,data).ist,endIST:state(end,data).ist,kind,source,note};
+ }
+ const duha=sunnahWindows(d,c,data).duha;
+ const morningEnd=duha.available?duha.start:NaN;
+ // Conservative UI margins, not exact legal boundaries. Respect physical sunset separately from Maghrib.
+ const noonStart=duha.available?duha.end:NaN;
+ const noonEnd=up(Math.max(noon+M,t.times[1]));
+ const sunsetStart=Number.isFinite(low)&&Number.isFinite(set)?down(Math.min(low,set-20*M)):NaN;
+ const sunsetEnd=up(set);
+ const windows=[
+  range('after-fajr','Setelah salat Subuh',t.times[0],morningEnd,'conditional','Mulai setelah benar-benar melaksanakan Subuh, bukan saat azan. Rentang jadwal hanya batas kemungkinan.'),
+  range('sunrise','Saat Matahari terbit',down(t.rise),morningEnd,'solar','Perkiraan dari terbit hingga Matahari cukup tinggi; memakai batas awal Duha.'),
+  range('transit','Sekitar istiwa / zawal',noonStart,noonEnd,'solar','Zona hati-hati; batas awal memakai akhir Duha, akhir tidak sebelum kulminasi lewat. Ada perbedaan pengecualian fikih.'),
+  range('after-asr','Setelah salat Asar',t.times[2],sunsetEnd,'conditional','Mulai setelah benar-benar melaksanakan Asar, bukan saat azan. Rentang jadwal hanya batas kemungkinan.'),
+  range('sunset','Menjelang Matahari terbenam',sunsetStart,sunsetEnd,'solar','Perkiraan: Matahari turun ke 5 derajat atau 20 menit sebelum terbenam, mana yang lebih awal; bukan definisi fikih universal.')
+ ];
+ return {markers:[marker('rise','Matahari terbit (Syuruq)',t.rise,imported?'imported':reference?'reference':'solar'),marker('noon','Kulminasi (Istiwa)',noon,source),marker('set','Matahari terbenam',set,source)],windows,source};
+}
 function month(d,c){const dt=new Date(d),y=dt.getUTCFullYear(),m=dt.getUTCMonth(),first=Date.UTC(y,m,1),last=Date.UTC(y,m+1,1);return Array.from({length:(last-first)/D},(_,i)=>{const d=first+i*D;try{return schedule(d,c)}catch(e){return {d,error:e.message}}});}
 function ics(rows,c,lead){const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);const now=stamp(Date.now()),l=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IST Clock//Calendar v1//ID','CALSCALE:GREGORIAN'];for(const r of rows){if(r.error)continue;r.times.forEach((t,i)=>{l.push('BEGIN:VEVENT','UID:'+t+'-'+i+'@ist-clock.local','DTSTAMP:'+now,'DTSTART:'+stamp(t),'DTEND:'+stamp(t+5*M),'SUMMARY:'+esc('Salat '+S.names[i]),'DESCRIPTION:'+esc('Metode '+r.source[i]+' | '+(r.source[i]==='imported'?'Sumber impor: '+c.timetable.source:'Profil '+P.get(P.normalize(c).profile).label)+' | '+c.name+' | IST '+fmt(S.fixed[i])+' | Verifikasi jadwal setempat.'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc('Salat '+S.names[i]),'TRIGGER:'+ (lead?'-PT'+lead+'M':'PT0M'),'END:VALARM','END:VEVENT')})}l.push('END:VCALENDAR');return l.join('\r\n')+'\r\n';}
 function validate(c){c=P.normalize(c);if(!Number.isInteger(c.ishaInterval)||c.ishaInterval<0||c.ishaInterval>180)throw Error('Interval Isya harus 0–180 menit.');if(!c.name||!Number.isFinite(c.lat)||Math.abs(c.lat)>90||!Number.isFinite(c.lon)||Math.abs(c.lon)>180||!Number.isFinite(c.tz)||c.tz< -12||c.tz>14||![1,2].includes(c.asr)||![c.fajr,c.isha].every(x=>Number.isFinite(x)&&x>=10&&x<=25)||!Number.isInteger(c.margin)||c.margin<0||c.margin>15||!Array.isArray(c.offsets)||c.offsets.length!==5||!c.offsets.every(x=>Number.isInteger(x)&&x>=-15&&x<=15)||!['dark','light','auto'].includes(c.theme)||![-2,-1,0,1,2].includes(c.hijri)||![0,5,10,15].includes(c.lead))throw Error('Pengaturan tidak valid.');if(!G.methods.includes(c.globalMode||'strict')||!Number.isFinite(c.referenceLat??45)||(c.referenceLat??45)<1||(c.referenceLat??45)>45)throw Error('Metode global atau lintang referensi tidak valid.');if(c.zone!=='manual')formatter(c.zone);if(c.timetable){if(c.timetable.location!==T.locationKey(c))throw Error('Nonaktifkan jadwal impor sebelum mengubah lokasi.');c.timetable=importTimetable(c.timetable.csv,c.timetable.source,c);}return c;}
-const api={...S,...P,importTimetable,compareTimetable,calculatedSchedule,timetableHeader:T.HEADER,sunnahWindows,cities,defaults,parts,day,offset,fmt,civil,schedule,anchors,state,month,ics,validate};if(typeof module==='object')module.exports=api;else root.Engine=api;})(globalThis);
+const api={...S,...P,importTimetable,compareTimetable,calculatedSchedule,timetableHeader:T.HEADER,sunnahWindows,prayerRestrictions,cities,defaults,parts,day,offset,fmt,civil,schedule,anchors,state,month,ics,validate};if(typeof module==='object')module.exports=api;else root.Engine=api;})(globalThis);

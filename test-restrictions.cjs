@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('./engine.js');
+let days=0,points=0,windows=0;
+for(const [name,lat,lon,zone,tz] of E.cities){const c={...E.defaults,name,lat,lon,zone,tz,globalMode:'reference'};for(let d=Date.UTC(2026,0,1);d<Date.UTC(2027,0,1);d+=E.DAY){const a=E.anchors(d,c),r=E.prayerRestrictions(d,c,a),duha=E.sunnahWindows(d,c,a).duha;days++;assert.equal(r.markers[0].time,a.today.rise);assert(r.markers.every(m=>m.available));assert.equal(r.windows[1].end,duha.start);assert.equal(r.windows[2].start,duha.end);assert.equal(r.windows[0].kind,'conditional');assert.equal(r.windows[3].kind,'conditional');assert(r.windows[4].end>=a.today.solarSet);for(const w of r.windows){assert(w.available);assert(w.start<w.end);assert(w.startIST<w.endIST);windows++}for(let i=0;i<5;i++){assert.equal(E.state(a.today.times[i],a).ist,E.fixed[i]);points++}}}
+const d=Date.UTC(2026,11,28),c=E.defaults,r=E.prayerRestrictions(d,c);
+const polar={...c,lat:90,lon:0,zone:'manual',tz:0,globalMode:'reference'};assert.equal(E.prayerRestrictions(d,polar).markers[0].source,'reference');assert.throws(()=>E.prayerRestrictions(d,{...polar,globalMode:'strict'}));
+const csv=E.timetableHeader+'\n2026-12-27,04:00,05:30,12:00,15:00,18:00,19:00\n2026-12-28,04:00,05:30,12:00,15:00,18:00,19:00\n2026-12-29,04:00,05:30,12:00,15:00,18:00,19:00';
+const ic=E.validate({...c,timetable:E.importTimetable(csv,'Test fixture',c)}),ir=E.prayerRestrictions(d,ic);assert.equal(ir.markers[0].source,'imported');assert.equal(E.civil(ir.markers[0].time,ic),'05:30');assert.equal(ir.source,'imported-estimate');
+const pc=E.validate({...polar,timetable:E.importTimetable(csv,'Test fixture',polar)});const pr=E.prayerRestrictions(d,pc);assert(!pr.markers[2].available);assert(!pr.windows[4].available);assert(!pr.windows[3].available);
+console.log(JSON.stringify({days,points,windows,markers:r.markers.map(x=>[x.name,E.civil(x.time,c),E.fmt(x.ist)]),example:r.windows.map(x=>[x.name,E.civil(x.start,c),E.civil(x.end,c),E.fmt(x.startIST),E.fmt(x.endIST)]),polar:'PASS',import:'PASS'}));

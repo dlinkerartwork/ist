@@ -29,3 +29,5 @@ jobs:
         run: node test-accuracy.cjs
       - name: Sunnah windows and anchor invariance
         run: node test-sunnah.cjs
+      - name: Solar markers and prayer caution windows
+        run: node test-restrictions.cjs
