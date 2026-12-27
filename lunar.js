@@ -12,16 +12,25 @@ function eventOnDay(d,c,body,direction){
  return null;
 }
 function altitude(body,t,c){const date=new Date(t),obs=observer(c),eq=A.Equator(body,date,obs,true,true);return A.Horizon(date,obs,eq.ra,eq.dec,'normal').altitude}
+// Distinguish origin of lunar vector from local horizon frame.
+function moonAltitudes(t,c){
+ const date=new Date(t),obs=observer(c),top=A.Equator(A.Body.Moon,date,obs,true,true);
+ const geo=A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(date),A.GeoVector(A.Body.Moon,date,true)));
+ return {topocentricGeometric:A.Horizon(date,obs,top.ra,top.dec).altitude,
+ topocentricApparent:A.Horizon(date,obs,top.ra,top.dec,'normal').altitude,
+ geocentricGeometric:A.Horizon(date,obs,geo.ra,geo.dec).altitude,
+ geocentricApparent:A.Horizon(date,obs,geo.ra,geo.dec,'normal').altitude};
+}
 function hilal(d,c){
  validateDate(d);const sunset=eventOnDay(d,c,A.Body.Sun,-1),moonset=eventOnDay(d,c,A.Body.Moon,-1);
  if(sunset===null)return {available:false,moonset,reason:'Tidak ada terbenam Matahari lokal pada tanggal ini.'};
- const date=new Date(sunset),angle=A.MoonPhase(date),height=altitude(A.Body.Moon,sunset,c),elongation=A.AngleFromSun(A.Body.Moon,date);
+ const date=new Date(sunset),angle=A.MoonPhase(date),altitudes=moonAltitudes(sunset,c),height=altitudes.topocentricApparent,elongation=A.AngleFromSun(A.Body.Moon,date);
  const previous=A.SearchMoonPhase(0,date,-35),next=A.SearchMoonPhase(0,date,35);
  const last=previous?.date.getTime()??null,upcoming=next?.date.getTime()??null;
  // Moonset after the selected sunset, not an earlier moonset on the same civil date.
  const following=A.SearchRiseSet(A.Body.Moon,observer(c),-1,date,2),after=following?.date.getTime()??null;
  const crescent=angle<180&&last!==null&&last<=sunset;
- return {available:true,sunset,moonset,moonsetAfter:after,lagMinutes:after!==null&&height>0?(after-sunset)/60000:null,height,elongation,ageHours:last===null?null:(sunset-last)/3600000,previousConjunction:last,nextConjunction:upcoming,phaseAngle:angle,threshold:crescent&&height>=3&&elongation>=6.4,thresholdOnly:true};
+ return {available:true,sunset,moonset,altitudes,moonsetAfter:after,lagMinutes:after!==null&&height>0?(after-sunset)/60000:null,height,elongation,ageHours:last===null?null:(sunset-last)/3600000,previousConjunction:last,nextConjunction:upcoming,phaseAngle:angle,threshold:crescent&&height>=3&&elongation>=6.4,thresholdOnly:true};
 }
 function visibleIntervals(body,start,end,c){
  if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end)return [];
@@ -35,5 +44,5 @@ function eclipses(t,c){
  const begin=s.partial_begin.time.date.getTime(),end=s.partial_end.time.date.getTime(),peak=l.peak.date.getTime(),half=l.sd_partial*60000;
  return {solar:{kind:s.kind,begin,peak:s.peak.time.date.getTime(),end,peakAltitude:s.peak.altitude,obscuration:s.obscuration,visible:visibleIntervals(A.Body.Sun,begin,end,c)},lunar:{kind:l.kind,peak,peakAltitude:altitude(A.Body.Moon,peak,c),partialMinutes:l.sd_partial,totalMinutes:l.sd_total,visible:half>0?visibleIntervals(A.Body.Moon,peak-half,peak+half,c):[],penumbralOnly:!(half>0)}};
 }
-const api={phase,phases,hilal,eclipses};if(typeof module==='object')module.exports=api;else root.Lunar=api;
+const api={phase,phases,hilal,eclipses,moonAltitudes};if(typeof module==='object')module.exports=api;else root.Lunar=api;
 })(globalThis);

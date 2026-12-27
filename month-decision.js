@@ -15,7 +15,7 @@ function measure(d,c,j){
  const r=L.hilal(d,c);if(!r.available)return {name:c.name,lat:c.lat,lon:c.lon,available:false,reason:r.reason};
  const eq=A.Equator(A.Body.Moon,new Date(r.sunset),new A.Observer(c.lat,c.lon,0),true,true);
  const upper=r.height+Math.asin(1737.4/(eq.dist*149597870.7))*180/Math.PI,after=j!==null&&j<=r.sunset&&r.sunset-j<4*D;
- return {name:c.name,lat:c.lat,lon:c.lon,available:true,sunset:r.sunset,height:r.height,elongation:r.elongation,upper,after,mabims:after&&r.height>=3&&r.elongation>=6.4,khgt:after&&r.height>=5&&r.elongation>=8,wujud:after&&upper>0};
+ return {name:c.name,lat:c.lat,lon:c.lon,available:true,sunset:r.sunset,height:r.height,elongation:r.elongation,upper,after,mabims:after&&r.height>=3&&r.elongation>=6.4,khgtHeight:r.altitudes.geocentricGeometric,khgt:after&&r.altitudes.geocentricGeometric>=5&&r.elongation>=8,wujud:after&&upper>0};
 }
 function result(s,length,status,extra={}){return {...s,length,start:length===null?null:s.d+length*D,status,...extra}}
 function region(input,c){

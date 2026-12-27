@@ -24,3 +24,5 @@ Actual reference test output (including KHGT comparison status):
 {"regionalRamadan":"2026-02-19","regionalSyawal":"2026-03-21","khgtRamadan":null,"khgtStatus":"unresolved","khgtRule":"no-sampled-match","alaska":{"name":"Alaska — titik rujukan maklumat 1447","lat":56.81361111111111,"lon":-158.86222222222221,"available":true,"sunset":1771386142092,"height":4.617491373691834,"elongation":8.00327365291624,"upper":4.878447293441644,"after":true,"mabims":true,"khgt":false,"wujud":true},"nzDawn":1771344374290,"wujud":30,"rukyat":"PASS","authority":"PASS","draft":"PASS","rollover":"PASS","polar":"PASS"}
 ```
 Published KHGT Ramadan date is 2026-02-18. An unresolved result is a validation gap, not a competing calendar date.
+
+Research correction: KHGT now uses geocentric geometric altitude rather than the previous topocentric apparent value. See [UNIVERSAL-STANDARD.md](UNIVERSAL-STANDARD.md). Prior unresolved output is historical. Geographic search remains coarse and experimental.

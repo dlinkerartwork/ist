@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),E=require('./engine.js'),W=require('.
 const c=E.defaults,seed={start:'2026-01-20',year:1447,month:8},iso=t=>t===null?null:new Date(t).toISOString().slice(0,10);
 const r=M.decide({...seed,method:'mabims',region:'indonesia'},c);assert.equal(r.rows.length,13);assert.equal(r.matched,0);assert.equal(iso(r.start),'2026-02-19');
 const eid=M.decide({start:'2026-02-19',year:1447,month:9,method:'mabims',region:'indonesia'},c);assert.equal(iso(eid.start),'2026-03-21');
-const k=M.decide({...seed,method:'khgt'},c);assert(k.status==='unresolved'||iso(k.start)==='2026-02-18');if(k.status==='unresolved')assert.equal(k.start,null);else assert(k.matched>0);
+const k=M.decide({...seed,method:'khgt'},c);assert.equal(iso(k.start),'2026-02-18');assert.equal(k.rule,'PKG2-sample');assert(k.matched>0);
 const w=M.decide({...seed,method:'wujud'},c);assert.equal(w.length,30);
 const a=M.decide({...seed,method:'authority',officialDate:'2026-02-19',source:'Kemenag reference'},c);assert.equal(a.status,'reported');assert.equal(a.length,30);assert.equal(W.parseStarts(M.draft(a)).length,2);
 for(const [outcome,length] of [['seen',29],['not-seen',30],['pending',null]]){const r=M.decide({...seed,method:'rukyat',outcome,source:'Synthetic report'},c);assert.equal(r.length,length);if(length===null)assert.throws(()=>M.draft(r))}

@@ -41,3 +41,5 @@ jobs:
         run: node test-month-decision.cjs
       - name: Special worship, fasting and eclipse windows
         run: node test-special-worship.cjs
+      - name: Universal standard research audit
+        run: node test-universal-research.cjs

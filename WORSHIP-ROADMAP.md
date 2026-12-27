@@ -18,3 +18,5 @@ Month-decision prototype: [MONTH-DECISION.md](MONTH-DECISION.md). Full geographi
 Special worship prototype added in [SPECIAL-WORSHIP.md](SPECIAL-WORSHIP.md); local mosque schedules, official Saudi feed, independent eclipse validation, native fasting alerts and Android remain pending.
 
 Android source and debug build workflow added; see [ANDROID.md](ANDROID.md). Physical UAT and native background alarms pending.
+
+Research priority before native alarms: [UNIVERSAL-STANDARD.md](UNIVERSAL-STANDARD.md). No final universal worship policy or mode yet.
