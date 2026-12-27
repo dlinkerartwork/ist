@@ -1,0 +1,64 @@
+{
+  "name": "ist-clock",
+  "version": "1.0.0",
+  "description": "IST Clock v1 - Islamic Solar Time",
+  "author": "dlinkerartwork",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs",
+    "desktop:smoke": "electron . --ist-smoke",
+    "build:windows": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.dlinkerartwork.ist",
+    "productName": "IST Clock",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "desktop/preload.cjs",
+      "desktop/alarm.cjs",
+      "index.html",
+      "style.css",
+      "app.js",
+      "engine.js",
+      "solar.js",
+      "global.js",
+      "profiles.js",
+      "timetable.js",
+      "manifest.json",
+      "icon-192.png",
+      "icon-512.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon-512.png",
+      "signAndEditExecutable": false,
+      "artifactName": "IST-Clock-v1-Windows-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "IST Clock",
+      "runAfterFinish": true
+    }
+  }
+}

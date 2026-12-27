@@ -1,0 +1,58 @@
+'use strict';
+const {app,BrowserWindow,Tray,Menu,Notification,ipcMain,nativeImage,shell,session,powerMonitor}=require('electron');
+const path=require('node:path'),{pathToFileURL}=require('node:url');
+const {createAlarm}=require('./alarm.cjs');
+const E=require('../engine.js');
+const entry=path.join(__dirname,'..','index.html'),entryURL=pathToFileURL(entry).href;
+const iconPath=path.join(__dirname,'..','icon-192.png');
+let win=null,tray=null,quitting=false,timer=null,notifications=new Set(),currentCfg=null;
+const smoke=process.argv.includes('--ist-smoke');
+const scheduler=createAlarm({notify:showAlarm});
+function showAlarm(event){
+ if(Notification.isSupported()){const n=new Notification({title:event.title,body:event.body,icon:iconPath,silent:false});notifications.add(n);n.on('close',()=>notifications.delete(n));n.on('failed',()=>notifications.delete(n));n.on('click',()=>{notifications.delete(n);show()});n.show();}
+ if(win&&!win.isDestroyed())win.webContents.send('ist:alarm',event);
+}
+function show(){if(!win||win.isDestroyed())createWindow();win.show();if(win.isMinimized())win.restore();win.focus()}
+function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame?.url!==entryURL)throw Error('Untrusted IPC sender')}
+function login(){return process.platform==='win32'&&app.isPackaged&&app.getLoginItemSettings({args:['--tray']}).openAtLogin}
+function refreshMenu(){if(!tray)return;tray.setContextMenu(Menu.buildFromTemplate([
+ {label:'Buka IST Clock',click:show},
+ {label:'Mulai saat masuk Windows',type:'checkbox',enabled:process.platform==='win32'&&app.isPackaged,checked:login(),click:item=>{app.setLoginItemSettings({openAtLogin:item.checked,args:['--tray']});refreshMenu()}},
+ {label:'Tes notifikasi',click:()=>showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'})},
+ {type:'separator'},{label:'Keluar sepenuhnya',click:()=>app.quit()}
+ ]))}
+function createWindow(){
+ win=new BrowserWindow({title:'IST Clock v1',width:520,height:850,minWidth:360,minHeight:480,show:false,autoHideMenuBar:true,backgroundColor:'#0b1626',icon:iconPath,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
+ win.webContents.setWindowOpenHandler(({url})=>{try{const u=new URL(url);if(u.protocol==='https:')void shell.openExternal(u.href).catch(()=>{});}catch{}return {action:'deny'}});
+ win.webContents.on('will-navigate',(e,url)=>{if(url!==entryURL)e.preventDefault()});
+ win.webContents.on('will-attach-webview',e=>e.preventDefault());
+ win.on('close',e=>{if(!quitting&&!smoke){e.preventDefault();win.hide()}});
+ win.on('closed',()=>{win=null});
+ win.webContents.on('did-fail-load',(_e,code,desc,_url,main)=>{if(smoke&&main){console.error(code,desc);app.exit(1)}});
+ win.loadFile(entry).catch(e=>{console.error(e);if(smoke)app.exit(1)});
+ if(smoke){
+  const deadline=setTimeout(()=>{console.error('smoke timeout');app.exit(1)},20000);
+  win.webContents.once('did-finish-load',async()=>{try{
+   const ok=await win.webContents.executeJavaScript("Boolean(window.istDesktop && document.getElementById('clock') && window.Engine && Engine.fixed.join(',')==='240,720,900,1080,1140' && !document.getElementById('error').textContent)");
+   if(!ok)throw Error('Renderer smoke assertion failed');
+   console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
+  }catch(e){console.error(e);app.exit(1)}});
+ }else if(!process.argv.includes('--tray'))win.once('ready-to-show',()=>win?.show());
+}
+if(!app.requestSingleInstanceLock()){app.quit()}else{
+ app.on('second-instance',()=>{if(app.isReady())show()});
+ app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer)});
+ app.on('window-all-closed',()=>{if(smoke)app.quit()});
+ app.whenReady().then(()=>{
+  if(process.platform==='win32')app.setAppUserModelId('com.dlinkerartwork.ist');
+  session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
+  session.defaultSession.setPermissionCheckHandler(()=>false);
+  // All local app files remain offline. External links are opened outside Electron.
+  session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_details,callback)=>callback({cancel:true}));
+  ipcMain.handle('ist:sync',(e,cfg)=>{trusted(e);if(!cfg||typeof cfg!=='object'||JSON.stringify(cfg).length>130000)throw Error('Invalid settings');currentCfg=E.validate({...E.defaults,...cfg});scheduler.configure(currentCfg);return true});
+  ipcMain.handle('ist:test',e=>{trusted(e);showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'});return Notification.isSupported()});
+  ipcMain.handle('ist:status',e=>{trusted(e);return {supported:Notification.isSupported(),autostart:login()}});
+  if(!smoke){const icon=nativeImage.createFromPath(iconPath);if(icon.isEmpty())throw Error('Tray icon missing');tray=new Tray(icon.resize({width:20,height:20}));tray.setToolTip('IST Clock v1');tray.on('double-click',show);refreshMenu();timer=setInterval(()=>scheduler.tick(),1000);powerMonitor.on('resume',()=>scheduler.tick())}
+  createWindow();
+ }).catch(e=>{console.error(e);app.exit(1)});
+}
