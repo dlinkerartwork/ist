@@ -49,3 +49,5 @@ The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGI
 ## Integrated worship roadmap
 
 See [WORSHIP-ROADMAP.md](WORSHIP-ROADMAP.md) for daily markers, Hijri calendar and imported month starts, events, fasting guide and qibla. Offline lunar astronomy and basic eclipse predictions are implemented in [LUNAR.md](LUNAR.md); full regional/global hilal decisions remain pending.
+
+See [MONTH-DECISION.md](MONTH-DECISION.md) for experimental regional and KHGT sampling, wujudul hilal, reported rukyat and authority decisions. No automatic official month determination.

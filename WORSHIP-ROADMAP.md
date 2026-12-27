@@ -12,3 +12,5 @@ Implemented separately in [LUNAR.md](LUNAR.md): offline ephemerides, conjunction
 Pending in v1: independent validation of hilal and eclipse data, full visibility models; MABIMS regional multi-site policy, KHGT global rules, wujudul hilal and rukyat decision workflows; authenticated official calendar feeds; custom Daud tracking; special prayer windows (Eid, Friday, Tarawih with local schedules), eclipse predictions and local visibility; zakat, kurban, hajj detailed rules; calendar exports and optional alarms; Android APK and physical testing. Do not derive a religious month solely from conjunction or estimated phase. No new anchor or product version.
 
 References: https://kemenag.go.id/nasional/penjelasan-kemenag-waktu-imsak-10-menit-sebelum-subuh-3u18r0 and https://bimasislam.kemenag.go.id/artikel/sejarah-dan-perkembangan-kriteria-hilal-mabims-dalam-penentuan-awal-bulan-hijriah . MABIMS thresholds are not implemented yet; actual official determination includes rukyat and authority decision.
+
+Month-decision prototype: [MONTH-DECISION.md](MONTH-DECISION.md). Full geographic coverage and authenticated official feeds pending.

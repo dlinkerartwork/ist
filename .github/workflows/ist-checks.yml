@@ -37,3 +37,5 @@ jobs:
         run: node test-worship.cjs
       - name: Lunar ephemeris and reference phases
         run: node test-lunar.cjs
+      - name: Hijri month decision regression
+        run: node test-month-decision.cjs

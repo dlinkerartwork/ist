@@ -7,7 +7,7 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs && node test-sunnah.cjs && node test-restrictions.cjs && node test-ten-anchors.cjs && node test-worship.cjs && node test-lunar.cjs",
+    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs && node test-sunnah.cjs && node test-restrictions.cjs && node test-ten-anchors.cjs && node test-worship.cjs && node test-lunar.cjs && node test-month-decision.cjs",
     "desktop:smoke": "electron . --ist-smoke",
     "build:windows": "electron-builder --win nsis --x64 --publish never"
   },
@@ -40,7 +40,8 @@
       "worship.js",
       "lunar.js",
       "vendor/astronomy.browser.min.js",
-      "vendor/ASTRONOMY-LICENSE.txt"
+      "vendor/ASTRONOMY-LICENSE.txt",
+      "month-decision.js"
     ],
     "win": {
       "target": [
