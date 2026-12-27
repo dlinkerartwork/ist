@@ -37,7 +37,7 @@ Interpolate monotonically between consecutive valid prayer instants, including I
 
 ## Status
 
-The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGINE.md). Open index.html for a local preview, or serve the repository via localhost or HTTPS for PWA installation. Run `node test-engine.cjs` and `node test-global.cjs`. The global algorithm is experimental; official timetable validation, religious review, installed PWA testing and native installers remain pending. Preserve v1 while iterating.
+The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGINE.md) and [REGIONAL-METHODS.md](REGIONAL-METHODS.md). Regional parameter presets and fixed Isha intervals are available. Open index.html for a local preview, or serve the repository via localhost or HTTPS for PWA installation. Run `node test-engine.cjs` `node test-global.cjs`, and `node test-regional.cjs`. The global algorithm is experimental; official timetable validation, religious review, installed PWA testing and native installers remain pending. Preserve v1 while iterating.
 
 ## References
 
