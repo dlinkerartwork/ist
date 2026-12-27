@@ -1,0 +1,168 @@
+package com.dlinkerartwork.ist;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.hardware.*;
+import android.location.*;
+import android.net.Uri;
+import android.os.*;
+import android.view.*;
+import android.webkit.*;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONObject;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+public class MainActivity extends Activity implements SensorEventListener {
+    private static final String HOST="appassets.androidplatform.net", ENTRY="https://"+HOST+"/assets/index.html", CHANNEL="ist_prayer_foreground";
+    private static final int GPS=11, NOTIFY=12, OPEN=13, SAVE=14;
+    private WebView web;
+    private Handler handler=new Handler(Looper.getMainLooper());
+    private LocationManager locations;
+    private LocationListener listener;
+    private Runnable timeout;
+    private Location measured;
+    private SensorManager sensors;
+    private Sensor rotation;
+    private boolean compass=false,resumed=false;
+    private long lastHeading=0;
+    private ValueCallback<Uri[]> chooser;
+    private String pendingText;
+    private int noticeId=0;
+
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);
+        locations=(LocationManager)getSystemService(LOCATION_SERVICE);
+        sensors=(SensorManager)getSystemService(SENSOR_SERVICE);
+        rotation=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Pengingat salat IST (aplikasi aktif)",NotificationManager.IMPORTANCE_DEFAULT));
+        FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(Color.rgb(11,22,38));
+        web=new WebView(this);frame.addView(web,new FrameLayout.LayoutParams(-1,-1));
+        setContentView(frame);
+        frame.setOnApplyWindowInsetsListener((v,insets)->{
+            if(Build.VERSION.SDK_INT>=30){android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(a.left,a.top,a.right,a.bottom);}
+            else v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        frame.requestApplyInsets();
+        WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setMediaPlaybackRequiresUserGesture(true);
+        WebViewAssetLoader assets=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        web.setWebViewClient(new WebViewClient(){
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
+                Uri u=request.getUrl();
+                if(local(u)){WebResourceResponse r=assets.shouldInterceptRequest(u);if(r!=null)return r;}
+                return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){
+                Uri u=request.getUrl();if(local(u))return false;
+                if(request.isForMainFrame()&&request.hasGesture()&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException ignored){}
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams params){
+                if(chooser!=null)chooser.onReceiveValue(null);chooser=callback;
+                Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
+                try{startActivityForResult(i,OPEN);}catch(ActivityNotFoundException e){chooser.onReceiveValue(null);chooser=null;}
+                return true;
+            }
+            @Override public void onPermissionRequest(PermissionRequest req){req.deny();}
+            @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){cb.invoke(origin,false,false);}
+        });
+        web.addJavascriptInterface(new Bridge(),"ISTAndroid");
+        web.loadUrl(ENTRY);
+    }
+    private boolean local(Uri u){return "https".equals(u.getScheme())&&HOST.equals(u.getHost())&&u.getPort()==-1&&u.getPath()!=null&&u.getPath().startsWith("/assets/");}
+    private void js(String call){if(web!=null&&local(Uri.parse(web.getUrl()==null?"":web.getUrl())))web.evaluateJavascript(call,null);}
+    private void emit(String method,String text){js("window.ISTNative && window.ISTNative."+method+"("+JSONObject.quote(text)+")");}
+    private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
+    private class Bridge {
+        @JavascriptInterface public void requestLocation(){runOnUiThread(()->{
+            if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},GPS);else locate();
+        });}
+        @JavascriptInterface public void startCompass(double lat,double lon){runOnUiThread(()->beginCompass(lat,lon));}
+        @JavascriptInterface public void stopCompass(){runOnUiThread(()->endCompass());}
+        @JavascriptInterface public void requestNotifications(){runOnUiThread(()->{
+            if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFY);else notificationStatus();
+        });}
+        @JavascriptInterface public void notifyPrayer(String title,String text){runOnUiThread(()->{
+            if(!resumed||title==null||text==null||title.length()>160||text.length()>300)return;
+            postNotice(title,text);
+        });}
+        @JavascriptInterface public void saveText(String name,String content,String mime){runOnUiThread(()->{
+            if(pendingText!=null){toast("Penyimpanan lain masih berlangsung.");return;}
+            if(name==null||!name.matches("[A-Za-z0-9_.-]{1,100}")||content==null||content.length()>500000||!(name.endsWith(".csv")||name.endsWith(".ics"))){toast("File ekspor tidak valid.");return;}
+            pendingText=content;
+            Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(name.endsWith(".csv")?"text/csv":"text/calendar").putExtra(Intent.EXTRA_TITLE,name);
+            try{startActivityForResult(i,SAVE);}catch(ActivityNotFoundException e){pendingText=null;toast("Penyimpanan file tidak tersedia.");}
+        });}
+        @JavascriptInterface public void keepScreen(boolean on){runOnUiThread(()->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});}
+        @JavascriptInterface public void ready(boolean ok){if(ok)android.util.Log.i("ISTSmoke","Shared engine ready");}
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants){
+        super.onRequestPermissionsResult(code,permissions,grants);
+        if(code==GPS){if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate();else emit("locationError","Izin lokasi ditolak; gunakan preset/manual.");}
+        if(code==NOTIFY)notificationStatus();
+    }
+    private void stopLocation(){if(timeout!=null){handler.removeCallbacks(timeout);timeout=null;}if(listener!=null){try{locations.removeUpdates(listener);}catch(Exception ignored){}listener=null;}}
+    @SuppressWarnings("MissingPermission") private void locate(){
+        stopLocation();endCompass();boolean fine=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
+        String provider=null;
+        if(fine&&locations.isProviderEnabled(LocationManager.GPS_PROVIDER))provider=LocationManager.GPS_PROVIDER;
+        else if(locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER))provider=LocationManager.NETWORK_PROVIDER;
+        if(provider==null){emit("locationError","Aktifkan layanan lokasi atau gunakan koordinat manual.");return;}
+        try{
+            listener=new LocationListener(){@Override public void onLocationChanged(Location l){stopLocation();measured=l;js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+(l.hasAccuracy()?l.getAccuracy():-1)+")");}};
+            locations.requestSingleUpdate(provider,listener,Looper.getMainLooper());
+            timeout=()->{stopLocation();emit("locationError","Lokasi belum ditemukan. Coba di luar ruangan atau isi manual.");};handler.postDelayed(timeout,20000);
+        }catch(Exception e){stopLocation();emit("locationError","Lokasi tidak tersedia.");}
+    }
+    private void beginCompass(double lat,double lon){
+        endCompass();
+        if(!resumed||rotation==null){emit("compassError","Sensor orientasi tidak tersedia.");return;}
+        if(measured==null||!Double.isFinite(lat)||!Double.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||System.currentTimeMillis()-measured.getTime()>3600000){emit("compassError","Ambil lokasi GPS terbaru lalu simpan sebelum memakai kompas.");return;}
+        float[] distance=new float[1];Location.distanceBetween(lat,lon,measured.getLatitude(),measured.getLongitude(),distance);
+        if(distance[0]>1000||!measured.hasAccuracy()||measured.getAccuracy()>1000){emit("compassError","Kompas memerlukan lokasi fisik yang cukup akurat, bukan kota jarak jauh.");return;}
+        compass=sensors.registerListener(this,rotation,SensorManager.SENSOR_DELAY_UI);if(!compass)emit("compassError","Sensor gagal diaktifkan.");
+    }
+    private void endCompass(){compass=false;if(sensors!=null)sensors.unregisterListener(this);}
+    @Override public void onAccuracyChanged(Sensor sensor,int accuracy){if(compass&&accuracy<SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM)emit("compassError","Akurasi rendah; jauhkan magnet dan kalibrasi perangkat.");}
+    @Override public void onSensorChanged(SensorEvent e){
+        if(!compass||!resumed||measured==null||SystemClock.elapsedRealtime()-lastHeading<200)return;
+        lastHeading=SystemClock.elapsedRealtime();
+        if(e.accuracy<SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM){emit("compassError","Akurasi rendah; kalibrasi perangkat.");return;}
+        float[] r=new float[9],adjusted=new float[9],o=new float[3];
+        SensorManager.getRotationMatrixFromVector(r,e.values);
+        int screen=getWindowManager().getDefaultDisplay().getRotation(),x=SensorManager.AXIS_X,y=SensorManager.AXIS_Y;
+        if(screen==Surface.ROTATION_90){x=SensorManager.AXIS_Y;y=SensorManager.AXIS_MINUS_X;}else if(screen==Surface.ROTATION_180){x=SensorManager.AXIS_MINUS_X;y=SensorManager.AXIS_MINUS_Y;}else if(screen==Surface.ROTATION_270){x=SensorManager.AXIS_MINUS_Y;y=SensorManager.AXIS_X;}
+        if(!SensorManager.remapCoordinateSystem(r,x,y,adjusted))return;SensorManager.getOrientation(adjusted,o);
+        if(Math.abs(o[1])>0.45||Math.abs(o[2])>0.45){emit("compassError","Letakkan ponsel mendatar.");return;}
+        GeomagneticField field=new GeomagneticField((float)measured.getLatitude(),(float)measured.getLongitude(),(float)measured.getAltitude(),System.currentTimeMillis());
+        double heading=(Math.toDegrees(o[0])+field.getDeclination()+360)%360;
+        js("window.ISTNative && window.ISTNative.heading("+heading+")");
+    }
+    private void notificationStatus(){emit("notificationStatus",getSystemService(NotificationManager.class).areNotificationsEnabled()?"Notifikasi Android diizinkan.":"Notifikasi dinonaktifkan di pengaturan Android.");}
+    private void postNotice(String title,String body){
+        if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return;
+        if(!getSystemService(NotificationManager.class).areNotificationsEnabled())return;
+        PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n=new Notification.Builder(this,CHANNEL).setSmallIcon(com.dlinkerartwork.ist.R.drawable.ic_ist).setContentTitle(title).setContentText(body).setContentIntent(pi).setAutoCancel(true).build();
+        getSystemService(NotificationManager.class).notify(++noticeId,n);
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
+        if(request==OPEN&&chooser!=null){chooser.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);chooser=null;}
+        if(request==SAVE){String text=pendingText;pendingText=null;if(uri!=null&&text!=null&&"content".equals(uri.getScheme()))try(OutputStream out=getContentResolver().openOutputStream(uri,"w")){if(out==null)throw new java.io.IOException();out.write(text.getBytes(StandardCharsets.UTF_8));toast("File tersimpan.");}catch(Exception e){toast("Gagal menyimpan file.");}}
+    }
+    @Override protected void onResume(){super.onResume();resumed=true;if(web!=null)web.onResume();}
+    @Override protected void onPause(){resumed=false;endCompass();js("window.ISTNative && window.ISTNative.compassError('Kompas dijeda; aktifkan kembali.')");stopLocation();if(web!=null)web.onPause();super.onPause();}
+    @Override public void onBackPressed(){js("if(document.getElementById('dialog').open){document.getElementById('dialog').close()}else{openTab('home')}");}
+    @Override protected void onDestroy(){stopLocation();endCompass();if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}if(web!=null){web.removeJavascriptInterface("ISTAndroid");web.destroy();web=null;}super.onDestroy();}
+}

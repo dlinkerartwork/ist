@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.dlinkerartwork.ist'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.dlinkerartwork.ist'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets { main { assets.srcDir(layout.buildDirectory.dir('generated/istAssets')) } }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+// Single canonical copy of the shared engine; no manually duplicated JS.
+def syncIstAssets = tasks.register('syncIstAssets', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html','style.css','app.js','solar.js','global.js','profiles.js','timetable.js','engine.js','worship.js','lunar.js','month-decision.js','special-worship.js','manifest.json','icon-192.png','icon-512.png','vendor/astronomy.browser.min.js','vendor/ASTRONOMY-LICENSE.txt'
+    }
+    into layout.buildDirectory.dir('generated/istAssets')
+    doLast { if (!file(layout.buildDirectory.file('generated/istAssets/index.html')).exists()) throw new GradleException('IST assets missing') }
+}
+tasks.named('preBuild').configure { dependsOn(syncIstAssets) }

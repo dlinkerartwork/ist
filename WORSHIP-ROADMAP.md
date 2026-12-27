@@ -16,3 +16,5 @@ References: https://kemenag.go.id/nasional/penjelasan-kemenag-waktu-imsak-10-men
 Month-decision prototype: [MONTH-DECISION.md](MONTH-DECISION.md). Full geographic coverage and authenticated official feeds pending.
 
 Special worship prototype added in [SPECIAL-WORSHIP.md](SPECIAL-WORSHIP.md); local mosque schedules, official Saudi feed, independent eclipse validation, native fasting alerts and Android remain pending.
+
+Android source and debug build workflow added; see [ANDROID.md](ANDROID.md). Physical UAT and native background alarms pending.

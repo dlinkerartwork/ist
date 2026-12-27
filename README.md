@@ -53,3 +53,5 @@ See [WORSHIP-ROADMAP.md](WORSHIP-ROADMAP.md) for daily markers, Hijri calendar a
 See [MONTH-DECISION.md](MONTH-DECISION.md) for experimental regional and KHGT sampling, wujudul hilal, reported rukyat and authority decisions. No automatic official month determination.
 
 See [SPECIAL-WORSHIP.md](SPECIAL-WORSHIP.md) for special prayer guides, Eid/fitrah/qurban, Saudi Hajj dates, fasting plan export and eclipse visibility estimates.
+
+Android development build: [ANDROID.md](ANDROID.md). Native Java/WebView shell, bundled IST assets, debug APK CI. Background alarm and production signing pending.
