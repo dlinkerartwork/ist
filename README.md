@@ -1,0 +1,47 @@
+# IST Clock — Islamic Solar Time
+
+**Version: v1 (development; no version bump or release tag without owner approval).**
+
+IST is an experimental local time display anchored to prayer times. It is not a replacement for UTC, a device system clock, or an official religious timetable.
+
+## Fixed IST anchors
+
+| Prayer | IST |
+| --- | --- |
+| Fajr / Subuh | 04:00 |
+| Dhuhr / Zuhur | 12:00 |
+| Asr / Asar | 15:00 |
+| Maghrib / Magrib | 18:00 |
+| Isha / Isya | 19:00 |
+
+Interpolate monotonically between consecutive valid prayer instants, including Isha to next day's Fajr. IST units are elastic; UTC timestamps remain the canonical values for alarms, calendars and storage. IST is local, not simultaneous worldwide.
+
+## Global support — proposed design
+
+- Ordinary locations: compute solar events for latitude, longitude, date and configurable local prayer calculation method; support IANA time zones, DST and manual offsets.
+- High latitudes with sunrise and sunset but missing twilight: support explicitly selected angle-based night fraction, one-seventh night, or an approved local timetable. Use actual adjacent sunset/sunrise instants; verify that Isha precedes next Fajr.
+- Polar day/night or missing other required events: support a selected reference latitude/city or a locally approved timetable. No silent fallback; display the method and mark estimated anchors. Exact pole/reference rules require separate validation and religious review.
+- Offer regional profiles, Asr shadow factor, per-prayer offsets and official schedule override. Do not claim that one method is universally accepted.
+- If no valid ordered five-prayer schedule exists, show unavailable rather than fabricate times.
+- Location and calculation profile changes may shift displayed IST. Keep system time and local civil date visible; travel/DST/date-line edge cases must be tested.
+- Aim for offline operation with locally stored settings and configurable language.
+
+## Acceptance criteria
+
+- All five valid anchors map exactly to their fixed IST labels.
+- Strictly monotonic interpolation across consecutive days for a fixed location/profile, including DST transitions.
+- Test equator, both hemispheres, extreme latitudes, polar seasons, UTC+14/UTC-12 and fractional time zones.
+- Distinguish observed/calculated, estimated, and authority-provided times; reject overlapping or missing anchors.
+- Cross-check against published local prayer schedules before claiming accuracy.
+- Windows and Android installable PWA first; native installers and background alarms require device testing.
+
+## Status
+
+Repository initialization and design only. Existing prototype source is not yet imported. Global estimation methods are not implemented or religiously validated. Preserve v1 while iterating.
+
+## References
+
+- [Prayer Times Calculation](https://praytimes.org/docs/calculation)
+- [International Astronomical Center — high latitude prayer times](https://astronomycenter.net/latitude.html?l=en)
+- [Fiqh Council of North America — Fajr and Isha](https://fiqhcouncil.org/the-suggested-calculation-method-for-fajr-and-isha/)
+- [Kemenag prayer timetable](https://sihat.kemenag.go.id/jadwal-salat)
