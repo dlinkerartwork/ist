@@ -1,0 +1,29 @@
+name: IST v1 checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check sw.js
+          node --check timetable.js
+      - name: Core regression
+        run: node test-engine.cjs
+      - name: Global regression
+        run: node test-global.cjs
+      - name: Regional regression
+        run: node test-regional.cjs
+      - name: Reference accuracy and import
+        run: node test-accuracy.cjs
