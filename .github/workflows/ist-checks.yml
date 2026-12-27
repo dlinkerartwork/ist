@@ -27,3 +27,5 @@ jobs:
         run: node test-regional.cjs
       - name: Reference accuracy and import
         run: node test-accuracy.cjs
+      - name: Sunnah windows and anchor invariance
+        run: node test-sunnah.cjs

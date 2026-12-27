@@ -37,7 +37,7 @@ Interpolate monotonically between consecutive valid prayer instants, including I
 
 ## Status
 
-The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGINE.md) and [REGIONAL-METHODS.md](REGIONAL-METHODS.md). Regional parameter presets and fixed Isha intervals are available. Open index.html for a local preview, or serve the repository via localhost or HTTPS for PWA installation. Run `node test-engine.cjs` `node test-global.cjs`, and `node test-regional.cjs`. CSV timetable import and an initial official-schedule comparison are available; see [ACCURACY.md](ACCURACY.md). Windows desktop shell and unsigned installer workflow are available; see [WINDOWS.md](WINDOWS.md). The global algorithm is experimental; broader validation, religious review, installed PWA testing and native device validation remain pending. Preserve v1 while iterating.
+The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGINE.md) and [REGIONAL-METHODS.md](REGIONAL-METHODS.md). Regional parameter presets and fixed Isha intervals are available. Open index.html for a local preview, or serve the repository via localhost or HTTPS for PWA installation. Run `node test-engine.cjs` `node test-global.cjs`, and `node test-regional.cjs`. CSV timetable import and an initial official-schedule comparison are available; see [ACCURACY.md](ACCURACY.md). Windows desktop shell and unsigned installer workflow are available; see [WINDOWS.md](WINDOWS.md). Optional Duha, Tahajud and Witir windows are described in [SUNNAH.md](SUNNAH.md). The global algorithm is experimental; broader validation, religious review, installed PWA testing and native device validation remain pending. Preserve v1 while iterating.
 
 ## References
 
