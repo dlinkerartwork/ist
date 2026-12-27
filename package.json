@@ -7,7 +7,7 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs && node test-sunnah.cjs && node test-restrictions.cjs && node test-ten-anchors.cjs",
+    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs && node test-sunnah.cjs && node test-restrictions.cjs && node test-ten-anchors.cjs && node test-worship.cjs",
     "desktop:smoke": "electron . --ist-smoke",
     "build:windows": "electron-builder --win nsis --x64 --publish never"
   },
@@ -36,7 +36,8 @@
       "manifest.json",
       "icon-192.png",
       "icon-512.png",
-      "package.json"
+      "package.json",
+      "worship.js"
     ],
     "win": {
       "target": [

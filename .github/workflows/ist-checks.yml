@@ -33,3 +33,5 @@ jobs:
         run: node test-restrictions.cjs
       - name: Ten-anchor clock mapping and day continuity
         run: node test-ten-anchors.cjs
+      - name: Hijri calendar and worship checks
+        run: node test-worship.cjs

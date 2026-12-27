@@ -45,3 +45,7 @@ The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGI
 - [International Astronomical Center — high latitude prayer times](https://astronomycenter.net/latitude.html?l=en)
 - [Fiqh Council of North America — Fajr and Isha](https://fiqhcouncil.org/the-suggested-calculation-method-for-fajr-and-isha/)
 - [Kemenag prayer timetable](https://sihat.kemenag.go.id/jadwal-salat)
+
+## Integrated worship roadmap
+
+See [WORSHIP-ROADMAP.md](WORSHIP-ROADMAP.md) for daily markers, Hijri calendar and imported month starts, events, fasting guide and qibla. Lunar ephemerides and hilal decisions remain pending.
