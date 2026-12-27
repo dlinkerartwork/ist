@@ -16,7 +16,7 @@ IST is an experimental local time display anchored to prayer times. It is not a 
 
 Interpolate monotonically between consecutive valid prayer instants, including Isha to next day's Fajr. IST units are elastic; UTC timestamps remain the canonical values for alarms, calendars and storage. IST is local, not simultaneous worldwide.
 
-## Global support — proposed design
+## Global support — implementation and roadmap
 
 - Ordinary locations: compute solar events for latitude, longitude, date and configurable local prayer calculation method; support IANA time zones, DST and manual offsets.
 - High latitudes with sunrise and sunset but missing twilight: support explicitly selected angle-based night fraction, one-seventh night, or an approved local timetable. Use actual adjacent sunset/sunrise instants; verify that Isha precedes next Fajr.
@@ -37,7 +37,7 @@ Interpolate monotonically between consecutive valid prayer instants, including I
 
 ## Status
 
-Repository initialization and design only. Existing prototype source is not yet imported. Global estimation methods are not implemented or religiously validated. Preserve v1 while iterating.
+The v1 global engine and PWA are implemented; see [GLOBAL-ENGINE.md](GLOBAL-ENGINE.md). Open index.html for a local preview, or serve the repository via localhost or HTTPS for PWA installation. Run `node test-engine.cjs` and `node test-global.cjs`. The global algorithm is experimental; official timetable validation, religious review, installed PWA testing and native installers remain pending. Preserve v1 while iterating.
 
 ## References
 
