@@ -14,7 +14,7 @@ IST is an experimental local time display anchored to prayer times. It is not a 
 | Maghrib / Magrib | 18:00 |
 | Isha / Isya | 19:00 |
 
-Interpolate monotonically between consecutive valid prayer instants, including Isha to next day's Fajr. IST units are elastic; UTC timestamps remain the canonical values for alarms, calendars and storage. IST is local, not simultaneous worldwide.
+Interpolate monotonically between up to ten valid anchors, including five optional solar/worship markers documented in [TEN-ANCHORS.md](TEN-ANCHORS.md). The original five prayer labels remain fixed. IST units are elastic; UTC timestamps remain the canonical values for alarms, calendars and storage. IST is local, not simultaneous worldwide.
 
 ## Global support — implementation and roadmap
 
