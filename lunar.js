@@ -23,9 +23,17 @@ function hilal(d,c){
  const crescent=angle<180&&last!==null&&last<=sunset;
  return {available:true,sunset,moonset,moonsetAfter:after,lagMinutes:after!==null&&height>0?(after-sunset)/60000:null,height,elongation,ageHours:last===null?null:(sunset-last)/3600000,previousConjunction:last,nextConjunction:upcoming,phaseAngle:angle,threshold:crescent&&height>=3&&elongation>=6.4,thresholdOnly:true};
 }
+function visibleIntervals(body,start,end,c){
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end)return [];
+ const obs=observer(c),events=[];
+ for(const direction of [+1,-1]){let cursor=start-2000;for(let i=0;i<4;i++){const q=A.SearchRiseSet(body,obs,direction,new Date(cursor),2);if(!q)break;const t=q.date.getTime();if(t>end)break;if(t>=start)events.push({t,direction});cursor=t+2000;}}
+ events.sort((a,b)=>a.t-b.t);let up=events.length?events[0].direction===-1:altitude(body,start+(end-start)/2,c)>0;
+ const rows=[];let pos=start;for(const e of events){if(up&&e.t>pos)rows.push({start:pos,end:e.t});up=e.direction===1;pos=e.t}if(up&&end>pos)rows.push({start:pos,end});return rows;
+}
 function eclipses(t,c){
  validateDate(t);const date=new Date(t),obs=observer(c),s=A.SearchLocalSolarEclipse(date,obs),l=A.SearchLunarEclipse(date);
- return {solar:{kind:s.kind,begin:s.partial_begin.time.date.getTime(),peak:s.peak.time.date.getTime(),end:s.partial_end.time.date.getTime(),peakAltitude:s.peak.altitude,obscuration:s.obscuration},lunar:{kind:l.kind,peak:l.peak.date.getTime(),peakAltitude:altitude(A.Body.Moon,l.peak.date.getTime(),c),partialMinutes:l.sd_partial,totalMinutes:l.sd_total}};
+ const begin=s.partial_begin.time.date.getTime(),end=s.partial_end.time.date.getTime(),peak=l.peak.date.getTime(),half=l.sd_partial*60000;
+ return {solar:{kind:s.kind,begin,peak:s.peak.time.date.getTime(),end,peakAltitude:s.peak.altitude,obscuration:s.obscuration,visible:visibleIntervals(A.Body.Sun,begin,end,c)},lunar:{kind:l.kind,peak,peakAltitude:altitude(A.Body.Moon,peak,c),partialMinutes:l.sd_partial,totalMinutes:l.sd_total,visible:half>0?visibleIntervals(A.Body.Moon,peak-half,peak+half,c):[],penumbralOnly:!(half>0)}};
 }
 const api={phase,phases,hilal,eclipses};if(typeof module==='object')module.exports=api;else root.Lunar=api;
 })(globalThis);

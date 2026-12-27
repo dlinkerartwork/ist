@@ -43,6 +43,7 @@ function events(d,h){
  if(m===7&&n===27)add('isra','Peringatan Isra Mikraj','event','Tanggal peringatan yang lazim, bukan tanggal sejarah yang pasti.');
  if(m===8&&n===15)add('nisfu','Nisfu Syakban','event');
  if(m===9&&n===1)add('ramadan','Awal Ramadan','event');
+ if(m===9&&n===17)add('nuzul','Peringatan Nuzululquran','event','Tradisi peringatan 17 Ramadan; tanggal sejarah tidak dipastikan.');
  if(m===9&&n>=21)add('lastnights','Sepuluh malam terakhir Ramadan (perkiraan)','event','Lailatulqadar tidak ditentukan tanggal pasti; mulai pencarian sejak malam 21.');
  if(m===10&&n===1)add('eidfitr','Idulfitri','event','Salat Id mengikuti jadwal setempat.');
  if(m===12&&n===8)add('tarwiyah','Hari Tarwiyah','event');

@@ -14,3 +14,5 @@ Pending in v1: independent validation of hilal and eclipse data, full visibility
 References: https://kemenag.go.id/nasional/penjelasan-kemenag-waktu-imsak-10-menit-sebelum-subuh-3u18r0 and https://bimasislam.kemenag.go.id/artikel/sejarah-dan-perkembangan-kriteria-hilal-mabims-dalam-penentuan-awal-bulan-hijriah . MABIMS thresholds are not implemented yet; actual official determination includes rukyat and authority decision.
 
 Month-decision prototype: [MONTH-DECISION.md](MONTH-DECISION.md). Full geographic coverage and authenticated official feeds pending.
+
+Special worship prototype added in [SPECIAL-WORSHIP.md](SPECIAL-WORSHIP.md); local mosque schedules, official Saudi feed, independent eclipse validation, native fasting alerts and Android remain pending.
