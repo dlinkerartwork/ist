@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),L=require('./lunar.js'),E=require('./engine.js');
+const refs=['2026-01-18T19:52:00Z','2026-05-16T20:01:00Z','2026-06-15T02:54:00Z','2026-08-12T17:37:00Z','2026-09-11T03:27:00Z','2026-11-09T07:02:00Z','2026-12-09T00:52:00Z','2026-12-24T01:28:00Z'];
+let max=0;for(const [i,s] of refs.entries()){const t=Date.parse(s),r=L.phases(t-2*E.DAY)[0];assert.equal(r.quarter,i===refs.length-1?2:0);const delta=Math.abs(r.time-t)/60000;max=Math.max(max,delta);assert(delta<3,'USNO deviation '+delta)}
+const d=Date.UTC(2026,5,15),c=E.defaults,r=L.hilal(d,c);assert(r.available);assert.equal(E.day(r.sunset,c),d);assert(r.elongation>=0&&r.elongation<=180);assert(r.height>=-90&&r.height<=90);assert.equal(r.threshold,r.phaseAngle<180&&r.previousConjunction!==null&&r.previousConjunction<=r.sunset&&r.height>=3&&r.elongation>=6.4);const p=L.phase(r.sunset);assert(p.illumination>=0&&p.illumination<=1);
+const polar=L.hilal(Date.UTC(2026,5,21),{...c,lat:89.9,lon:0,zone:'manual',tz:0});assert(!polar.available);
+const x=L.eclipses(Date.UTC(2026,0,1),c);assert(x.solar.begin<x.solar.peak&&x.solar.peak<x.solar.end);assert(x.lunar.peak>Date.UTC(2026,0,1));assert(x.lunar.peakAltitude>=-90&&x.lunar.peakAltitude<=90);
+console.log(JSON.stringify({referencePhases:refs.length,maxDifferenceMinutes:max,hilal:'PASS',polar:'PASS',eclipses:'PASS',example:{sunset:E.civil(r.sunset,c),height:r.height,elongation:r.elongation,threshold:r.threshold}}));

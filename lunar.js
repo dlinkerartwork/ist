@@ -1,0 +1,31 @@
+(function(root){'use strict';
+const A=typeof module==='object'?require('./vendor/astronomy.min.js'):root.Astronomy,E=typeof module==='object'?require('./engine.js'):root.Engine,D=E.DAY;
+const names=['Ijtimak / Bulan baru','Kuartal pertama','Purnama','Kuartal terakhir'];
+const phaseNames=['Bulan baru','Sabit muda','Kuartal pertama','Cembung muda','Purnama','Cembung tua','Kuartal terakhir','Sabit tua'];
+function observer(c){return new A.Observer(c.lat,c.lon,0)}
+function validateDate(t){if(!Number.isFinite(t)||t<Date.UTC(1901,0,1)||t>=Date.UTC(2100,0,1))throw Error('Tanggal astronomi di luar 1901–2099.')}
+function phases(t){validateDate(t);let q=A.SearchMoonQuarter(new Date(t));const out=[];for(let i=0;i<4;i++){out.push({name:names[q.quarter],quarter:q.quarter,time:q.time.date.getTime()});q=A.NextMoonQuarter(q)}return out}
+function phase(t){validateDate(t);const date=new Date(t),angle=A.MoonPhase(date),illumination=A.Illumination(A.Body.Moon,date).phase_fraction;return {angle,illumination,name:phaseNames[Math.round(angle/45)%8]}}
+function eventOnDay(d,c,body,direction){
+ const obs=observer(c);let cursor=d-16*3600000;
+ for(let i=0;i<5;i++){const r=A.SearchRiseSet(body,obs,direction,new Date(cursor),3);if(!r)return null;const t=r.date.getTime(),day=E.day(t,c);if(day===d)return t;if(day>d)return null;cursor=t+2000}
+ return null;
+}
+function altitude(body,t,c){const date=new Date(t),obs=observer(c),eq=A.Equator(body,date,obs,true,true);return A.Horizon(date,obs,eq.ra,eq.dec,'normal').altitude}
+function hilal(d,c){
+ validateDate(d);const sunset=eventOnDay(d,c,A.Body.Sun,-1),moonset=eventOnDay(d,c,A.Body.Moon,-1);
+ if(sunset===null)return {available:false,moonset,reason:'Tidak ada terbenam Matahari lokal pada tanggal ini.'};
+ const date=new Date(sunset),angle=A.MoonPhase(date),height=altitude(A.Body.Moon,sunset,c),elongation=A.AngleFromSun(A.Body.Moon,date);
+ const previous=A.SearchMoonPhase(0,date,-35),next=A.SearchMoonPhase(0,date,35);
+ const last=previous?.date.getTime()??null,upcoming=next?.date.getTime()??null;
+ // Moonset after the selected sunset, not an earlier moonset on the same civil date.
+ const following=A.SearchRiseSet(A.Body.Moon,observer(c),-1,date,2),after=following?.date.getTime()??null;
+ const crescent=angle<180&&last!==null&&last<=sunset;
+ return {available:true,sunset,moonset,moonsetAfter:after,lagMinutes:after!==null&&height>0?(after-sunset)/60000:null,height,elongation,ageHours:last===null?null:(sunset-last)/3600000,previousConjunction:last,nextConjunction:upcoming,phaseAngle:angle,threshold:crescent&&height>=3&&elongation>=6.4,thresholdOnly:true};
+}
+function eclipses(t,c){
+ validateDate(t);const date=new Date(t),obs=observer(c),s=A.SearchLocalSolarEclipse(date,obs),l=A.SearchLunarEclipse(date);
+ return {solar:{kind:s.kind,begin:s.partial_begin.time.date.getTime(),peak:s.peak.time.date.getTime(),end:s.partial_end.time.date.getTime(),peakAltitude:s.peak.altitude,obscuration:s.obscuration},lunar:{kind:l.kind,peak:l.peak.date.getTime(),peakAltitude:altitude(A.Body.Moon,l.peak.date.getTime(),c),partialMinutes:l.sd_partial,totalMinutes:l.sd_total}};
+}
+const api={phase,phases,hilal,eclipses};if(typeof module==='object')module.exports=api;else root.Lunar=api;
+})(globalThis);

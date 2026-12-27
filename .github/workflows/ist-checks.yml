@@ -35,3 +35,5 @@ jobs:
         run: node test-ten-anchors.cjs
       - name: Hijri calendar and worship checks
         run: node test-worship.cjs
+      - name: Lunar ephemeris and reference phases
+        run: node test-lunar.cjs
