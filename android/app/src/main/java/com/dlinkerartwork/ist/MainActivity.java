@@ -118,7 +118,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         else if(locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER))provider=LocationManager.NETWORK_PROVIDER;
         if(provider==null){emit("locationError","Aktifkan layanan lokasi atau gunakan koordinat manual.");return;}
         try{
-            listener=new LocationListener(){@Override public void onLocationChanged(Location l){stopLocation();measured=l;js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+(l.hasAccuracy()?l.getAccuracy():-1)+")");}};
+            listener=new LocationListener(){@Override public void onProviderEnabled(String provider){} @Override public void onProviderDisabled(String provider){} @Override public void onStatusChanged(String provider,int status,Bundle extras){} @Override public void onLocationChanged(Location l){stopLocation();measured=l;js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+(l.hasAccuracy()?l.getAccuracy():-1)+")");}};
             locations.requestSingleUpdate(provider,listener,Looper.getMainLooper());
             timeout=()->{stopLocation();emit("locationError","Lokasi belum ditemukan. Coba di luar ruangan atau isi manual.");};handler.postDelayed(timeout,20000);
         }catch(Exception e){stopLocation();emit("locationError","Lokasi tidak tersedia.");}
