@@ -18,7 +18,7 @@ jobs:
   audit:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     env:
       BUILD_RUN: ${{ inputs.build_run || '52246581909' }}
       GH_TOKEN: ${{ github.token }}

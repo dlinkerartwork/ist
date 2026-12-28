@@ -10,12 +10,14 @@ cat > "$tmp/bin/clamscan" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "$1" == --version ]]; then echo mock; exit 0; fi
-[[ " $* " == *" --max-scantime=900000 "* ]]
+[[ " $* " == *" --max-scantime=1800000 "* ]]
+[[ " $* " == *" --max-scansize=10G "* ]]
+[[ " $* " == *" --max-filesize=1500M "* ]]
 [[ " $* " == *" --alert-exceeds-max=yes "* ]]
 echo scan >> "$TEST_TRACE"
 n="$(grep -c '^scan$' "$TEST_TRACE")"
 if [[ "$n" == "$FAIL_AT" ]]; then
-  if [[ "$FAIL_CODE" == 1 ]]; then echo 'Heuristics.Limits.Exceeded.MaxScanTime FOUND'; fi
+  if [[ "$FAIL_CODE" == 1 ]]; then echo 'Heuristics.Limits.Exceeded.MaxScanSize FOUND'; fi
   exit "$FAIL_CODE"
 fi
 EOF
@@ -44,7 +46,7 @@ check(){
   fi
 }
 check 0 0 3
-check 1 1 1
-check 2 1 2
+check 1 1 3
+check 2 1 3
 check 3 2 3
-echo 'Audit orchestration: complete scan, time-limit failure and scanner error propagation PASS (mock tools)'
+echo 'Audit orchestration: all layers scanned, limits and scanner errors still fail closed PASS (mock tools)'

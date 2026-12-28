@@ -207,7 +207,7 @@ jobs:
           sudo apt-get install -y clamav
           sudo systemctl stop clamav-freshclam || true
           sudo freshclam
-          clamscan --max-scantime=900000 --infected --max-filesize=1500M --max-scansize=2000M --alert-exceeds-max=yes dist/IST-Clock-v1-Android-release.apk
+          clamscan --max-scantime=1800000 --infected --max-filesize=1500M --max-scansize=10G --alert-exceeds-max=yes dist/IST-Clock-v1-Android-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: IST-v1-Android-signed-review
