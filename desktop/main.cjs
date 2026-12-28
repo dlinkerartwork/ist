@@ -1,7 +1,7 @@
 'use strict';
 const {app,BrowserWindow,Tray,Menu,Notification,ipcMain,nativeImage,shell,session,powerMonitor}=require('electron');
 const path=require('node:path'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),os=require('node:os');
-let smokeAudioDir=null;
+let smokeAudioDir=null,cameraUntil=0;
 const {createAlarm}=require('./alarm.cjs');
 const {createStore,slot}=require('./azan.cjs');
 let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
@@ -36,6 +36,7 @@ function createWindow(){
  win.webContents.setWindowOpenHandler(({url})=>{try{const u=new URL(url);if(u.protocol==='https:')void shell.openExternal(u.href).catch(()=>{});}catch{}return {action:'deny'}});
  win.webContents.on('will-navigate',(e,url)=>{if(url!==entryURL)e.preventDefault()});
  win.webContents.on('will-attach-webview',e=>e.preventDefault());
+ win.on('hide',()=>{cameraUntil=0;win?.webContents.executeJavaScript("document.getElementById('qrStop')?.click()").catch(()=>{})});
  win.on('close',e=>{if(!quitting&&!smoke){e.preventDefault();win.hide()}});
  win.on('closed',()=>{win=null});
  win.webContents.on('did-fail-load',(_e,code,desc,_url,main)=>{if(smoke&&main){console.error(code,desc);app.exit(1)}});
@@ -71,8 +72,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('window-all-closed',()=>{if(smoke)app.quit()});
  app.whenReady().then(()=>{
   if(process.platform==='win32')app.setAppUserModelId('com.dlinkerartwork.ist');
-  session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
-  session.defaultSession.setPermissionCheckHandler(()=>false);
+  const cameraFrame=(wc,d)=>Boolean(win&&wc===win.webContents&&win.isVisible()&&win.isFocused()&&Date.now()<cameraUntil&&d?.isMainFrame===true&&d.requestingUrl===entryURL);
+  session.defaultSession.setPermissionRequestHandler((wc,permission,callback,d)=>callback(permission==='media'&&cameraFrame(wc,d)&&Array.isArray(d.mediaTypes)&&d.mediaTypes.length===1&&d.mediaTypes[0]==='video'));
+  session.defaultSession.setPermissionCheckHandler((wc,permission,_origin,d)=>permission==='media'&&cameraFrame(wc,d)&&d.mediaType==='video');
+  ipcMain.handle('ist:qr-camera',(e,enabled)=>{trusted(e);if(enabled!==true){cameraUntil=0;return false}if(!win.isVisible()||!win.isFocused())throw Error('Buka jendela IST untuk memindai QR.');cameraUntil=Date.now()+150000;return true});
   // All local app files remain offline. External links are opened outside Electron.
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_details,callback)=>callback({cancel:true}));
   if(smoke){smokeAudioDir=fs.mkdtempSync(path.join(os.tmpdir(),'ist-azan-smoke-'));app.on('quit',()=>{try{fs.rmSync(smokeAudioDir,{recursive:true,force:true})}catch{}})}

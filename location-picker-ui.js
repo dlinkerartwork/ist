@@ -24,6 +24,7 @@
    selected=r;if(recenter){center={lat:r.lat,lon:r.lon};zoom=Math.max(zoom,4)}draw();links();
    onSelect(r);onStatus((r.source==='google-center'?'PERHATIAN: pusat tampilan peta, bukan pin. ':'')+(r.accuracy!==null?'Akurasi dilaporkan '+Math.round(r.accuracy)+' m. ':'')+root.ISTGeographic.label(r.geo)+' · periksa koordinat dan zona, lalu simpan.');
   }
+  const online=root.ISTLocationOnlineUI.mount({doc,desktop,onSelect:select,onStatus,getPoint:validForm});
   function safe(fn){try{fn()}catch(e){onStatus(e.message)}}
   $('locationSearch').oninput=()=>{sequence++;const results=P.search($('locationSearch').value);$('locationResults').replaceChildren(...results.map((r,i)=>{const o=doc.createElement('option');o.value=String(i);o.textContent=r.name;return o}));$('locationResults').onchange=()=>safe(()=>{const r=results[Number($('locationResults').value)];if(r)select(r)});$('locationResults').selectedIndex=-1};
   $('locationImport').onclick=()=>safe(()=>select(P.parse($('locationPaste').value)));
@@ -35,8 +36,8 @@
   for(const id of ['lat','lon','name','zoneInput','tz','locationMode'])$(id).addEventListener('input',()=>{sequence++});
   $('windowsLocate').hidden=!desktop;
   $('windowsLocate').onclick=async()=>{const id=++sequence;onStatus('Meminta lokasi Windows…');try{const x=await desktop.locate();if(id!==sequence||!$('dialog').open)return;select(P.point(x.lat,x.lon,'windows-estimate',x.accuracy))}catch(e){if(id===sequence)onStatus('Lokasi Windows tidak tersedia: '+e.message+' · pilih kota/peta.')}};
-  $('locationShare').onclick=()=>safe(()=>{const c=getCfg(),l=getLocation();if(l.mode==='automatic'&&(!l.last||Date.now()-l.last.at>86400000))throw Error('Perbarui GPS terlebih dahulu.');const accuracy=l.last&&Math.abs(c.lat-l.last.lat)<.0001&&Math.abs(c.lon-l.last.lon)<.0001?l.last.accuracy:null;$('locationCode').value=P.transfer(c,Date.now(),accuracy);$('locationCode').select();onStatus('Kode memuat koordinat lokasi tersimpan. Salin hanya ke perangkat tepercaya di lokasi yang sama.')});
-  return {open(){sequence++;selected=validForm();center={lat:selected.lat,lon:selected.lon};zoom=4;draw();links()},cancel(){sequence++}};
+  $('locationShare').onclick=()=>safe(()=>{const c=getCfg(),l=getLocation();if(l.mode==='automatic'&&(!l.last||Date.now()-l.last.at>86400000))throw Error('Perbarui GPS terlebih dahulu.');const accuracy=l.last&&Math.abs(c.lat-l.last.lat)<.0001&&Math.abs(c.lon-l.last.lon)<.0001?l.last.accuracy:null;$('locationCode').value=P.transfer(c,Date.now(),accuracy);online.showQR($('locationCode').value);$('locationCode').select();onStatus('QR dan kode memuat koordinat lokasi tersimpan. Salin hanya ke perangkat tepercaya di lokasi yang sama.')});
+  return {open(){sequence++;selected=validForm();center={lat:selected.lat,lon:selected.lon};zoom=4;draw();links()},cancel(){sequence++;online.cancel()}};
  }
  root.ISTLocationPickerUI={mount};
 })(globalThis);
