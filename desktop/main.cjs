@@ -8,7 +8,7 @@ let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
 const E=require('../engine.js'),SDK=require('../ist-sdk.js');
 let mini=null,miniTimer=null;
 function refreshMini(){if(!mini||mini.isDestroyed())return;try{mini.webContents.send('ist:mini-snapshot',currentCfg?SDK.snapshot(Date.now(),currentCfg):null)}catch{mini.webContents.send('ist:mini-snapshot',null)}}
-function toggleMini(){if(mini&&!mini.isDestroyed()){mini.close();return}mini=new BrowserWindow({title:'IST Mini',width:330,height:245,resizable:true,alwaysOnTop:true,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});mini.webContents.setWindowOpenHandler(()=>({action:'deny'}));mini.webContents.on('will-navigate',e=>e.preventDefault());mini.webContents.on('will-attach-webview',e=>e.preventDefault());mini.once('ready-to-show',()=>{mini?.show();refreshMini()});mini.on('closed',()=>{mini=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null});mini.loadFile(path.join(__dirname,'widget.html')).catch(console.error);miniTimer=setInterval(refreshMini,1000)}
+function toggleMini(){if(mini&&!mini.isDestroyed()){mini.close();return}mini=new BrowserWindow({title:'IST Mini',width:330,height:245,resizable:true,alwaysOnTop:true,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});mini.webContents.setWindowOpenHandler(()=>({action:'deny'}));mini.webContents.on('will-navigate',e=>e.preventDefault());mini.webContents.on('will-attach-webview',e=>e.preventDefault());mini.webContents.once('did-finish-load',refreshMini);mini.once('ready-to-show',()=>{mini?.show();refreshMini()});mini.on('closed',()=>{mini=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null});mini.loadFile(path.join(__dirname,'widget.html')).catch(console.error);miniTimer=setInterval(refreshMini,5000)}
 const entry=path.join(__dirname,'..','index.html'),entryURL=pathToFileURL(entry).href;
 const iconPath=path.join(__dirname,'..','icon-192.png');
 let win=null,tray=null,quitting=false,timer=null,notifications=new Set(),currentCfg=null;
@@ -52,6 +52,13 @@ function createWindow(){
    const audioOK=await win.webContents.executeJavaScript("(async()=>{const b=new Uint8Array(8044),v=new DataView(b.buffer),tag=(p,s)=>{for(let i=0;i<s.length;i++)b[p+i]=s.charCodeAt(i)};tag(0,'RIFF');v.setUint32(4,b.length-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);tag(36,'data');v.setUint32(40,8000,true);b.fill(128,44);const d=window.istDesktop;await d.azanSave(0,'smoke.wav',b,1000);await d.azanVolume(0,40);const info=await d.azanInfo(0),a=await d.azanTest(0),url=URL.createObjectURL(new Blob([a.bytes],{type:a.mime}));try{const audio=new Audio();const duration=await new Promise((resolve,reject)=>{audio.onloadedmetadata=()=>resolve(audio.duration);audio.onerror=()=>reject(Error('WAV decode failed'));audio.src=url;audio.load()});await d.azanStop();await d.azanRemove(0);return info.name==='smoke.wav'&&info.volume===40&&Math.abs(duration-1)<.01&&!(await d.azanInfo(0)).name&&!document.getElementById('azanPanel').hidden}catch(e){throw e}finally{URL.revokeObjectURL(url)}})()");
    if(!audioOK)throw Error('Desktop audio IPC and WAV metadata smoke assertion failed');
    console.log('IST desktop audio IPC/metadata smoke PASS');
+   await win.webContents.executeJavaScript("window.istDesktop.mini()");
+   const miniWindow=mini;if(!miniWindow)throw Error('Mini window missing');
+   if(miniWindow.webContents.isLoading())await new Promise(resolve=>miniWindow.webContents.once('did-finish-load',resolve));
+   refreshMini();
+   const miniOK=await miniWindow.webContents.executeJavaScript("new Promise(resolve=>setTimeout(()=>resolve(Boolean(window.istMini&&!window.istDesktop&&document.getElementById('status').textContent.includes('Snapshot regional'))),500))");
+   if(!miniOK)throw Error('Mini widget snapshot smoke failed');miniWindow.close();
+   console.log('IST desktop mini snapshot smoke PASS');
    console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
   }catch(e){console.error(e);app.exit(1)}});
  }else if(!process.argv.includes('--tray'))win.once('ready-to-show',()=>win?.show());

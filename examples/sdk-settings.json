@@ -1,0 +1,13 @@
+{
+  "name": "Semarang",
+  "lat": -6.9667,
+  "lon": 110.4167,
+  "zone": "Asia/Jakarta",
+  "tz": 7,
+  "profile": "custom",
+  "fajr": 20,
+  "isha": 18,
+  "asr": 1,
+  "margin": 2,
+  "globalMode": "strict"
+}

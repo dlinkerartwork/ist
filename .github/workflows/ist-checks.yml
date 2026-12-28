@@ -85,3 +85,5 @@ jobs:
         run: node test-desktop-azan.cjs
       - name: Travel location regional planning and safety guards
         run: node test-travel-location.cjs
+      - name: Local SDK and widget data contract
+        run: node test-ist-sdk.cjs

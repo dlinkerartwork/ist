@@ -97,7 +97,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
  window.ISTNative={
  location:(lat,lon,accuracy,id)=>receiveLocation(id,lat,lon,accuracy),
  locationError:(msg,id,denied)=>locationController.failure(id,msg,denied),
- locationResume:()=>{pollTravel();refreshAuto();syncNativeAlarms()},
+ locationResume:()=>{pollTravel();refreshAuto();syncNativeAlarms();refreshWidget(true)},
  alarmPlanStatus:msg=>$('desktopStatus').textContent=msg,
  azanInfo:(slot,name,volume)=>{if(Number($('azanSlot').value)===slot){$('azanFile').textContent=name||'Belum ada audio — notifikasi standar';$('azanVolume').value=volume;$('azanVolumeText').textContent=volume+'%'}},
  azanStatus:msg=>$('azanStatus').textContent=msg,
@@ -116,17 +116,17 @@ let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null,
 let widgetKey='';
 function refreshWidget(force=false){
  if(!android||typeof android.widgetSnapshot!=='function'||!window.ISTSDK||travelActive)return;
- try{const now=Date.now(),key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,Math.floor(now/60000)]);
+ try{const now=Date.now(),key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,deviceZone(),Math.floor(now/60000)]);
  if(!force&&key===widgetKey)return;
  let expires=now+2*3600000;
- if(locationState.mode==='automatic')expires=nativeLocationVerified&&locationState.last?Math.max(now,Math.min(expires,locationState.last.at+2*3600000)):now;
+ if(locationState.mode==='automatic')expires=nativeLocationVerified&&nativeVerifiedDeviceZone===deviceZone()&&locationState.last?Math.max(now,Math.min(expires,locationState.last.at+2*3600000)):now;
  android.widgetSnapshot(JSON.stringify(ISTSDK.snapshot(now,cfg,{expires})),locationState.mode==='automatic');widgetKey=key;
  }catch(e){android.clearWidgetSnapshot();widgetKey=''}
 }
 function initDevices(){
  $('miniToggle').hidden=!desktop;
  if(desktop)$('miniToggle').onclick=()=>desktop.mini().catch(e=>$('deviceStatus').textContent=e.message);
- $('deviceExport').onclick=()=>{try{const now=Date.now(),s=ISTSDK.snapshot(now,cfg);download('IST-snapshot.json',JSON.stringify(s,null,2),'application/json');$('deviceStatus').textContent='Snapshot regional disiapkan. Verifikasi sumber dan batas waktu sebelum integrasi.'}catch(e){$('deviceStatus').textContent=e.message}};
+ $('deviceExport').onclick=()=>{try{const now=Date.now();let expires=now+2*3600000;if(locationState.mode==='automatic'){if(travelActive){const r=android?JSON.parse(android.travelState()):null;expires=r?.active&&r.last&&r.last.at===locationState.last?.at?Math.max(now,Math.min(expires,r.last.at+2*3600000)):now}else expires=nativeLocationVerified&&nativeVerifiedDeviceZone===deviceZone()&&locationState.last?Math.max(now,Math.min(expires,locationState.last.at+2*3600000)):now}const s=ISTSDK.snapshot(now,cfg,{expires});download('IST-snapshot.json',JSON.stringify(s,null,2),'application/json');$('deviceStatus').textContent='Snapshot regional disiapkan. Verifikasi sumber dan batas waktu sebelum integrasi.'}catch(e){$('deviceStatus').textContent=e.message}};
  refreshWidget(true);
 }
 
@@ -243,7 +243,7 @@ function refreshAuto(force=false,prompt=false){
  locationController.start({force,prompt});
 }
 $('autoLocation').onclick=()=>{
- stopTravelForEdit();locationController.cancel();deferredFix=null;clearGeo();locationState.mode=locationState.mode==='automatic'?'manual':'automatic';nativeLocationVerified=false;locationMessage='';saveLocation();locationUI();syncNativeAlarms();refreshAuto(true,true);
+ stopTravelForEdit();locationController.cancel();deferredFix=null;clearGeo();locationState.mode=locationState.mode==='automatic'?'manual':'automatic';nativeLocationVerified=false;locationMessage='';saveLocation();locationUI();syncNativeAlarms();refreshWidget(true);refreshAuto(true,true);
 };
 $('refreshLocation').onclick=()=>{stopTravelForEdit();locationController.cancel();deferredFix=null;geoPending=null;refreshAuto(true,true)};
 $('dialog').addEventListener('close',()=>{if(locationController.isManual())locationController.cancel();refreshAuto()});

@@ -6,6 +6,7 @@ android {
         applicationId 'com.dlinkerartwork.ist'
         minSdk 26
         targetSdk 35
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         versionCode 1
         versionName '1.0'
     }
@@ -15,7 +16,7 @@ android {
     }
     sourceSets { main { assets.srcDir(layout.buildDirectory.dir('generated/istAssets')) } }
 }
-dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+dependencies { implementation 'androidx.webkit:webkit:1.12.1'; androidTestImplementation 'androidx.test:runner:1.6.2'; androidTestImplementation 'androidx.test.ext:junit:1.2.1' }
 // Single canonical copy of the shared engine; no manually duplicated JS.
 def syncIstAssets = tasks.register('syncIstAssets', Sync) {
     from(rootProject.projectDir.parentFile) {
