@@ -77,3 +77,5 @@ Research-only IST-UHC C1: [IST-UHC-CANDIDATE.md](IST-UHC-CANDIDATE.md). Numbered
 Integrated research specification: [IST-UNIVERSAL-SPEC.md](IST-UNIVERSAL-SPEC.md) (UTS/UHS/UHC C1, isolated preview contract, production blocked).
 
 Universal C1 experimental tab (offline, isolated from regional settings and alarms): [UNIVERSAL-PREVIEW.md](UNIVERSAL-PREVIEW.md).
+
+Candidate technical validation and separate C1 century audit: [UNIVERSAL-VALIDATION.md](UNIVERSAL-VALIDATION.md). Research-only; production gate remains blocked.

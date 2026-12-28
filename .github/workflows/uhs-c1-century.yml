@@ -1,0 +1,61 @@
+name: IST v1 UHS C1 Century Validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/uhs-c1-century.yml'
+      - 'research/uhs-candidate.json'
+      - 'research/century-*.cjs'
+      - 'research/century-sites.json'
+      - 'engine.js'
+      - 'solar.js'
+      - 'global.js'
+permissions:
+  contents: read
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Daily audit 2000–2099
+        run: node research/century-audit.cjs --policy C1 --shard ${{ matrix.shard }} --shards 10 --out part-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c1-century-part-${{ matrix.shard }}
+          path: part-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 30
+  merge:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: c1-century-part-*
+          path: century-parts
+          merge-multiple: true
+      - name: Verify complete coverage and merge
+        run: node research/century-merge.cjs century-parts century-summary.json
+      - name: Check exact century coverage
+        run: node -e "const r=require('./century-summary.json');if(r.policy.id!=='IST-UHS-C1'||r.policy.fajr!==18.5||r.strict.continuityMismatches!==0||r.reference.continuityMismatches!==0||r.dayLocations!==3652500||r.first!=='2000-01-01'||r.lastExclusive!=='2100-01-01')process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IST-v1-UHS-C1-century-summary
+          path: century-summary.json
+          if-no-files-found: error
+          retention-days: 30

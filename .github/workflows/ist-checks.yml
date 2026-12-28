@@ -69,3 +69,7 @@ jobs:
         run: |
           node research/build-universal-preview.cjs --check
           node test-universal-preview.cjs
+      - name: C1 century pilot and integrated validation
+        run: |
+          node test-c1-century.cjs
+          node test-universal-final.cjs
