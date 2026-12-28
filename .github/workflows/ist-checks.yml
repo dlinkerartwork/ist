@@ -57,3 +57,5 @@ jobs:
         run: node test-solar-hardening.cjs
       - name: Universal hisab candidate isolation and comparison
         run: node test-uhs-candidate.cjs
+      - name: Universal Hijri geometry and conjunction validation
+        run: node test-uhc-validation.cjs

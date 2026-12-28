@@ -1,0 +1,1339 @@
+{
+  "kind": "research-only",
+  "phase": {
+    "source": "https://aa.usno.navy.mil/calculated/moon/phases?date=2026-01-01&format=t&nump=99",
+    "rows": [
+      {
+        "reference": "2026-01-18T19:52Z",
+        "computed": "2026-01-18T19:52:39.367Z",
+        "errorSeconds": 39.367
+      },
+      {
+        "reference": "2026-02-17T12:01Z",
+        "computed": "2026-02-17T12:01:47.328Z",
+        "errorSeconds": 47.328
+      },
+      {
+        "reference": "2026-03-19T01:23Z",
+        "computed": "2026-03-19T01:24:05.931Z",
+        "errorSeconds": 65.931
+      },
+      {
+        "reference": "2026-04-17T11:52Z",
+        "computed": "2026-04-17T11:52:21.628Z",
+        "errorSeconds": 21.628
+      },
+      {
+        "reference": "2026-05-16T20:01Z",
+        "computed": "2026-05-16T20:01:32.344Z",
+        "errorSeconds": 32.344
+      },
+      {
+        "reference": "2026-06-15T02:54Z",
+        "computed": "2026-06-15T02:54:39.007Z",
+        "errorSeconds": 39.007
+      },
+      {
+        "reference": "2026-07-14T09:43Z",
+        "computed": "2026-07-14T09:44:04.307Z",
+        "errorSeconds": 64.307
+      },
+      {
+        "reference": "2026-08-12T17:37Z",
+        "computed": "2026-08-12T17:37:11.343Z",
+        "errorSeconds": 11.343
+      },
+      {
+        "reference": "2026-09-11T03:27Z",
+        "computed": "2026-09-11T03:27:28.467Z",
+        "errorSeconds": 28.467
+      },
+      {
+        "reference": "2026-10-10T15:50Z",
+        "computed": "2026-10-10T15:50:36.724Z",
+        "errorSeconds": 36.724
+      },
+      {
+        "reference": "2026-11-09T07:02Z",
+        "computed": "2026-11-09T07:02:42.392Z",
+        "errorSeconds": 42.392
+      },
+      {
+        "reference": "2026-12-09T00:52Z",
+        "computed": "2026-12-09T00:52:31.284Z",
+        "errorSeconds": 31.284
+      }
+    ],
+    "maxAbsSeconds": 65.931,
+    "maeSeconds": 38.3435
+  },
+  "century": {
+    "scope": "conjunction sequence only, not month-start decisions",
+    "count": 1237,
+    "first": "2000-01-06T18:14:24.574Z",
+    "last": "2099-12-11T23:09:28.551Z",
+    "minDays": 29.27435695601852,
+    "maxDays": 29.82417230324074,
+    "meanDays": 29.530101057557584,
+    "utcCivilDateGaps": {
+      "29": 581,
+      "30": 655
+    }
+  },
+  "grid": {
+    "stepDegrees": 10,
+    "latMin": -80,
+    "latMax": 80,
+    "sites": 612,
+    "utcWindows": 12,
+    "siteWindows": 7344,
+    "scans": [
+      {
+        "date": "2026-01-18",
+        "sites": 612,
+        "counts": {
+          "evaluated": 85,
+          "noSunset": 108,
+          "outside": 419,
+          "khgt": 0,
+          "mabimsProxy": 0,
+          "wujudProxy": 47,
+          "visibilityEvaluated": 47,
+          "yallop": {
+            "F": 47
+          },
+          "odeh": {
+            "D": 47
+          }
+        },
+        "witness": null
+      },
+      {
+        "date": "2026-02-17",
+        "sites": 612,
+        "counts": {
+          "evaluated": 268,
+          "noSunset": 73,
+          "outside": 271,
+          "khgt": 0,
+          "mabimsProxy": 0,
+          "wujudProxy": 216,
+          "visibilityEvaluated": 207,
+          "yallop": {
+            "F": 207
+          },
+          "odeh": {
+            "D": 207
+          }
+        },
+        "witness": null
+      },
+      {
+        "date": "2026-03-19",
+        "sites": 612,
+        "counts": {
+          "evaluated": 577,
+          "noSunset": 0,
+          "outside": 35,
+          "khgt": 131,
+          "mabimsProxy": 179,
+          "wujudProxy": 378,
+          "visibilityEvaluated": 374,
+          "yallop": {
+            "F": 269,
+            "E": 11,
+            "C": 32,
+            "D": 19,
+            "B": 34,
+            "A": 9
+          },
+          "odeh": {
+            "D": 225,
+            "C": 77,
+            "B": 65,
+            "A": 7
+          }
+        },
+        "witness": {
+          "name": "grid -20,-80",
+          "lat": -20,
+          "lon": -80,
+          "sunset": 1773963089822,
+          "status": "evaluated",
+          "geoArcv": 6.784612602890974,
+          "topArcv": 5.804236811614999,
+          "geoElong": 12.400577310078575,
+          "topElong": 11.895306490604753,
+          "geoHeight": 5.952623640888376,
+          "topHeight": 4.969795820468065,
+          "appHeight": 5.131767299262108,
+          "upperApp": 5.401043860838253,
+          "yWidth": 0.3770710624641712,
+          "oWidth": 0.34694873702299006,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": {
+            "best": 1773963773798.889,
+            "moonset": 1773964628770,
+            "lagMinutes": 25.64913333333333,
+            "geoArcv": 6.889008913380451,
+            "topArcv": 5.905702774885896,
+            "geoElong": 12.50437473236914,
+            "topElong": 11.989955522487035,
+            "geoHeight": 3.377860084887118,
+            "topHeight": 2.392106280134371,
+            "appHeight": 2.6504361313930644,
+            "upperApp": 2.9195204894666213,
+            "yWidth": 0.38311237171160806,
+            "oWidth": 0.35222010376087964,
+            "q": -0.262752514144332,
+            "yallop": "E",
+            "v": 0.8811990801031957,
+            "odeh": "C"
+          }
+        }
+      },
+      {
+        "date": "2026-04-17",
+        "sites": 612,
+        "counts": {
+          "evaluated": 290,
+          "noSunset": 37,
+          "outside": 285,
+          "khgt": 2,
+          "mabimsProxy": 36,
+          "wujudProxy": 146,
+          "visibilityEvaluated": 143,
+          "yallop": {
+            "F": 141,
+            "E": 2
+          },
+          "odeh": {
+            "D": 119,
+            "C": 24
+          }
+        },
+        "witness": {
+          "name": "grid 20,-80",
+          "lat": 20,
+          "lon": -80,
+          "sunset": 1776469133159,
+          "status": "evaluated",
+          "geoArcv": 6.726669419603255,
+          "topArcv": 5.7262605262788355,
+          "geoElong": 8.007794356219328,
+          "topElong": 7.190559604455767,
+          "geoHeight": 5.896790427499894,
+          "topHeight": 4.893949619932059,
+          "appHeight": 5.05779674192361,
+          "upperApp": 5.332500714800951,
+          "yWidth": 0.16077968923583158,
+          "oWidth": 0.1296272255437198,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": {
+            "best": 1776469844848.7778,
+            "moonset": 1776470734461,
+            "lagMinutes": 26.688366666666667,
+            "geoArcv": 6.892728908970383,
+            "topArcv": 5.889459748703658,
+            "geoElong": 8.107459083911298,
+            "topElong": 7.275198993219032,
+            "geoHeight": 3.3406604150759875,
+            "topHeight": 2.334963824714478,
+            "appHeight": 2.596540697355593,
+            "upperApp": 2.871042403437259,
+            "yWidth": 0.1646792100248822,
+            "oWidth": 0.1325950172141043,
+            "q": -0.3922564254808904,
+            "yallop": "F",
+            "v": -0.4499255330671499,
+            "odeh": "C"
+          }
+        }
+      },
+      {
+        "date": "2026-05-16",
+        "sites": 612,
+        "counts": {
+          "evaluated": 84,
+          "noSunset": 90,
+          "outside": 438,
+          "khgt": 0,
+          "mabimsProxy": 0,
+          "wujudProxy": 34,
+          "visibilityEvaluated": 33,
+          "yallop": {
+            "F": 33
+          },
+          "odeh": {
+            "D": 33
+          }
+        },
+        "witness": null
+      },
+      {
+        "date": "2026-06-15",
+        "sites": 612,
+        "counts": {
+          "evaluated": 408,
+          "noSunset": 144,
+          "outside": 60,
+          "khgt": 132,
+          "mabimsProxy": 183,
+          "wujudProxy": 312,
+          "visibilityEvaluated": 311,
+          "yallop": {
+            "F": 196,
+            "C": 28,
+            "D": 17,
+            "E": 18,
+            "B": 35,
+            "A": 17
+          },
+          "odeh": {
+            "D": 154,
+            "C": 80,
+            "B": 62,
+            "A": 15
+          }
+        },
+        "witness": {
+          "name": "grid -30,-100",
+          "lat": -30,
+          "lon": -100,
+          "sunset": 1781567231624,
+          "status": "evaluated",
+          "geoArcv": 7.807585110160005,
+          "topArcv": 6.796277120043186,
+          "geoElong": 13.109512388787108,
+          "topElong": 12.537154181947571,
+          "geoHeight": 6.980872866897855,
+          "topHeight": 5.967162274185853,
+          "appHeight": 6.10770433615366,
+          "upperApp": 6.386180310150112,
+          "yWidth": 0.43560877336218035,
+          "oWidth": 0.3984080768242985,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": {
+            "best": 1781568302459.5557,
+            "moonset": 1781569641004,
+            "lagMinutes": 40.156333333333336,
+            "geoArcv": 8.31944491545147,
+            "topArcv": 7.303966745076721,
+            "geoElong": 13.274122530450882,
+            "topElong": 12.661616384062567,
+            "geoHeight": 4.008640025580505,
+            "topHeight": 2.990765636269188,
+            "appHeight": 3.21886834469764,
+            "upperApp": 3.4970683366037623,
+            "yWidth": 0.44612742556864726,
+            "oWidth": 0.40592264584005444,
+            "q": -0.08336005597806917,
+            "yallop": "C",
+            "v": 2.5915646750909893,
+            "odeh": "B"
+          }
+        }
+      },
+      {
+        "date": "2026-07-14",
+        "sites": 612,
+        "counts": {
+          "evaluated": 277,
+          "noSunset": 144,
+          "outside": 191,
+          "khgt": 16,
+          "mabimsProxy": 59,
+          "wujudProxy": 228,
+          "visibilityEvaluated": 228,
+          "yallop": {
+            "F": 218,
+            "D": 3,
+            "E": 7
+          },
+          "odeh": {
+            "D": 195,
+            "C": 33
+          }
+        },
+        "witness": {
+          "name": "grid -30,-100",
+          "lat": -30,
+          "lon": -100,
+          "sunset": 1784073446544,
+          "status": "evaluated",
+          "geoArcv": 6.658623944173513,
+          "topArcv": 5.654861169442768,
+          "geoElong": 8.677640629280171,
+          "topElong": 7.93376628943613,
+          "geoHeight": 5.832106301089553,
+          "topHeight": 4.825942501061874,
+          "appHeight": 4.9915054677308035,
+          "upperApp": 5.267268621447933,
+          "yWidth": 0.18947068205737688,
+          "oWidth": 0.15837148561015704,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": {
+            "best": 1784074278678.2222,
+            "moonset": 1784075318846,
+            "lagMinutes": 31.205033333333333,
+            "geoArcv": 6.915796667360894,
+            "topArcv": 5.9092977675955325,
+            "geoElong": 8.802610460582105,
+            "topElong": 8.034661713563889,
+            "geoHeight": 3.341453284894385,
+            "topHeight": 2.3325576575522007,
+            "appHeight": 2.5942727899724076,
+            "upperApp": 2.8698029264760203,
+            "yWidth": 0.19479241727227462,
+            "oWidth": 0.16228130054775072,
+            "q": -0.3716727645393741,
+            "yallop": "F",
+            "v": -0.2486021653823567,
+            "odeh": "C"
+          }
+        }
+      },
+      {
+        "date": "2026-08-12",
+        "sites": 612,
+        "counts": {
+          "evaluated": 143,
+          "noSunset": 72,
+          "outside": 397,
+          "khgt": 0,
+          "mabimsProxy": 0,
+          "wujudProxy": 96,
+          "visibilityEvaluated": 88,
+          "yallop": {
+            "F": 88
+          },
+          "odeh": {
+            "D": 88
+          }
+        },
+        "witness": null
+      },
+      {
+        "date": "2026-09-11",
+        "sites": 612,
+        "counts": {
+          "evaluated": 523,
+          "noSunset": 0,
+          "outside": 89,
+          "khgt": 90,
+          "mabimsProxy": 142,
+          "wujudProxy": 338,
+          "visibilityEvaluated": 338,
+          "yallop": {
+            "F": 266,
+            "C": 28,
+            "D": 15,
+            "E": 15,
+            "B": 14
+          },
+          "odeh": {
+            "D": 227,
+            "B": 38,
+            "C": 73
+          }
+        },
+        "witness": {
+          "name": "grid -80,-110",
+          "lat": -80,
+          "lon": -110,
+          "sunset": 1789171047857,
+          "status": "evaluated",
+          "geoArcv": 8.022888522598535,
+          "topArcv": 7.072952795940125,
+          "geoElong": 11.108941274660937,
+          "topElong": 10.446343490301425,
+          "geoHeight": 7.193941408900585,
+          "topHeight": 6.241587050355477,
+          "appHeight": 6.377127022018485,
+          "upperApp": 6.639465726762737,
+          "yWidth": 0.29503912949460687,
+          "oWidth": 0.2608936884417112,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": {
+            "best": 1789176211038.7778,
+            "moonset": 1789182665016,
+            "lagMinutes": 193.61931666666666,
+            "geoArcv": 8.601317806717688,
+            "topArcv": 7.647783553309452,
+            "geoElong": 11.849349528964629,
+            "topElong": 11.176466262897337,
+            "geoHeight": 4.131223742700655,
+            "topHeight": 3.1752779487517557,
+            "appHeight": 3.3952866270296624,
+            "upperApp": 3.6572071148366785,
+            "yWidth": 0.33500105122839113,
+            "oWidth": 0.2980416387247241,
+            "q": -0.11960152945761085,
+            "yallop": "C",
+            "v": 2.3047629292098835,
+            "odeh": "B"
+          }
+        }
+      },
+      {
+        "date": "2026-10-10",
+        "sites": 612,
+        "counts": {
+          "evaluated": 206,
+          "noSunset": 1,
+          "outside": 405,
+          "khgt": 0,
+          "mabimsProxy": 0,
+          "wujudProxy": 94,
+          "visibilityEvaluated": 80,
+          "yallop": {
+            "F": 80
+          },
+          "odeh": {
+            "D": 80
+          }
+        },
+        "witness": null
+      },
+      {
+        "date": "2026-11-09",
+        "sites": 612,
+        "counts": {
+          "evaluated": 383,
+          "noSunset": 73,
+          "outside": 156,
+          "khgt": 41,
+          "mabimsProxy": 92,
+          "wujudProxy": 220,
+          "visibilityEvaluated": 192,
+          "yallop": {
+            "F": 167,
+            "D": 12,
+            "E": 9,
+            "C": 4
+          },
+          "odeh": {
+            "D": 136,
+            "C": 52,
+            "B": 4
+          }
+        },
+        "witness": {
+          "name": "grid -70,-30",
+          "lat": -70,
+          "lon": -30,
+          "sunset": 1794268481021,
+          "status": "evaluated",
+          "geoArcv": 7.922849017064081,
+          "topArcv": 7.018923212307499,
+          "geoElong": 9.398906678318955,
+          "topElong": 8.651726935621394,
+          "geoHeight": 7.089637881556158,
+          "topHeight": 6.1832534130211485,
+          "appHeight": 6.319828860992089,
+          "upperApp": 6.569301130336012,
+          "yWidth": 0.2010224927890454,
+          "oWidth": 0.1703250442521711,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null
+        }
+      },
+      {
+        "date": "2026-12-09",
+        "sites": 612,
+        "counts": {
+          "evaluated": 453,
+          "noSunset": 145,
+          "outside": 14,
+          "khgt": 105,
+          "mabimsProxy": 166,
+          "wujudProxy": 328,
+          "visibilityEvaluated": 326,
+          "yallop": {
+            "F": 249,
+            "E": 17,
+            "C": 28,
+            "D": 17,
+            "B": 15
+          },
+          "odeh": {
+            "D": 194,
+            "C": 90,
+            "B": 42
+          }
+        },
+        "witness": {
+          "name": "grid -60,-40",
+          "lat": -60,
+          "lon": -40,
+          "sunset": 1796860284868,
+          "status": "evaluated",
+          "geoArcv": 7.997015247352593,
+          "topArcv": 7.106371255951316,
+          "geoElong": 11.218991472010192,
+          "topElong": 10.604549438152354,
+          "geoHeight": 7.162299197081566,
+          "topHeight": 6.269181581598218,
+          "appHeight": 6.404236773763273,
+          "upperApp": 6.649979131618171,
+          "yWidth": 0.2818644510190933,
+          "oWidth": 0.25182585999816437,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": {
+            "best": 1796863096081.3333,
+            "moonset": 1796866610098,
+            "lagMinutes": 105.4205,
+            "geoArcv": 7.41278684543893,
+            "topArcv": 6.517884818999605,
+            "geoElong": 11.541618199911552,
+            "topElong": 10.987813332461544,
+            "geoHeight": 3.5338766580069603,
+            "topHeight": 2.6365067608279134,
+            "appHeight": 2.881700427394847,
+            "upperApp": 3.1271807570863808,
+            "yWidth": 0.29793708793099966,
+            "oWidth": 0.2700124677985988,
+            "q": -0.26028520420769147,
+            "yallop": "E",
+            "v": 1.008609217182732,
+            "odeh": "C"
+          }
+        }
+      }
+    ]
+  },
+  "americaAfterCutoff": {
+    "date": "2026-02-18",
+    "sites": 11,
+    "witnesses": [
+      {
+        "name": "Alaska benchmark",
+        "lat": 56.81361111111111,
+        "lon": -158.86222222222221,
+        "sunset": 1771386142090,
+        "status": "evaluated",
+        "geoArcv": 6.22681082069667,
+        "topArcv": 5.277843140586953,
+        "geoElong": 8.00327336813297,
+        "topElong": 7.289045374171937,
+        "geoHeight": 5.393018399650643,
+        "topHeight": 4.441585107362215,
+        "appHeight": 4.617495142704442,
+        "upperApp": 4.878451062691671,
+        "yWidth": 0.15255365305872148,
+        "oWidth": 0.1265314950998628,
+        "khgt": true,
+        "mabimsProxy": true,
+        "wujudProxy": true,
+        "visibility": null
+      },
+      {
+        "name": "Lima",
+        "lat": -12.05,
+        "lon": -77.04,
+        "sunset": 1771457718066,
+        "status": "evaluated",
+        "geoArcv": 14.754109500572852,
+        "topArcv": 13.81754261961845,
+        "geoElong": 18.31419455384869,
+        "topElong": 17.57621064872813,
+        "geoHeight": 13.920259266577105,
+        "topHeight": 12.98122180992938,
+        "appHeight": 13.051757648544083,
+        "upperApp": 13.315316631273484,
+        "yWidth": 0.8012720607916979,
+        "oWidth": 0.7382371914658589,
+        "khgt": true,
+        "mabimsProxy": true,
+        "wujudProxy": true,
+        "visibility": null
+      },
+      {
+        "name": "Santiago",
+        "lat": -33.45,
+        "lon": -70.67,
+        "sunset": 1771457467832,
+        "status": "evaluated",
+        "geoArcv": 9.629519957116187,
+        "topArcv": 8.67820366737402,
+        "geoElong": 18.277817267251766,
+        "topElong": 17.802945695326958,
+        "geoHeight": 8.795773778384927,
+        "topHeight": 7.8419890823095955,
+        "appHeight": 7.953904402928856,
+        "upperApp": 8.217066059497265,
+        "yWidth": 0.7969274716634925,
+        "oWidth": 0.7561106760227186,
+        "khgt": true,
+        "mabimsProxy": true,
+        "wujudProxy": true,
+        "visibility": null
+      },
+      {
+        "name": "Buenos Aires",
+        "lat": -34.6,
+        "lon": -58.38,
+        "sunset": 1771454605542,
+        "status": "evaluated",
+        "geoArcv": 9.12089698746857,
+        "topArcv": 8.16877495864739,
+        "geoElong": 17.861859136952777,
+        "topElong": 17.402129801275724,
+        "geoHeight": 8.28714832388836,
+        "topHeight": 7.332558026583072,
+        "appHeight": 7.4511107679160915,
+        "upperApp": 7.714159172051712,
+        "yWidth": 0.7610322937173553,
+        "oWidth": 0.7223959659547451,
+        "khgt": true,
+        "mabimsProxy": true,
+        "wujudProxy": true,
+        "visibility": null
+      }
+    ],
+    "warning": "Named mainland sample only; no land mask or exact NZ dawn validation"
+  },
+  "authorityCases": [
+    {
+      "name": "KHGT Ramadan",
+      "start": "2026-01-20",
+      "month": 8,
+      "method": "khgt",
+      "expected": "2026-02-18",
+      "predicted": "2026-02-18",
+      "status": "estimate",
+      "rule": "PKG2-sample"
+    },
+    {
+      "name": "KHGT Syawal",
+      "start": "2026-02-18",
+      "month": 9,
+      "method": "khgt",
+      "expected": "2026-03-20",
+      "predicted": null,
+      "status": "unresolved",
+      "rule": "no-sampled-match"
+    },
+    {
+      "name": "MABIMS Ramadan",
+      "start": "2026-01-20",
+      "month": 8,
+      "method": "mabims",
+      "expected": "2026-02-19",
+      "predicted": "2026-02-19",
+      "status": "estimate",
+      "rule": null
+    },
+    {
+      "name": "MABIMS Syawal",
+      "start": "2026-02-19",
+      "month": 9,
+      "method": "mabims",
+      "expected": "2026-03-21",
+      "predicted": "2026-03-21",
+      "status": "estimate",
+      "rule": null
+    }
+  ],
+  "chains": [
+    {
+      "method": "mabims",
+      "completed": 24,
+      "blocked": null,
+      "starts": [
+        {
+          "date": "2026-01-20",
+          "year": 1447,
+          "month": 8
+        },
+        {
+          "date": "2026-02-19",
+          "year": 1447,
+          "month": 9
+        },
+        {
+          "date": "2026-03-21",
+          "year": 1447,
+          "month": 10
+        },
+        {
+          "date": "2026-04-19",
+          "year": 1447,
+          "month": 11
+        },
+        {
+          "date": "2026-05-18",
+          "year": 1447,
+          "month": 12
+        },
+        {
+          "date": "2026-06-16",
+          "year": 1448,
+          "month": 1
+        },
+        {
+          "date": "2026-07-16",
+          "year": 1448,
+          "month": 2
+        },
+        {
+          "date": "2026-08-14",
+          "year": 1448,
+          "month": 3
+        },
+        {
+          "date": "2026-09-13",
+          "year": 1448,
+          "month": 4
+        },
+        {
+          "date": "2026-10-12",
+          "year": 1448,
+          "month": 5
+        },
+        {
+          "date": "2026-11-11",
+          "year": 1448,
+          "month": 6
+        },
+        {
+          "date": "2026-12-11",
+          "year": 1448,
+          "month": 7
+        },
+        {
+          "date": "2027-01-09",
+          "year": 1448,
+          "month": 8
+        },
+        {
+          "date": "2027-02-08",
+          "year": 1448,
+          "month": 9
+        },
+        {
+          "date": "2027-03-10",
+          "year": 1448,
+          "month": 10
+        },
+        {
+          "date": "2027-04-08",
+          "year": 1448,
+          "month": 11
+        },
+        {
+          "date": "2027-05-08",
+          "year": 1448,
+          "month": 12
+        },
+        {
+          "date": "2027-06-06",
+          "year": 1449,
+          "month": 1
+        },
+        {
+          "date": "2027-07-06",
+          "year": 1449,
+          "month": 2
+        },
+        {
+          "date": "2027-08-04",
+          "year": 1449,
+          "month": 3
+        },
+        {
+          "date": "2027-09-02",
+          "year": 1449,
+          "month": 4
+        },
+        {
+          "date": "2027-10-02",
+          "year": 1449,
+          "month": 5
+        },
+        {
+          "date": "2027-10-31",
+          "year": 1449,
+          "month": 6
+        },
+        {
+          "date": "2027-11-30",
+          "year": 1449,
+          "month": 7
+        },
+        {
+          "date": "2027-12-29",
+          "year": 1449,
+          "month": 8
+        }
+      ],
+      "decisions": [
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "mabims",
+          "status": "estimate",
+          "rule": null
+        }
+      ]
+    },
+    {
+      "method": "wujud",
+      "completed": 24,
+      "blocked": null,
+      "starts": [
+        {
+          "date": "2026-01-20",
+          "year": 1447,
+          "month": 8
+        },
+        {
+          "date": "2026-02-19",
+          "year": 1447,
+          "month": 9
+        },
+        {
+          "date": "2026-03-20",
+          "year": 1447,
+          "month": 10
+        },
+        {
+          "date": "2026-04-19",
+          "year": 1447,
+          "month": 11
+        },
+        {
+          "date": "2026-05-18",
+          "year": 1447,
+          "month": 12
+        },
+        {
+          "date": "2026-06-16",
+          "year": 1448,
+          "month": 1
+        },
+        {
+          "date": "2026-07-16",
+          "year": 1448,
+          "month": 2
+        },
+        {
+          "date": "2026-08-14",
+          "year": 1448,
+          "month": 3
+        },
+        {
+          "date": "2026-09-12",
+          "year": 1448,
+          "month": 4
+        },
+        {
+          "date": "2026-10-12",
+          "year": 1448,
+          "month": 5
+        },
+        {
+          "date": "2026-11-10",
+          "year": 1448,
+          "month": 6
+        },
+        {
+          "date": "2026-12-10",
+          "year": 1448,
+          "month": 7
+        },
+        {
+          "date": "2027-01-09",
+          "year": 1448,
+          "month": 8
+        },
+        {
+          "date": "2027-02-08",
+          "year": 1448,
+          "month": 9
+        },
+        {
+          "date": "2027-03-10",
+          "year": 1448,
+          "month": 10
+        },
+        {
+          "date": "2027-04-08",
+          "year": 1448,
+          "month": 11
+        },
+        {
+          "date": "2027-05-08",
+          "year": 1448,
+          "month": 12
+        },
+        {
+          "date": "2027-06-06",
+          "year": 1449,
+          "month": 1
+        },
+        {
+          "date": "2027-07-05",
+          "year": 1449,
+          "month": 2
+        },
+        {
+          "date": "2027-08-04",
+          "year": 1449,
+          "month": 3
+        },
+        {
+          "date": "2027-09-02",
+          "year": 1449,
+          "month": 4
+        },
+        {
+          "date": "2027-10-01",
+          "year": 1449,
+          "month": 5
+        },
+        {
+          "date": "2027-10-31",
+          "year": 1449,
+          "month": 6
+        },
+        {
+          "date": "2027-11-29",
+          "year": 1449,
+          "month": 7
+        },
+        {
+          "date": "2027-12-29",
+          "year": 1449,
+          "month": 8
+        }
+      ],
+      "decisions": [
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 29,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        },
+        {
+          "length": 30,
+          "method": "wujud",
+          "status": "estimate",
+          "rule": null
+        }
+      ]
+    },
+    {
+      "method": "khgt",
+      "completed": 1,
+      "blocked": {
+        "start": "2026-02-18",
+        "reason": "Tidak ditemukan kecocokan yang cukup pada sampel. Bukan bukti kriteria gagal di seluruh dunia; gunakan kalender KHGT terbitan resmi."
+      },
+      "starts": [
+        {
+          "date": "2026-01-20",
+          "year": 1447,
+          "month": 8
+        },
+        {
+          "date": "2026-02-18",
+          "year": 1447,
+          "month": 9
+        }
+      ],
+      "decisions": [
+        {
+          "length": 29,
+          "method": "khgt",
+          "status": "estimate",
+          "rule": "PKG2-sample"
+        }
+      ]
+    }
+  ],
+  "decision": "not-approved; negative grid samples do not prove global absence; no calendar activation"
+}

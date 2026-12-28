@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),R=require('./research/uhc-validation.cjs');
+assert.equal(R.yallop(.216),'B');assert.equal(R.yallop(-.014),'C');assert.equal(R.yallop(-.293),'F');assert.equal(R.odeh(5.65),'A');assert.equal(R.odeh(2),'B');assert.equal(R.odeh(-.96),'C');
+assert(Math.abs(R.scores(12,10,0,0).q-.01629)<1e-9);assert(Math.abs(R.scores(12,10,0,0).v-2.8349)<1e-9);
+const p=R.usno();assert.equal(p.rows.length,12);assert(p.maxAbsSeconds<90);
+const j=Date.parse(p.rows[1].computed),d=Date.UTC(2026,1,17),D=86400000;
+const r=R.evaluateSite(d+D,d+2*D,j,['Alaska',56+48/60+49/3600,-(158+51/60+44/3600)]);
+assert(r.khgt&&r.sunset>=d+D&&r.sunset<d+2*D);assert(r.visibility&&r.visibility.best>r.sunset&&r.visibility.best<r.visibility.moonset);
+const g=R.scanDay(d,j,[['pole',90,0],['Semarang',-6.97,110.42],['Alaska',56.81,-158.86]]);assert.equal(g.counts.evaluated+g.counts.noSunset+g.counts.outside,3);
+const c=R.century();assert(c.count>1230&&c.count<1240);assert.equal(Object.values(c.utcCivilDateGaps).reduce((a,b)=>a+b,0),c.count-1);
+const ch=R.chains();assert(ch.every(x=>x.completed===24||x.blocked));assert(ch.every(x=>x.decisions.every(y=>[29,30].includes(y.length))));
+console.log(JSON.stringify({phaseMaxSeconds:p.maxAbsSeconds,century:c,alaska:{geoHeight:r.geoHeight,geoElong:r.geoElong,visibility:r.visibility},chains:ch.map(x=>({method:x.method,completed:x.completed,blocked:x.blocked}))}));

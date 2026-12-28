@@ -67,3 +67,5 @@ Clock stability diagnostics and research-only anchor subset experiment: [CLOCK-S
 Hisab evidence audit: [HISAB-VALIDATION.md](HISAB-VALIDATION.md), published derived-angle data, Asr cross-engine geometry and high-latitude policy comparison. Known polar Asr solver limitation; no production changes.
 
 Experimental Universal Hisab Standard C1: [IST-UHS-CANDIDATE.md](IST-UHS-CANDIDATE.md). Research comparison only; not an active profile.
+
+Universal Hijri research: [UHC-VALIDATION.md](UHC-VALIDATION.md). Independent phase comparison, global UTC grid, empirical visibility and month-chain audit; no active calendar changes.

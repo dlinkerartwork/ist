@@ -41,3 +41,5 @@ Clock stability research: [CLOCK-STABILITY.md](CLOCK-STABILITY.md). Fixed-anchor
 Published observation evidence audit and Asr/polar comparison: [HISAB-VALIDATION.md](HISAB-VALIDATION.md). Field-validation gate remains open; polar shadow solver correction required; no final policy selected.
 
 Non-normative candidate C1 and controlled policy sensitivity audit: [IST-UHS-CANDIDATE.md](IST-UHS-CANDIDATE.md). No universal profile activation; observation and approval gates remain open.
+
+Universal Hijri validation research: [UHC-VALIDATION.md](UHC-VALIDATION.md). Century conjunction sequence is not a century calendar validation; negative samples unresolved.
