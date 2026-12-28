@@ -99,3 +99,5 @@ jobs:
         run: node test-default-azan.cjs
       - name: Approved launcher icon configuration and binary hashes
         run: node test-branding-assets.cjs
+      - name: Windows desktop-only widget policy
+        run: node test-desktop-widget.cjs

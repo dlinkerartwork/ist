@@ -126,7 +126,7 @@ function refreshWidget(force=false){
 }
 function initDevices(){
  $('miniToggle').hidden=!desktop;
- if(desktop)$('miniToggle').onclick=()=>desktop.mini().catch(e=>$('deviceStatus').textContent=e.message);
+ if(desktop)$('miniToggle').onclick=()=>desktop.mini().then(enabled=>$('deviceStatus').textContent=enabled?'Widget IST aktif. Tampilkan desktop untuk melihatnya.':'Widget IST ditutup.').catch(e=>$('deviceStatus').textContent=e.message);
  $('deviceExport').onclick=()=>{try{const now=Date.now();let expires=now+2*3600000;if(locationState.mode==='automatic'){if(travelActive){const r=android?JSON.parse(android.travelState()):null;expires=r?.active&&r.last&&r.last.at===locationState.last?.at?Math.max(now,Math.min(expires,r.last.at+2*3600000)):now}else expires=nativeLocationVerified&&nativeVerifiedDeviceZone===deviceZone()&&locationState.last?Math.max(now,Math.min(expires,locationState.last.at+2*3600000)):now}const s=ISTSDK.snapshot(now,cfg,{expires});download('IST-snapshot.json',JSON.stringify(s,null,2),'application/json');$('deviceStatus').textContent='Snapshot regional disiapkan. Verifikasi sumber dan batas waktu sebelum integrasi.'}catch(e){$('deviceStatus').textContent=e.message}};
  refreshWidget(true);
 }

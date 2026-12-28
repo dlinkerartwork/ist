@@ -6,9 +6,23 @@ const {createAlarm}=require('./alarm.cjs');
 const {createStore,slot}=require('./azan.cjs');
 let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
 const E=require('../engine.js'),SDK=require('../ist-sdk.js');
-let mini=null,miniTimer=null;
+const DesktopGate=require('./desktop-visibility.cjs');
+let mini=null,miniTimer=null,miniGate=null;
 function refreshMini(){if(!mini||mini.isDestroyed())return;try{mini.webContents.send('ist:mini-snapshot',currentCfg?SDK.snapshot(Date.now(),currentCfg):null)}catch{mini.webContents.send('ist:mini-snapshot',null)}}
-function toggleMini(){if(mini&&!mini.isDestroyed()){mini.close();return}mini=new BrowserWindow({title:'IST Mini',width:330,height:245,resizable:false,transparent:true,frame:false,hasShadow:false,backgroundColor:'#00000000',alwaysOnTop:true,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});mini.webContents.setWindowOpenHandler(()=>({action:'deny'}));mini.webContents.on('will-navigate',e=>e.preventDefault());mini.webContents.on('will-attach-webview',e=>e.preventDefault());mini.webContents.once('did-finish-load',refreshMini);mini.once('ready-to-show',()=>{mini?.show();refreshMini()});mini.on('closed',()=>{mini=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null});mini.loadFile(path.join(__dirname,'widget.html')).catch(console.error);miniTimer=setInterval(refreshMini,5000)}
+async function toggleMini(){
+ if(mini&&!mini.isDestroyed()){mini.close();return false}
+ if(process.platform!=='win32')throw Error('Widget desktop IST hanya tersedia di Windows.');
+ const w=new BrowserWindow({title:'IST',width:330,height:245,resizable:false,transparent:true,frame:false,hasShadow:false,backgroundColor:'#00000000',alwaysOnTop:false,focusable:false,skipTaskbar:true,minimizable:false,maximizable:false,fullscreenable:false,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
+ mini=w;let ready=false;
+ w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.webContents.on('will-attach-webview',e=>e.preventDefault());
+ w.webContents.once('did-finish-load',refreshMini);
+ const gate=DesktopGate.monitor(desktop=>DesktopGate.apply(w,desktop,ready));miniGate=gate;
+ w.once('ready-to-show',()=>{ready=true;DesktopGate.apply(w,gate.getState(),ready);refreshMini()});
+ w.on('closed',()=>{gate.stop();if(mini===w){mini=null;miniGate=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null}});
+ miniTimer=setInterval(refreshMini,5000);
+ try{await w.loadFile(path.join(__dirname,'widget.html'));if(!await gate.first)throw Error('Layanan widget desktop tidak tersedia.');return !w.isDestroyed()}
+ catch(e){if(!w.isDestroyed())w.close();throw e}
+}
 const entry=path.join(__dirname,'..','index.html'),entryURL=pathToFileURL(entry).href;
 const iconPath=path.join(__dirname,'..','icon-192.png');
 let win=null,tray=null,quitting=false,timer=null,notifications=new Set(),currentCfg=null;
@@ -25,7 +39,7 @@ function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame?.url!==en
 function login(){return process.platform==='win32'&&app.isPackaged&&app.getLoginItemSettings({args:['--tray']}).openAtLogin}
 function refreshMenu(){if(!tray)return;tray.setContextMenu(Menu.buildFromTemplate([
  {label:'Buka IST Clock',click:show},
- {label:'Tampilkan / tutup IST Mini',click:toggleMini},
+ {label:'Tampilkan / tutup widget IST',click:()=>toggleMini().catch(e=>{console.error(e);if(Notification.isSupported())new Notification({title:'IST',body:e.message}).show()})},
  {label:'Mulai saat masuk Windows',type:'checkbox',enabled:process.platform==='win32'&&app.isPackaged,checked:login(),click:item=>{app.setLoginItemSettings({openAtLogin:item.checked,args:['--tray']});refreshMenu()}},
  {label:'Tes notifikasi',click:()=>showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'})},
  {label:'Hentikan audio azan',click:stopAzan},
@@ -68,16 +82,16 @@ function createWindow(){
    const miniWindow=mini;if(!miniWindow)throw Error('Mini window missing');
    if(miniWindow.webContents.isLoading())await new Promise(resolve=>miniWindow.webContents.once('did-finish-load',resolve));
    refreshMini();
-   const miniOK=await miniWindow.webContents.executeJavaScript("new Promise(resolve=>setTimeout(()=>resolve(Boolean(window.istMini&&!window.istDesktop&&document.getElementById('status').textContent.includes('Snapshot regional')&&getComputedStyle(document.body).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(document.documentElement).backgroundColor==='rgba(0, 0, 0, 0)')),500))");
-   if(!miniOK||miniWindow.isResizable())throw Error('Transparent mini widget snapshot smoke failed');const miniClosed=new Promise(resolve=>miniWindow.once('closed',resolve));miniWindow.webContents.executeJavaScript("document.getElementById('miniClose').click();true").catch(()=>{});await miniClosed;
-   console.log('IST desktop mini snapshot smoke PASS');
+   const miniOK=await miniWindow.webContents.executeJavaScript("new Promise(resolve=>setTimeout(()=>resolve(Boolean(window.istMini&&!window.istDesktop&&document.title==='IST'&&document.querySelector('header span').textContent==='IST'&&document.getElementById('status').textContent.includes('Snapshot regional')&&getComputedStyle(document.body).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(document.documentElement).backgroundColor==='rgba(0, 0, 0, 0)')),500))");
+   if(!miniOK||miniWindow.isResizable()||miniWindow.isAlwaysOnTop()||miniWindow.isFocusable()||miniWindow.getTitle()!=='IST'||!miniGate)throw Error('Desktop-only widget configuration smoke failed');if(miniGate.getState()===false&&miniWindow.isVisible())throw Error('Widget visible while desktop inactive');const miniClosed=new Promise(resolve=>miniWindow.once('closed',resolve));miniWindow.webContents.executeJavaScript("document.getElementById('miniClose').click();true").catch(()=>{});await miniClosed;
+   console.log('IST desktop-only widget snapshot and native gate smoke PASS');
    console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
   }catch(e){console.error(e);app.exit(1)}});
  }else if(!process.argv.includes('--tray'))win.once('ready-to-show',()=>win?.show());
 }
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(app.isReady())show()});
- app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);if(miniTimer)clearInterval(miniTimer);stopAzan()});
+ app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);if(miniTimer)clearInterval(miniTimer);miniGate?.stop();stopAzan()});
  app.on('window-all-closed',()=>{if(smoke)app.quit()});
  app.whenReady().then(()=>{
   if(process.platform==='win32')app.setAppUserModelId('com.dlinkerartwork.ist');
@@ -98,7 +112,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   ipcMain.handle('ist:azan-stop',e=>{trusted(e);stopAzan();return true});
   ipcMain.handle('ist:locate',e=>{trusted(e);if(!win.isVisible()||!win.isFocused())throw Error('Buka jendela IST untuk meminta lokasi.');return require('./location.cjs').locate()});
   ipcMain.handle('ist:mini-close',e=>{if(!mini||e.sender!==mini.webContents||e.senderFrame?.url!==pathToFileURL(path.join(__dirname,'widget.html')).href)throw Error('Untrusted widget IPC');mini.close();return true});
-  ipcMain.handle('ist:mini',e=>{trusted(e);toggleMini();return true});
+  ipcMain.handle('ist:mini',e=>{trusted(e);return toggleMini()});
   ipcMain.handle('ist:test',e=>{trusted(e);showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'});return Notification.isSupported()});
   ipcMain.handle('ist:status',e=>{trusted(e);return {supported:Notification.isSupported(),autostart:login()}});
   if(!smoke){const icon=nativeImage.createFromPath(iconPath);if(icon.isEmpty())throw Error('Tray icon missing');tray=new Tray(icon.resize({width:20,height:20}));tray.setToolTip('IST Clock v1');tray.on('double-click',show);refreshMenu();timer=setInterval(()=>scheduler.tick(),1000);powerMonitor.on('resume',()=>scheduler.tick())}
