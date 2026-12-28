@@ -31,3 +31,5 @@ Run node test-universal-research.cjs. Four seasonal dates per year, 2000–2099,
 2. Compare original published schedules and observed twilight/solar events across regions/seasons. Existing short CSV fixtures require provenance verification. Cross-model agreement is not field observation.
 3. Full KHGT geographic search, land mask, exact NZ boundary, documented convention, multi-lunation independent regression; no inference of global absence from negative samples.
 4. Publish candidate policy/test data with independent astronomy and fiqh review. Only activate separate universal mode after user approval. Regional modes and product v1 preserved.
+
+Daily century audit infrastructure: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.md). Completion requires merged run evidence; no universal policy selection yet.

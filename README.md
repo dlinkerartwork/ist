@@ -57,3 +57,5 @@ See [SPECIAL-WORSHIP.md](SPECIAL-WORSHIP.md) for special prayer guides, Eid/fitr
 Android development build: [ANDROID.md](ANDROID.md). Native Java/WebView shell, bundled IST assets, debug APK CI. Background alarm and production signing pending.
 
 Universal standard research draft and century seasonal audit: [UNIVERSAL-STANDARD.md](UNIVERSAL-STANDARD.md). Existing regional prayer and calendar defaults unchanged.
+
+Global century validation: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.md), daily sharded audit of 100 test sites.

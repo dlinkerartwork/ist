@@ -43,3 +43,5 @@ jobs:
         run: node test-special-worship.cjs
       - name: Universal standard research audit
         run: node test-universal-research.cjs
+      - name: Global century audit pilot and calendar edge cases
+        run: node test-century-audit.cjs

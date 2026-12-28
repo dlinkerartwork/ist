@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('./engine.js'),{audit,auditSite,sites}=require('./research/century-audit.cjs'),{merge}=require('./research/century-merge.cjs');
+assert.equal(sites.length,100);assert.equal(new Set(sites.map(s=>s[0])).size,100);
+for(const [name,lat,lon,zone,tz] of sites)E.validate({...E.defaults,name,lat,lon,zone,tz});
+const d=Date.UTC(2026,11,28),c=E.defaults,original=E.anchors(d,c),cached=E.anchorsFromDays(d,c,[-1,0,1].map(i=>E.schedule(d+i*E.DAY,c)));assert.deepEqual(original,cached);
+const first=Date.UTC(2026,5,19),last=first+7*E.DAY,parts=Array.from({length:4},(_,shard)=>audit({from:first,to:last,shard,shards:4})),r=merge(parts);
+assert.equal(r.dayLocations,700);assert.equal(r.strict.scheduleValid+r.strict.scheduleUnavailable,700);assert.equal(r.reference.clockValid+r.reference.clockUnavailable,700);assert.equal(r.reference.mandatoryAnchors,r.reference.clockValid*5);assert.throws(()=>merge(parts.slice(1)));
+const apia=auditSite(sites.find(x=>x[0]==='Apia'),Date.UTC(2011,11,28),Date.UTC(2012,0,3));assert(apia.civilDateMissing>=1);assert(apia.strict.scheduleUnavailable>=1);
+const ny=auditSite(sites.find(x=>x[0]==='New York'),Date.UTC(2026,2,6),Date.UTC(2026,2,11));assert(ny.offsetChanges>=1);
+const {sites:rows,...summary}=r;console.log(JSON.stringify({pilot:summary,apia:{civilDateMissing:apia.civilDateMissing,strictUnavailable:apia.strict.scheduleUnavailable},newYorkOffsetChanges:ny.offsetChanges}));
