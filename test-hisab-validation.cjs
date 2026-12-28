@@ -1,5 +1,5 @@
 'use strict';
 const assert=require('node:assert/strict'),R=require('./research/hisab-validation.cjs'),T=require('./research/twilight.cjs'),data=require('./research/evidence/rohmah-2016-table1.json');
 const r=R.summarize();assert.equal(r.rows,22);assert.equal(r.n,20);assert.equal(r.excluded,2);assert.equal(r.fieldRecordsAccepted,0);assert.equal(r.min,R.dms('14:02:34'));assert.equal(r.max,R.dms('24:53:20'));assert(r.candidates.every(x=>x.earlierCount+x.laterCount+x.exact===20));assert.throws(()=>R.summarize({...data,rows:[data.rows[0],data.rows[0]]}));assert.throws(()=>R.dms('18:60:00'));
-const g=R.geometry();assert.equal(g.total,80);assert.equal(g.available+g.unavailable,80);assert(g.normalCount>0);assert(g.maxNormalShadowResidual<.1);assert(!g.extreme.available);assert(g.extreme.noonAltitude<0);assert.equal(g.extreme.roundedIntervalSeconds,60);assert.throws(()=>T.evaluate(data.rows));
+const g=R.geometry();assert.equal(g.total,80);assert.equal(g.available+g.unavailable,80);assert(g.normalCount>0);assert(g.maxNormalShadowResidual<.1);assert(!g.extreme.available);assert(g.extreme.noonAltitude<0);assert.equal(g.extreme.roundedIntervalSeconds,null);assert.throws(()=>T.evaluate(data.rows));
 console.log(JSON.stringify({publishedRows:r.rows,detected:r.n,excluded:r.excluded,rawAccepted:r.fieldRecordsAccepted,asr:g.available,knownSolverIssue:g.extreme}));

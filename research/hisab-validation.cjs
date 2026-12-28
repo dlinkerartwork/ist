@@ -46,6 +46,6 @@ function polarComparison(){
  }}
  return {kind:'policy-availability-simulation',year:2026,sites:sites.length,dayLocationsPerMode:sites.length*365,modes:result};
 }
-function report(){return {angleAudit:summarize(),asr:geometry(),polar:polarComparison(),catalog,decision:{status:'insufficient-evidence',universalFajr:null,universalIsha:null,polarPolicy:null,reason:'No reviewed timestamp-level field dataset, independent dusk evidence, or agreed religious policy. Geometric Asr edge case requires solver correction.'}}}
+function report(){return {angleAudit:summarize(),asr:geometry(),polar:polarComparison(),catalog,decision:{status:'insufficient-evidence',universalFajr:null,universalIsha:null,polarPolicy:null,reason:'No reviewed timestamp-level field dataset, independent dusk evidence, or agreed religious policy. Geometric Asr guard implemented; field and atmospheric validation remain pending.'}}}
 if(require.main===module){const fs=require('node:fs');fs.writeFileSync(process.argv[2]||'hisab-validation-report.json',JSON.stringify(report(),null,2)+'\n')}
 module.exports={dms,summarize,asrCase,geometry,polarComparison,report};

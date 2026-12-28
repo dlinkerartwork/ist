@@ -53,3 +53,5 @@ jobs:
         run: node test-clock-stability.cjs
       - name: Published observation audit and Asr geometry
         run: node test-hisab-validation.cjs
+      - name: Solar geometric Asr domain and rounding audit
+        run: node test-solar-hardening.cjs
