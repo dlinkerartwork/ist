@@ -2,7 +2,7 @@
 let data=null,dayKey=null,calcError='',rowKey='',monthData=[],currentTab='home',lastTick=null,played=new Set(),audio=null,wake=null,wantWake=false,installPrompt=null;
 const desktop=window.istDesktop||null,android=window.ISTAndroid||null;
 let pickerDraft=null;
-function syncDesktop(){if(desktop)desktop.sync(cfg,(()=>{try{return localStorage.getItem('ist-azan-dual-v1')==='true'}catch{return false}})()).catch(e=>{console.error('Desktop sync failed',e);const el=$('desktopStatus');if(el)el.textContent='Sinkronisasi pengingat Windows gagal.';});}
+function syncDesktop(){if(desktop)desktop.sync(cfg,(()=>{try{return localStorage.getItem('ist-azan-dual-v1')!=='false'}catch{return false}})()).catch(e=>{console.error('Desktop sync failed',e);const el=$('desktopStatus');if(el)el.textContent='Sinkronisasi pengingat Windows gagal.';});}
 function save(){stopTravelForEdit();try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}syncDesktop();syncNativeAlarms();refreshWidget(true)}
 function setTheme(){document.documentElement.dataset.theme=cfg.theme==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):cfg.theme;}matchMedia('(prefers-color-scheme:light)').addEventListener('change',setTheme);setTheme();
 function reset(){if(android)android.stopCompass();clearDecision();worshipKey='';$('lunarResult').replaceChildren();$('phaseRows').replaceChildren();$('eclipseResult').replaceChildren();sunnahKey='';dayKey=null;rowKey='';lastTick=null;played.clear();render();if(currentTab==='calendar')renderMonth();if(currentTab==='worship'){renderWorshipMonth();renderSpecial()}}
@@ -100,7 +100,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
  locationError:(msg,id,denied)=>locationController.failure(id,msg,denied),
  locationResume:()=>{pollTravel();refreshAuto();syncNativeAlarms();refreshWidget(true)},
  alarmPlanStatus:msg=>$('desktopStatus').textContent=msg,
- azanInfo:(slot,name,volume)=>{if(Number($('azanSlot').value)===slot){$('azanFile').textContent=name||'Belum ada audio — notifikasi standar';$('azanVolume').value=volume;$('azanVolumeText').textContent=volume+'%'}},
+ azanInfo:(slot,name,volume,source)=>{if(Number($('azanSlot').value)===slot){$('azanFile').textContent=name?((source==='default'?'Bawaan: ':'Pilihan sendiri: ')+name):'Azan bawaan belum tersedia — notifikasi standar';$('azanRemove').disabled=source!=='custom';$('azanVolume').value=volume;$('azanVolumeText').textContent=volume+'%'}},
  azanStatus:msg=>$('azanStatus').textContent=msg,
  compassError:msg=>$('compassResult').textContent=msg,
  heading:heading=>{const q=W.qibla(cfg.lat,cfg.lon);if(q===null){$('compassResult').textContent='Kiblat tidak unik.';return;}const delta=((q-heading+540)%360)-180;$('compassResult').textContent='Arah ponsel '+heading.toFixed(1)+'° · kiblat '+q.toFixed(1)+'° · '+(Math.abs(delta)<=5?'Hampir sejajar': 'Putar '+(delta>0?'kanan ':'kiri ')+Math.abs(delta).toFixed(1)+'°')+' (perkiraan sensor).'},
@@ -112,7 +112,7 @@ const L=ISTLocation,GEO=window.ISTGeographic,LOCATION_KEY='ist-location-v1';let 
 try{locationState=L.normalize(JSON.parse(localStorage.getItem(LOCATION_KEY)||'null'))}catch{}
 if(desktop&&locationState.mode==='automatic')locationState.mode='manual';
 let locationMessage='',geoPending=null,geoApproval=null,geoMessage='';
-let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null,azanDual=false;
+let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null,azanDual=true;
 
 let widgetKey='';
 function refreshWidget(force=false){
@@ -136,7 +136,7 @@ function travelUI(msg){if(!android)return;$('travelPanel').hidden=false;$('trave
 function pollTravel(){if(!android||typeof android.travelState!=='function')return;try{const r=JSON.parse(android.travelState());const was=travelActive;if(r.active===true&&(locationState.mode!=='automatic'||!cfg.alarm)){android.stopTravel();travelWaitingUntil=0;travelActive=false;nativeLocationVerified=false;nativePlanKey='';syncNativeAlarms(true);travelUI('Mode perjalanan dihentikan: pengaturan tidak sesuai.');return}travelActive=r.active===true||Date.now()<travelWaitingUntil;if(r.active)travelWaitingUntil=0;if(r.active&&r.last&&r.cfg&&r.last.at!==travelAdoptedAt&&locationState.mode==='automatic'&&!document.hidden&&!$('dialog').open){const next=E.validate({...cfg,name:r.cfg.name,lat:r.cfg.lat,lon:r.cfg.lon,zone:r.cfg.zone,tz:r.cfg.tz});cfg=next;locationState.last=r.last;travelAdoptedAt=r.last.at;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}saveLocation();reset();locationUI();referenceUI()}if(was&&!travelActive){nativeLocationVerified=false;nativePlanKey='';refreshAuto(true,false);syncNativeAlarms(true)}travelUI(r.message)}catch(e){travelUI('Status perjalanan tidak tersedia: '+e.message)}}
 function stopTravelForEdit(){if(!android||!travelActive)return;travelWaitingUntil=0;travelActive=false;nativeLocationVerified=false;nativePlanKey='';android.stopTravel();travelUI('Mode perjalanan dihentikan karena pengaturan berubah.');}
 function initTravel(){if(!android||typeof android.travelState!=='function')return;$('travelStart').onclick=()=>{if(locationState.mode!=='automatic'||!cfg.alarm)return;if(!confirm('Aktifkan GPS berkala saat aplikasi ditutup? Notifikasi permanen akan tampil. Tidak ada pengiriman lokasi keluar perangkat.'))return;locationController.cancel();deferredFix=null;geoPending=null;travelWaitingUntil=Date.now()+5000;travelActive=true;nativeLocationVerified=false;nativePlanKey='';travelAdoptedAt=0;android.startTravel(JSON.stringify({mode:locationState.mode,cfg,worship:worshipCfg,last:locationState.last,dual:azanDual}));travelUI('Memulai mode perjalanan…')};$('travelStop').onclick=()=>{stopTravelForEdit();refreshAuto(true,false);syncNativeAlarms(true)};pollTravel();travelUI();}
-try{azanDual=localStorage.getItem('ist-azan-dual-v1')==='true'}catch{}
+try{azanDual=localStorage.getItem('ist-azan-dual-v1')!=='false'}catch{}
 
 function initDesktopAzan(){
  const slot=()=>Number($('azanSlot').value),status=msg=>$('azanStatus').textContent=msg;
@@ -150,16 +150,16 @@ function initDesktopAzan(){
    a.onended=()=>{if(seq===id){stop();status('Audio selesai.')}};a.onerror=()=>{if(seq===id){stop();status('Pemutaran audio gagal.')}};await a.play();if(seq!==id)return;status('Memutar '+data.name);timer=setTimeout(()=>{if(seq===id)stop()},610000);
   }catch(e){if(seq===id){stop();status('Audio gagal: '+e.message)}}
  }
- function showInfo(x){if(x.slot!==slot())return;$('azanFile').textContent=x.name||'Belum ada audio — notifikasi standar';$('azanVolume').value=x.volume;$('azanVolumeText').textContent=x.volume+'%'}
+ function showInfo(x){if(x.slot!==slot())return;$('azanFile').textContent=x.name?((x.source==='default'?'Bawaan: ':'Pilihan sendiri: ')+x.name):'Azan bawaan belum tersedia — notifikasi standar';$('azanRemove').disabled=x.source!=='custom';$('azanVolume').value=x.volume;$('azanVolumeText').textContent=x.volume+'%'}
  const fail=e=>status(e.message||String(e)),refresh=()=>desktop.azanInfo(slot()).then(showInfo).catch(fail);
- $('azanPanel').hidden=false;$('azanHeading').textContent='Audio azan Windows';$('azanHelp').textContent='Impor MP3, WAV atau Ogg audio yang berhak digunakan (maks. 20 MiB / 10 menit). Audio diputar selama IST berjalan, termasuk di tray. Volume relatif; mengikuti volume/mute Windows. Focus Assist tidak dijadikan pengaman pemutaran audio. Aktifkan pengingat terpisah jika lead lebih dari 0.';
- $('azanDual').checked=azanDual;$('azanDual').onchange=()=>{stopTravelForEdit();azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncDesktop()};
+ $('azanPanel').hidden=false;$('azanHeading').textContent='Audio azan Windows';$('azanHelp').textContent='Azan bawaan dipakai jika tidak ada audio pilihan. Impor MP3, WAV atau Ogg yang berhak digunakan (maks. 20 MiB / 10 menit). Audio diputar selama IST berjalan, termasuk di tray. Volume relatif; mengikuti volume/mute Windows. Focus Assist tidak dijadikan pengaman pemutaran audio. Aktifkan pengingat terpisah jika lead lebih dari 0.';
+ $('azanDual').checked=azanDual;$('azanDual').onchange=()=>{stopTravelForEdit();azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncDesktop();alarmUI()};
  $('azanSlot').onchange=refresh;$('azanImport').onclick=()=>{if(!importing)$('azanDesktopFile').click()};
  $('azanDesktopFile').onchange=async()=>{const input=$('azanDesktopFile'),file=input.files?.[0],n=slot();input.value='';if(!file||importing)return;importing=true;let probeUrl=null,probe=null;
   try{if(!file.size||file.size>20*1024*1024)throw Error('Maksimum audio 20 MiB');probeUrl=URL.createObjectURL(file);probe=new Audio(probeUrl);const duration=await meta(probe);if(!Number.isFinite(duration)||duration<=0||duration>600000)throw Error('Durasi audio maksimum 10 menit');const bytes=new Uint8Array(await file.arrayBuffer());const info=await desktop.azanSave(n,file.name,bytes,duration);showInfo(info);status('Audio disimpan offline untuk '+E.names[n]);}
   catch(e){fail(e)}finally{if(probe){probe.removeAttribute('src');probe.load()}if(probeUrl)URL.revokeObjectURL(probeUrl);importing=false}
  };
- $('azanRemove').onclick=()=>{if(!importing){stop();desktop.azanRemove(slot()).then(x=>{showInfo(x);status('Audio dihapus.')}).catch(fail)}};
+ $('azanRemove').onclick=()=>{if(!importing){stop();desktop.azanRemove(slot()).then(x=>{showInfo(x);status(x.source==='default'?'Kembali ke azan bawaan.':'Audio pilihan dihapus; azan bawaan belum tersedia.')}).catch(fail)}};
  $('azanVolume').oninput=()=>{$('azanVolumeText').textContent=$('azanVolume').value+'%'};
  $('azanVolume').onchange=()=>desktop.azanVolume(slot(),Number($('azanVolume').value)).then(showInfo).catch(fail);
  $('azanTest').onclick=()=>{const id=seq;desktop.azanTest(slot()).then(x=>{if(seq===id)play(x)}).catch(fail)};

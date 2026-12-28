@@ -3,6 +3,8 @@ package com.dlinkerartwork.ist;
 import android.content.*;
 import android.database.Cursor;
 import android.media.MediaMetadataRetriever;
+import android.media.MediaPlayer;
+import android.content.res.AssetFileDescriptor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import java.io.*;
@@ -13,10 +15,20 @@ final class AzanFiles {
     static boolean valid(int slot){return slot>=0&&slot<5;}
     private static android.content.SharedPreferences prefs(Context c){return c.getSharedPreferences("ist_azan_v1",Context.MODE_PRIVATE);}
     static File file(Context c,int slot){if(!valid(slot))throw new IllegalArgumentException("slot");return new File(c.getFilesDir(),"azan-"+slot+".audio");}
-    static boolean available(Context c,int slot){return valid(slot)&&file(c,slot).isFile()&&volume(c,slot)>0;}
+    static String defaultName(int slot){if(!valid(slot))throw new IllegalArgumentException("slot");return slot==0?"Adzan_Subuh.mp3":"Adzan.mp3";}
+    static String defaultPath(int slot){return "assets/azan/"+defaultName(slot);}
+    static AssetFileDescriptor openDefault(Context c,int slot)throws IOException{return c.getAssets().openFd(defaultPath(slot));}
+    static boolean hasDefault(Context c,int slot){if(!valid(slot))return false;try(AssetFileDescriptor fd=openDefault(c,slot)){return fd.getLength()>0&&fd.getLength()<=MAX_BYTES;}catch(IOException e){return false;}}
+    static String source(Context c,int slot){return !valid(slot)?"none":file(c,slot).isFile()?"custom":hasDefault(c,slot)?"default":"none";}
+    static boolean hasAudio(Context c,int slot){return !"none".equals(source(c,slot));}
+    static boolean available(Context c,int slot){return hasAudio(c,slot)&&volume(c,slot)>0;}
+    static void setSource(Context c,int slot,MediaPlayer p)throws IOException{
+        if(file(c,slot).isFile()){p.setDataSource(file(c,slot).getAbsolutePath());return;}
+        try(AssetFileDescriptor fd=openDefault(c,slot)){p.setDataSource(fd.getFileDescriptor(),fd.getStartOffset(),fd.getLength());}
+    }
     static int volume(Context c,int slot){return Math.max(0,Math.min(100,prefs(c).getInt("volume"+slot,70)));}
     static void volume(Context c,int slot,int value){if(valid(slot)&&value>=0&&value<=100)prefs(c).edit().putInt("volume"+slot,value).apply();}
-    static String name(Context c,int slot){return file(c,slot).isFile()?prefs(c).getString("name"+slot,"Audio lokal"):"";}
+    static String name(Context c,int slot){String source=source(c,slot);return "custom".equals(source)?prefs(c).getString("name"+slot,"Audio lokal"):"default".equals(source)?defaultName(slot):"";}
     static synchronized void remove(Context c,int slot){if(valid(slot)){file(c,slot).delete();prefs(c).edit().remove("name"+slot).apply();}}
     static synchronized void copy(Context c,int slot,Uri uri)throws Exception{
         if(!valid(slot)||uri==null||!"content".equals(uri.getScheme()))throw new IOException("Pilih file audio yang valid.");

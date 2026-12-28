@@ -122,7 +122,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         });}
         @JavascriptInterface public void removeAzan(int slot){runOnUiThread(()->{
             if(!AzanFiles.valid(slot)||azanCopying)return;
-            AzanService.stop(MainActivity.this);AzanFiles.remove(MainActivity.this,slot);sendAzanInfo(slot);emit("azanStatus","Audio lokal dihapus.");
+            AzanService.stop(MainActivity.this);AzanFiles.remove(MainActivity.this,slot);sendAzanInfo(slot);emit("azanStatus",AzanFiles.hasDefault(MainActivity.this,slot)?"Audio pilihan dihapus; kembali ke azan bawaan.":"Audio pilihan dihapus; azan bawaan belum tersedia.");
         });}
         @JavascriptInterface public void testAzan(int slot){runOnUiThread(()->{
             if(!resumed)return;
@@ -187,7 +187,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         double heading=(Math.toDegrees(o[0])+field.getDeclination()+360)%360;
         js("window.ISTNative && window.ISTNative.heading("+heading+")");
     }
-    private void sendAzanInfo(int slot){if(AzanFiles.valid(slot))js("window.ISTNative && window.ISTNative.azanInfo("+slot+","+JSONObject.quote(AzanFiles.name(this,slot))+","+AzanFiles.volume(this,slot)+")");}
+    private void sendAzanInfo(int slot){if(AzanFiles.valid(slot))js("window.ISTNative && window.ISTNative.azanInfo("+slot+","+JSONObject.quote(AzanFiles.name(this,slot))+","+AzanFiles.volume(this,slot)+","+JSONObject.quote(AzanFiles.source(this,slot))+")");}
     private void notificationStatus(){emit("notificationStatus",getSystemService(NotificationManager.class).areNotificationsEnabled()?"Notifikasi Android diizinkan.":"Notifikasi dinonaktifkan di pengaturan Android.");}
     private void postNotice(String title,String body){
         if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return;

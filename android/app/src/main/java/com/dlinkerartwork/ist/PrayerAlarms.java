@@ -148,7 +148,7 @@ final class PrayerAlarms {
         String body=x.optString("body")+(delay>=60000?" · pengingat terlambat "+(delay/60000)+" menit":"");
         boolean entry="entry".equals(x.optString("kind"));
         int slot=x.optInt("slot",-1);
-        boolean custom=entry&&AzanFiles.valid(slot)&&AzanFiles.file(c,slot).isFile();
+        boolean custom=entry&&AzanFiles.hasAudio(c,slot);
         boolean started=custom&&AzanService.play(c,slot,false);
         if(custom&&!started)body+=" · audio tidak diputar (volume, izin atau mode senyap/DND).";
         Notification n=new Notification.Builder(c,custom?QUIET:CHANNEL).setSmallIcon(R.drawable.ic_ist).setContentTitle(x.optString("title"))

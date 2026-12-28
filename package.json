@@ -79,7 +79,8 @@
       "location-qr.js",
       "vendor/QRCODE-LICENSE.txt",
       "vendor/JSQR-LICENSE.txt",
-      "location-qr-ui.js"
+      "location-qr-ui.js",
+      "assets/azan/*.mp3"
     ],
     "win": {
       "target": [

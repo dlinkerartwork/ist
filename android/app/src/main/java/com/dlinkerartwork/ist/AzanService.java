@@ -55,7 +55,7 @@ public final class AzanService extends Service {
             if(am.requestAudioFocus(focus)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){failure();return START_NOT_STICKY;}
             final MediaPlayer p=new MediaPlayer();player=p;
             p.setAudioAttributes(attrs);p.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
-            p.setDataSource(AzanFiles.file(this,slot).getAbsolutePath());
+            AzanFiles.setSource(this,slot,p);
             float v=AzanFiles.volume(this,slot)/100f;p.setVolume(v,v);p.setLooping(false);
             p.setOnPreparedListener(m->{if(player!=m)return;try{
                 if(!permitted(this)||m.getDuration()<=0||m.getDuration()>AzanFiles.MAX_MS){stopSelf();return;}

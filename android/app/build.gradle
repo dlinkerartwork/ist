@@ -14,13 +14,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    androidResources { noCompress += ['mp3'] }
     sourceSets { main { assets.srcDir(layout.buildDirectory.dir('generated/istAssets')) } }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1'; androidTestImplementation 'androidx.test:runner:1.6.2'; androidTestImplementation 'androidx.test.ext:junit:1.2.1' }
 // Single canonical copy of the shared engine; no manually duplicated JS.
 def syncIstAssets = tasks.register('syncIstAssets', Sync) {
     from(rootProject.projectDir.parentFile) {
-        include 'index.html','style.css','app.js','solar.js','global.js','profiles.js','timetable.js','engine.js','worship.js','lunar.js','month-decision.js','special-worship.js','universal-preview.js','universal-ui.js','location-engine.js','vendor/tz-lookup.js','vendor/TZ-LOOKUP-LICENSE.txt','vendor/geographic-places.js','geographic-timezone.js','native-alarm-plan.js','travel-location.js','travel-worker.html','ist-sdk.js','vendor/location-land.js','location-picker.js','location-picker-ui.js','vendor/qrcode.js','vendor/jsQR.js','location-qr.js','location-qr-ui.js','vendor/QRCODE-LICENSE.txt','vendor/JSQR-LICENSE.txt','manifest.json','icon-192.png','icon-512.png','vendor/astronomy.browser.min.js','vendor/ASTRONOMY-LICENSE.txt'
+        include 'index.html','style.css','app.js','solar.js','global.js','profiles.js','timetable.js','engine.js','worship.js','lunar.js','month-decision.js','special-worship.js','universal-preview.js','universal-ui.js','location-engine.js','vendor/tz-lookup.js','vendor/TZ-LOOKUP-LICENSE.txt','vendor/geographic-places.js','geographic-timezone.js','native-alarm-plan.js','travel-location.js','travel-worker.html','ist-sdk.js','vendor/location-land.js','location-picker.js','location-picker-ui.js','vendor/qrcode.js','vendor/jsQR.js','location-qr.js','location-qr-ui.js','vendor/QRCODE-LICENSE.txt','vendor/JSQR-LICENSE.txt','manifest.json','icon-192.png','icon-512.png','vendor/astronomy.browser.min.js','vendor/ASTRONOMY-LICENSE.txt','assets/azan/*.mp3'
     }
     into layout.buildDirectory.dir('generated/istAssets')
     doLast { if (!layout.buildDirectory.file('generated/istAssets/index.html').get().asFile.exists()) throw new GradleException('IST assets missing') }
