@@ -171,7 +171,8 @@ public final class TravelService extends Service {
                     if(!plan.getBoolean("automatic")||plan.getLong("expires")>fixAt+HORIZON||plan.getLong("expires")<=System.currentTimeMillis())throw new IllegalArgumentException("expiry");
                     plan.put("travel",true);
                     String result=PrayerAlarms.replace(this,plan.toString());
-                    IstWidget.save(this,r.getJSONObject("widget").toString(),true,true);
+                    JSONObject widget=r.optJSONObject("widget");
+                    if(widget==null)IstWidget.clear(this);else IstWidget.save(this,widget.toString(),true,true);
                     input.put("cfg",r.getJSONObject("cfg")).put("last",r.getJSONObject("last"));
                     report("Lokasi terkonfirmasi · "+result,r);schedule();
                 }catch(Exception e){failure("Perhitungan perjalanan tidak valid.");}
