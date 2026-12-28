@@ -19,7 +19,8 @@
     "research:global-calendar": "node research/global-calendar.cjs",
     "research:uhc-candidate": "node research/uhc-candidate.cjs",
     "research:preview-build": "node research/build-universal-preview.cjs",
-    "research:c1-century": "node research/century-audit.cjs --policy C1"
+    "research:c1-century": "node research/century-audit.cjs --policy C1",
+    "sdk:snapshot": "node sdk-cli.cjs"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -61,7 +62,12 @@
       "vendor/geographic-places.js",
       "geographic-timezone.js",
       "native-alarm-plan.js",
-      "desktop/azan.cjs"
+      "desktop/azan.cjs",
+      "ist-sdk.js",
+      "desktop/widget.html",
+      "desktop/widget.css",
+      "desktop/widget.js",
+      "desktop/widget-preload.cjs"
     ],
     "win": {
       "target": [

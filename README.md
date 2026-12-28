@@ -90,3 +90,5 @@ Android offline per-prayer audio and separate pre/entry reminders: [AZAN-AUDIO.m
 Windows offline per-prayer audio while running in tray: [WINDOWS-AZAN.md](WINDOWS-AZAN.md).
 
 Opt-in Android travel session with bounded regional alarms: [BACKGROUND-LOCATION.md](BACKGROUND-LOCATION.md).
+
+Widget and local device integration: [DEVICE-INTEGRATION.md](DEVICE-INTEGRATION.md). No cloud API or universal production activation.

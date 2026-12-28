@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('istDesktop',Object.freeze({
  azanStop:()=>ipcRenderer.invoke('ist:azan-stop'),
  onAzan:cb=>{if(typeof cb==='function')ipcRenderer.on('ist:azan-play',(_e,data)=>cb(data))},
  onAzanStop:cb=>{if(typeof cb==='function')ipcRenderer.on('ist:azan-stop',()=>cb())},
+ mini:()=>ipcRenderer.invoke('ist:mini'),
  test:()=>ipcRenderer.invoke('ist:test'),
  status:()=>ipcRenderer.invoke('ist:status'),
  onAlarm:callback=>{if(typeof callback==='function')ipcRenderer.on('ist:alarm',(_e,event)=>callback(event))}

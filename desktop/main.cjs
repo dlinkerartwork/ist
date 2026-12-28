@@ -5,7 +5,10 @@ let smokeAudioDir=null;
 const {createAlarm}=require('./alarm.cjs');
 const {createStore,slot}=require('./azan.cjs');
 let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
-const E=require('../engine.js');
+const E=require('../engine.js'),SDK=require('../ist-sdk.js');
+let mini=null,miniTimer=null;
+function refreshMini(){if(!mini||mini.isDestroyed())return;try{mini.webContents.send('ist:mini-snapshot',currentCfg?SDK.snapshot(Date.now(),currentCfg):null)}catch{mini.webContents.send('ist:mini-snapshot',null)}}
+function toggleMini(){if(mini&&!mini.isDestroyed()){mini.close();return}mini=new BrowserWindow({title:'IST Mini',width:330,height:245,resizable:true,alwaysOnTop:true,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});mini.webContents.setWindowOpenHandler(()=>({action:'deny'}));mini.webContents.on('will-navigate',e=>e.preventDefault());mini.webContents.on('will-attach-webview',e=>e.preventDefault());mini.once('ready-to-show',()=>{mini?.show();refreshMini()});mini.on('closed',()=>{mini=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null});mini.loadFile(path.join(__dirname,'widget.html')).catch(console.error);miniTimer=setInterval(refreshMini,1000)}
 const entry=path.join(__dirname,'..','index.html'),entryURL=pathToFileURL(entry).href;
 const iconPath=path.join(__dirname,'..','icon-192.png');
 let win=null,tray=null,quitting=false,timer=null,notifications=new Set(),currentCfg=null;
@@ -22,6 +25,7 @@ function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame?.url!==en
 function login(){return process.platform==='win32'&&app.isPackaged&&app.getLoginItemSettings({args:['--tray']}).openAtLogin}
 function refreshMenu(){if(!tray)return;tray.setContextMenu(Menu.buildFromTemplate([
  {label:'Buka IST Clock',click:show},
+ {label:'Tampilkan / tutup IST Mini',click:toggleMini},
  {label:'Mulai saat masuk Windows',type:'checkbox',enabled:process.platform==='win32'&&app.isPackaged,checked:login(),click:item=>{app.setLoginItemSettings({openAtLogin:item.checked,args:['--tray']});refreshMenu()}},
  {label:'Tes notifikasi',click:()=>showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'})},
  {label:'Hentikan audio azan',click:stopAzan},
@@ -54,7 +58,7 @@ function createWindow(){
 }
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(app.isReady())show()});
- app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);stopAzan()});
+ app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);if(miniTimer)clearInterval(miniTimer);stopAzan()});
  app.on('window-all-closed',()=>{if(smoke)app.quit()});
  app.whenReady().then(()=>{
   if(process.platform==='win32')app.setAppUserModelId('com.dlinkerartwork.ist');
@@ -64,13 +68,14 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_details,callback)=>callback({cancel:true}));
   if(smoke){smokeAudioDir=fs.mkdtempSync(path.join(os.tmpdir(),'ist-azan-smoke-'));app.on('quit',()=>{try{fs.rmSync(smokeAudioDir,{recursive:true,force:true})}catch{}})}
   azanStore=createStore(smoke?smokeAudioDir:path.join(app.getPath('userData'),'azan-v1'));
-  ipcMain.handle('ist:sync',(e,cfg,dual)=>{trusted(e);if(!cfg||typeof cfg!=='object'||JSON.stringify(cfg).length>130000)throw Error('Invalid settings');const next=E.validate({...E.defaults,...cfg});if(!next.alarm||(currentCfg&&['lat','lon','zone','tz'].some(k=>currentCfg[k]!==next[k])))stopAzan();currentCfg=next;scheduler.configure(currentCfg,dual===true);return true});
+  ipcMain.handle('ist:sync',(e,cfg,dual)=>{trusted(e);if(!cfg||typeof cfg!=='object'||JSON.stringify(cfg).length>130000)throw Error('Invalid settings');const next=E.validate({...E.defaults,...cfg});if(!next.alarm||(currentCfg&&['lat','lon','zone','tz'].some(k=>currentCfg[k]!==next[k])))stopAzan();currentCfg=next;scheduler.configure(currentCfg,dual===true);refreshMini();return true});
   ipcMain.handle('ist:azan-info',(e,n)=>{trusted(e);return azanStore.info(slot(n))});
   ipcMain.handle('ist:azan-save',(e,n,name,bytes,duration)=>{trusted(e);return azanStore.save(slot(n),name,bytes,duration)});
   ipcMain.handle('ist:azan-volume',(e,n,v)=>{trusted(e);return azanStore.volume(slot(n),v)});
   ipcMain.handle('ist:azan-remove',(e,n)=>{trusted(e);stopAzan();return azanStore.remove(slot(n))});
   ipcMain.handle('ist:azan-test',(e,n)=>{trusted(e);return azanStore.audio(slot(n))});
   ipcMain.handle('ist:azan-stop',e=>{trusted(e);stopAzan();return true});
+  ipcMain.handle('ist:mini',e=>{trusted(e);toggleMini();return true});
   ipcMain.handle('ist:test',e=>{trusted(e);showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'});return Notification.isSupported()});
   ipcMain.handle('ist:status',e=>{trusted(e);return {supported:Notification.isSupported(),autostart:login()}});
   if(!smoke){const icon=nativeImage.createFromPath(iconPath);if(icon.isEmpty())throw Error('Tray icon missing');tray=new Tray(icon.resize({width:20,height:20}));tray.setToolTip('IST Clock v1');tray.on('double-click',show);refreshMenu();timer=setInterval(()=>scheduler.tick(),1000);powerMonitor.on('resume',()=>scheduler.tick())}

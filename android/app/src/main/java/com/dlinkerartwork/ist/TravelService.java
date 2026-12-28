@@ -59,7 +59,7 @@ public final class TravelService extends Service {
             if(!"automatic".equals(x.getString("mode"))||!x.getJSONObject("cfg").getBoolean("alarm"))throw new IllegalArgumentException("mode");
             launchToken=UUID.randomUUID().toString();active=true;
             publish(true,"Menyiapkan mode perjalanan; alarm lama dibatalkan.",null);
-            PrayerAlarms.clear(c);
+            PrayerAlarms.clear(c);IstWidget.clear(c);
             c.startForegroundService(new Intent(c,TravelService.class).putExtra("token",launchToken).putExtra("input",json));
         }catch(Exception e){active=false;launchToken=null;publish(false,"Mode perjalanan tidak dapat dimulai.",null);PrayerAlarms.clear(c);}
     }
@@ -67,12 +67,12 @@ public final class TravelService extends Service {
         if(!active&&owner==null)return;
         active=false;launchToken=null;
         if(owner!=null)owner.closeWorker();
-        owner=null;PrayerAlarms.clear(c);publish(false,reason,null);
+        owner=null;PrayerAlarms.clear(c);IstWidget.clearTravel(c);publish(false,reason,null);
         c.stopService(new Intent(c,TravelService.class));
     }
     static void changed(Context c){
         if(!active)return;
-        PrayerAlarms.clear(c);
+        PrayerAlarms.clear(c);IstWidget.clearTravel(c);
         publish(true,"Waktu/zona perangkat berubah. Memeriksa lokasi kembali.",null);
         if(owner!=null&&owner.ready)owner.sample();
     }
@@ -127,7 +127,7 @@ public final class TravelService extends Service {
         if(listener!=null&&manager!=null){try{manager.removeUpdates(listener);}catch(Exception ignored){}listener=null;}
     }
     private void schedule(){h.removeCallbacks(next);if(!closed&&active&&owner==this)h.postDelayed(next,INTERVAL);}
-    private void failure(String msg){cancelRequest();sequence++;PrayerAlarms.clear(this);report(msg+" Alarm perjalanan ditangguhkan.",null);schedule();}
+    private void failure(String msg){cancelRequest();sequence++;PrayerAlarms.clear(this);IstWidget.clearTravel(this);report(msg+" Alarm perjalanan ditangguhkan.",null);schedule();}
     @SuppressWarnings("MissingPermission") private void sample(){
         if(closed||!active||owner!=this||!ready)return;
         h.removeCallbacks(next);cancelRequest();final long id=++sequence;
@@ -166,6 +166,7 @@ public final class TravelService extends Service {
                     if(!plan.getBoolean("automatic")||plan.getLong("expires")>fixAt+HORIZON||plan.getLong("expires")<=System.currentTimeMillis())throw new IllegalArgumentException("expiry");
                     plan.put("travel",true);
                     String result=PrayerAlarms.replace(this,plan.toString());
+                    IstWidget.save(this,r.getJSONObject("widget").toString(),true,true);
                     input.put("cfg",r.getJSONObject("cfg")).put("last",r.getJSONObject("last"));
                     report("Lokasi terkonfirmasi · "+result,r);schedule();
                 }catch(Exception e){failure("Perhitungan perjalanan tidak valid.");}
@@ -179,7 +180,7 @@ public final class TravelService extends Service {
     }
     @Override public void onDestroy(){
         closeWorker();
-        if(owner==this){owner=null;active=false;launchToken=null;PrayerAlarms.clear(this);publish(false,"Mode perjalanan berhenti. Buka IST untuk mengaktifkan kembali.",null);}
+        if(owner==this){owner=null;active=false;launchToken=null;PrayerAlarms.clear(this);IstWidget.clearTravel(this);publish(false,"Mode perjalanan berhenti. Buka IST untuk mengaktifkan kembali.",null);}
         super.onDestroy();
     }
 }

@@ -1,6 +1,7 @@
 'use strict';
 (function(root){
  const E=typeof module==='object'?require('./engine.js'):root.Engine,L=typeof module==='object'?require('./location-engine.js'):root.ISTLocation,G=typeof module==='object'?require('./geographic-timezone.js'):root.ISTGeographic,P=typeof module==='object'?require('./native-alarm-plan.js'):root.ISTNativeAlarmPlan;
+ const SDK=typeof module==='object'?require('./ist-sdk.js'):root.ISTSDK;
  const horizon=2*3600000,maxAge=120000;
  function evaluate(input,fix,now){
   const fail=status=>({status,plan:null});
@@ -18,7 +19,7 @@
    plan.events=plan.events.filter(x=>x.due<plan.expires);
    if(plan.expires<=now)return fail('stale');
    if(!plan.enabled)return fail('disabled');
-   return {status:'accepted',cfg:next,last:accepted,plan,geo:G.label(g)};
+   return {status:'accepted',cfg:next,last:accepted,plan,widget:SDK.snapshot(now,next,{expires:plan.expires}),geo:G.label(g)};
   }catch{return fail('calculation-failed')}
  }
  const api={evaluate,horizon,maxAge};if(typeof module==='object')module.exports=api;else root.ISTTravel=api;

@@ -103,6 +103,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void requestNotifications(){runOnUiThread(()->{
             if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFY);else notificationStatus();
         });}
+        @JavascriptInterface public void widgetSnapshot(String snapshot,boolean automatic){runOnUiThread(()->{if(!TravelService.isActive())IstWidget.save(MainActivity.this,snapshot,automatic,false);});}
+        @JavascriptInterface public void clearWidgetSnapshot(){runOnUiThread(()->{if(!TravelService.isActive())IstWidget.clear(MainActivity.this);});}
         @JavascriptInterface public String travelState(){return TravelService.state();}
         @JavascriptInterface public void startTravel(String snapshot){runOnUiThread(()->{if(resumed)TravelService.start(MainActivity.this,snapshot);});}
         @JavascriptInterface public void stopTravel(){runOnUiThread(()->TravelService.stop(MainActivity.this,"Mode perjalanan dihentikan."));}
@@ -133,9 +135,9 @@ public class MainActivity extends Activity implements SensorEventListener {
         });}
         @JavascriptInterface public void saveText(String name,String content,String mime){runOnUiThread(()->{
             if(pendingText!=null){toast("Penyimpanan lain masih berlangsung.");return;}
-            if(name==null||!name.matches("[A-Za-z0-9_.-]{1,100}")||content==null||content.length()>500000||!(name.endsWith(".csv")||name.endsWith(".ics"))){toast("File ekspor tidak valid.");return;}
+            if(name==null||!name.matches("[A-Za-z0-9_.-]{1,100}")||content==null||content.length()>500000||!(name.endsWith(".csv")||name.endsWith(".ics")||name.endsWith(".json"))){toast("File ekspor tidak valid.");return;}
             pendingText=content;
-            Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(name.endsWith(".csv")?"text/csv":"text/calendar").putExtra(Intent.EXTRA_TITLE,name);
+            Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(name.endsWith(".json")?"application/json":name.endsWith(".csv")?"text/csv":"text/calendar").putExtra(Intent.EXTRA_TITLE,name);
             try{startActivityForResult(i,SAVE);}catch(ActivityNotFoundException e){pendingText=null;toast("Penyimpanan file tidak tersedia.");}
         });}
         @JavascriptInterface public void keepScreen(boolean on){runOnUiThread(()->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});}

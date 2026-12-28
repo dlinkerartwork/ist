@@ -9,13 +9,13 @@ public final class PrayerAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         String action=intent.getAction();
         if (PrayerAlarms.ACTION.equals(action)) PrayerAlarms.deliver(context,intent);
-        else if (Intent.ACTION_TIMEZONE_CHANGED.equals(action)){PrayerAlarms.zoneChanged(context);TravelService.changed(context);}
+        else if (Intent.ACTION_TIMEZONE_CHANGED.equals(action)){IstWidget.clearAutomatic(context);PrayerAlarms.zoneChanged(context);TravelService.changed(context);}
         else if(Intent.ACTION_TIME_CHANGED.equals(action)&&TravelService.isActive())TravelService.changed(context);
         else if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
                 || Intent.ACTION_TIME_CHANGED.equals(action)
                 || "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(action)) {
-            PrayerAlarms.restore(context);
+            IstWidget.clearTravel(context);IstWidget.refresh(context);PrayerAlarms.restore(context);
         }
     }
 }
