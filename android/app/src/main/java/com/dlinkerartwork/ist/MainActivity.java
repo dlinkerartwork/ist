@@ -24,6 +24,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private int azanImportSlot=-1;
     private boolean azanCopying=false;
     private WebView web;
+    private GeoDatabase geography;
+    private final java.util.concurrent.ExecutorService geoWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
     private Handler handler=new Handler(Looper.getMainLooper());
     private LocationManager locations;
     private LocationListener listener;
@@ -41,6 +43,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        geography=new GeoDatabase(this);
         locations=(LocationManager)getSystemService(LOCATION_SERVICE);
         sensors=(SensorManager)getSystemService(SENSOR_SERVICE);
         rotation=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
@@ -89,6 +92,16 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void emit(String method,String text){js("window.ISTNative && window.ISTNative."+method+"("+JSONObject.quote(text)+")");}
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
     private class Bridge {
+        @JavascriptInterface public String geoCatalog(){try{JSONObject m=geography.catalog();return m==null?"null":m.toString();}catch(Exception e){return "{\"error\":\"Database geografis tidak dapat dibaca.\"}";}}
+        @JavascriptInterface public void geoSearch(int id,String country,String query,String admin){
+            if(id<=0||country==null||query==null||admin==null||query.length()>100||admin.length()>100)return;
+            try{geoWorker.execute(()->{
+                String result;
+                try{result=geography.search(country,query,admin).toString();}
+                catch(Exception e){result="{\"error\":\"Pencarian geografis gagal. Periksa ruang penyimpanan atau database.\"}";}
+                final String payload=result;runOnUiThread(()->js("window.ISTNativeGeoResult && window.ISTNativeGeoResult("+id+","+JSONObject.quote(payload)+")"));
+            });}catch(java.util.concurrent.RejectedExecutionException ignored){}
+        }
         @JavascriptInterface public void requestTrackedLocation(int id,boolean prompt,boolean networkOnly,boolean manual){runOnUiThread(()->{
             if(id<0)return;
             if(locationPermissionPending){locationFailure(id,"Permintaan izin lokasi masih berlangsung.",false);return;}
@@ -235,5 +248,5 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override protected void onResume(){super.onResume();resumed=true;if(web!=null){web.onResume();js("window.ISTNative && window.ISTNative.locationResume && window.ISTNative.locationResume()");}}
     @Override protected void onPause(){resumed=false;endCompass();js("window.ISTNative && window.ISTNative.compassError('Kompas dijeda; aktifkan kembali.')");if(!locationPermissionPending&&locationId>=0)finishLocationError("Lokasi dijeda saat aplikasi tidak aktif.",false);if(web!=null)web.onPause();super.onPause();}
     @Override public void onBackPressed(){js("if(document.getElementById('dialog').open){document.getElementById('dialog').close()}else{openTab('home')}");}
-    @Override protected void onDestroy(){stopLocation();endCompass();if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}if(web!=null){web.removeJavascriptInterface("ISTAndroid");web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onDestroy(){geoWorker.shutdownNow();stopLocation();endCompass();if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}if(web!=null){web.removeJavascriptInterface("ISTAndroid");web.destroy();web=null;}super.onDestroy();}
 }

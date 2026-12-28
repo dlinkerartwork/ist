@@ -1,19 +1,20 @@
 name: IST v1 Android build
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'IST-v1-icon-and-azan-assets.zip'
-  pull_request:
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: IST-world-geography-build-data
+          path: assets/geography
+      - name: Verify full worldwide database
+        run: python scripts/build-world-geography.py --verify assets/geography
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,7 +35,7 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          for file in index.html engine.js worship.js lunar.js month-decision.js special-worship.js universal-preview.js universal-ui.js location-engine.js geographic-timezone.js native-alarm-plan.js travel-location.js travel-worker.html ist-sdk.js vendor/location-land.js location-picker.js location-picker-ui.js geo-packs.js geo-packs-ui.js vendor/qrcode.js vendor/jsQR.js location-qr.js location-qr-ui.js vendor/tz-lookup.js vendor/geographic-places.js vendor/astronomy.browser.min.js; do
+          for file in index.html engine.js worship.js lunar.js month-decision.js special-worship.js universal-preview.js universal-ui.js location-engine.js geographic-timezone.js native-alarm-plan.js travel-location.js travel-worker.html ist-sdk.js vendor/location-land.js location-picker.js location-picker-ui.js geo-packs.js native-geography.js geo-packs-ui.js vendor/qrcode.js vendor/jsQR.js location-qr.js location-qr-ui.js vendor/tz-lookup.js vendor/geographic-places.js vendor/astronomy.browser.min.js; do
             unzip -l "$APK" "assets/$file" | grep -F "assets/$file"
           done
           if [ -f assets/azan/Adzan.mp3 ] || [ -f assets/azan/Adzan_Subuh.mp3 ]; then
@@ -49,9 +50,12 @@ jobs:
           mkdir -p dist
           cp "$APK" dist/IST-Clock-v1-Android-debug.apk
           sha256sum dist/IST-Clock-v1-Android-debug.apk
+      - name: Verify every database in signed APK
+        run: python scripts/build-world-geography.py --verify assets/geography --apk dist/IST-Clock-v1-Android-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: IST-Clock-v1-Android-debug
           path: dist/IST-Clock-v1-Android-debug.apk
           if-no-files-found: error
+          compression-level: 0
           retention-days: 14

@@ -1,0 +1,58 @@
+name: IST v1 Global Installer Builds
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'IST-v1-icon-and-azan-assets.zip'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve verified worldwide GeoNames source artifact
+        id: source
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52242795164
+          name: IST-GeoNames-ALL
+          path: source-packs
+      - name: Verify pinned source or regenerate if artifact expired
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ '${{ steps.source.outcome }}' = success ]; then
+            python -c "import json; m=json.load(open('source-packs/catalog.json',encoding='utf-8')); assert m['snapshot']=='2e7e6df7262818b71e80aa894d127f5a42d4d963fc48151633e5c7a90cdc1763' and m['total_places']==5635649 and len(m['countries'])==248"
+          else
+            rm -rf source-packs
+            curl --fail --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 1800 https://download.geonames.org/export/dump/allCountries.zip -o source.zip
+            python scripts/build-geonames-packs.py --source source.zip --out source-packs --scope ALL
+          fi
+      - name: Build complete indexed country databases
+        run: |
+          python scripts/build-world-geography.py --self-test
+          python scripts/build-world-geography.py --source source-packs --out assets/geography
+          python scripts/build-world-geography.py --verify assets/geography
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IST-world-geography-build-data
+          path: assets/geography/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+  windows:
+    needs: world
+    uses: ./.github/workflows/windows-build.yml
+  android:
+    needs: world
+    uses: ./.github/workflows/android-build.yml
+  native:
+    needs: world
+    uses: ./.github/workflows/native-device-validation.yml

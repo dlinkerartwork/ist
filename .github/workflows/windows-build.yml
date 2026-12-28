@@ -1,19 +1,20 @@
 name: IST v1 Windows build
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'IST-v1-icon-and-azan-assets.zip'
-  pull_request:
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: IST-world-geography-build-data
+          path: assets/geography
+      - name: Verify full worldwide database
+        run: python scripts/build-world-geography.py --verify assets/geography
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -21,12 +22,16 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Regression tests
         run: npm test
-      - name: Electron smoke test
+      - name: Electron smoke test with complete geography
         run: npm run desktop:smoke
+        env:
+          IST_REQUIRE_WORLD: '1'
       - name: Build unsigned Windows installer
         run: npm run build:windows
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify all countries in packaged Windows resources
+        run: python scripts/build-world-geography.py --verify dist/win-unpacked/resources/geography
       - name: Verify installer exists
         shell: pwsh
         run: |
@@ -37,4 +42,5 @@ jobs:
           name: IST-Clock-v1-Windows-x64
           path: dist/IST-Clock-v1-Windows-Setup.exe
           if-no-files-found: error
+          compression-level: 0
           retention-days: 14

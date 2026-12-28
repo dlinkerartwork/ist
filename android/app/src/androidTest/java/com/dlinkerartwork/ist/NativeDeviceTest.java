@@ -83,6 +83,15 @@ public class NativeDeviceTest {
             assertTrue(v.getBackground() instanceof android.graphics.drawable.ColorDrawable);
             assertEquals(0,android.graphics.Color.alpha(((android.graphics.drawable.ColorDrawable)v.getBackground()).getColor()));});
     }
+    @Test public void bundledWorldwideGeography()throws Exception{
+        GeoDatabase g=new GeoDatabase(c);JSONObject m=g.catalog();
+        assertNotNull("Full geography catalog must be packaged",m);assertTrue(m.getJSONArray("countries").length()>=240);assertTrue(m.getLong("total_places")>=5000000);
+        for(String[] q:new String[][]{{"ID","Jakarta"},{"GB","London"},{"JP","Tokyo"},{"US","New York"}}){
+            JSONArray rows=g.search(q[0],q[1],"").getJSONArray("rows");assertTrue("No match for "+q[0]+":"+q[1],rows.length()>0);
+            for(int i=0;i<rows.length();i++){JSONObject r=rows.getJSONObject(i);assertTrue(Math.abs(r.getDouble("lat"))<=90);assertTrue(Math.abs(r.getDouble("lon"))<=180);}
+        }
+        assertEquals(0,g.search("ID","a","").getJSONArray("rows").length());
+    }
     @Test public void widgetStorageExpiryAndIsolation()throws Exception{
         long now=System.currentTimeMillis();
         JSONObject event=new JSONObject().put("slot",1).put("at",now+60000).put("civil","12:00").put("source","solar");

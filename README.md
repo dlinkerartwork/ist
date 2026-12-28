@@ -103,3 +103,5 @@ Default Subuh/general azan support and original asset installation: [DEFAULT-AZA
 Selected transparent IST Clock logo, Windows executable resource settings and Android launcher asset wiring: [BRANDING.md](BRANDING.md). Original icon and MP3 binaries must be installed together from the supplied asset overlay; strict verification: `npm run test:release-assets`.
 
 Global offline settlement packs: [GLOBAL-GEOGRAPHY.md](GLOBAL-GEOGRAPHY.md). Existing city search, GPS, network, QR and map stay available.
+
+The native EXE/APK distribution pipeline is now [Global Installer Builds](.github/workflows/global-installers.yml), embedding all GeoNames country databases; see GLOBAL-GEOGRAPHY.md.

@@ -1,7 +1,7 @@
 'use strict';
 const {app,BrowserWindow,Tray,Menu,Notification,ipcMain,nativeImage,shell,session,powerMonitor}=require('electron');
 const path=require('node:path'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),os=require('node:os');
-let smokeAudioDir=null,cameraUntil=0;
+let smokeAudioDir=null,cameraUntil=0,geoStore=null;
 const {createAlarm}=require('./alarm.cjs');
 const {createStore,slot}=require('./azan.cjs');
 let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
@@ -56,7 +56,7 @@ function createWindow(){
  win.webContents.on('did-fail-load',(_e,code,desc,_url,main)=>{if(smoke&&main){console.error(code,desc);app.exit(1)}});
  win.loadFile(entry).catch(e=>{console.error(e);if(smoke)app.exit(1)});
  if(smoke){
-  const deadline=setTimeout(()=>{console.error('smoke timeout');app.exit(1)},20000);
+  const deadline=setTimeout(()=>{console.error('smoke timeout');app.exit(1)},90000);
   win.webContents.once('did-finish-load',async()=>{try{
    const ok=await win.webContents.executeJavaScript("Boolean(window.istDesktop && document.getElementById('clock') && window.Engine && Engine.fixed.join(',')==='240,720,900,1080,1140' && !document.getElementById('error').textContent)");
    if(!ok)throw Error('Renderer smoke assertion failed');
@@ -75,6 +75,11 @@ function createWindow(){
    const geoPackOK=await win.webContents.executeJavaScript("(async()=>{const G=ISTGeoPacks,p={schema:G.SCHEMA,source:'GeoNames',country:'ZZ',snapshot:'a'.repeat(64),part:1,parts:2,rows:[[1,'IST Synthetic Village',['Village test'],-6.9,110.4,'P.PPL',['Test District'],'Asia/Jakarta']]};await G.remove('ZZ');try{const a=await G.install(p),b=await G.install(p),r=await G.search('ZZ','village','Test District');let conflict=false;try{await G.install({...p,snapshot:'b'.repeat(64)})}catch{conflict=true}let duplicate=false;try{await G.install({...p,part:2})}catch{duplicate=true}const cs=await G.countries(),c=cs.find(x=>x.country==='ZZ');return !a.already&&b.already&&r.rows.length===1&&r.rows[0].lat===-6.9&&conflict&&duplicate&&c.installed===1&&c.parts===2&&c.count===1}finally{await G.remove('ZZ')}})()");
    if(!geoPackOK)throw Error('GeoNames IndexedDB transaction/search smoke failed');
    console.log('IST GeoNames IndexedDB import, duplicate guard and search PASS');
+   if(process.env.IST_REQUIRE_WORLD==='1'){
+    const worldOK=await win.webContents.executeJavaScript("(async()=>{const n=ISTNativeGeo,m=await n.list();if(m.countries.length<240||m.total_places<5000000)return false;for(const [c,q] of [['ID','Jakarta'],['GB','London'],['JP','Tokyo'],['US','New York']]){const r=await n.search(c,q,'');if(!r.rows.length||!r.rows.every(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)))return false}const d=document.getElementById('dialog'),$=id=>document.getElementById(id);$('settings').click();for(let i=0;i<50&&$('geoPackCountry').options.length<240;i++)await new Promise(r=>setTimeout(r,100));const ok=$('geoPackCountry').options.length>=241&&$('geoWorldInfo').textContent.includes('tanpa impor');await new Promise(r=>{d.addEventListener('close',r,{once:true});$('close').click()});return ok})()");
+    if(!worldOK)throw Error('Bundled worldwide geographic search smoke failed');
+    console.log('IST worldwide geographic catalogue, native SQLite searches and selector PASS');
+   }
    const audioOK=await win.webContents.executeJavaScript("(async()=>{const b=new Uint8Array(8044),v=new DataView(b.buffer),tag=(p,s)=>{for(let i=0;i<s.length;i++)b[p+i]=s.charCodeAt(i)};tag(0,'RIFF');v.setUint32(4,b.length-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);tag(36,'data');v.setUint32(40,8000,true);b.fill(128,44);const d=window.istDesktop;await d.azanSave(0,'smoke.wav',b,1000);await d.azanVolume(0,40);const info=await d.azanInfo(0),a=await d.azanTest(0),url=URL.createObjectURL(new Blob([a.bytes],{type:a.mime}));try{const audio=new Audio();const duration=await new Promise((resolve,reject)=>{audio.onloadedmetadata=()=>resolve(audio.duration);audio.onerror=()=>reject(Error('WAV decode failed'));audio.src=url;audio.load()});await d.azanStop();const restored=await d.azanRemove(0);return info.name==='smoke.wav'&&info.source==='custom'&&info.volume===40&&Math.abs(duration-1)<.01&&restored.source!=='custom'&&(restored.source==='none'||restored.name==='Adzan_Subuh.mp3')&&!document.getElementById('azanPanel').hidden}catch(e){throw e}finally{URL.revokeObjectURL(url)}})()");
    if(!audioOK)throw Error('Desktop audio IPC and WAV metadata smoke assertion failed');
    console.log('IST desktop audio IPC/metadata smoke PASS');
@@ -94,7 +99,7 @@ function createWindow(){
 }
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(app.isReady())show()});
- app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);if(miniTimer)clearInterval(miniTimer);miniGate?.stop();stopAzan()});
+ app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);if(miniTimer)clearInterval(miniTimer);miniGate?.stop();geoStore?.close();stopAzan()});
  app.on('window-all-closed',()=>{if(smoke)app.quit()});
  app.whenReady().then(()=>{
   if(process.platform==='win32')app.setAppUserModelId('com.dlinkerartwork.ist');
@@ -113,6 +118,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   ipcMain.handle('ist:azan-remove',(e,n)=>{trusted(e);stopAzan();return azanStore.remove(slot(n))});
   ipcMain.handle('ist:azan-test',(e,n)=>{trusted(e);return azanStore.audio(slot(n))});
   ipcMain.handle('ist:azan-stop',e=>{trusted(e);stopAzan();return true});
+  geoStore=require('./geo-store.cjs').createGeoStore(app.isPackaged?path.join(process.resourcesPath,'geography'):path.join(__dirname,'..','assets','geography'));
+  ipcMain.handle('ist:geo-catalog',e=>{trusted(e);return geoStore.catalog()});
+  ipcMain.handle('ist:geo-search',(e,c,q,a)=>{trusted(e);return geoStore.search(c,q,a)});
   ipcMain.handle('ist:locate',e=>{trusted(e);if(!win.isVisible()||!win.isFocused())throw Error('Buka jendela IST untuk meminta lokasi.');return require('./location.cjs').locate()});
   ipcMain.handle('ist:mini-close',e=>{if(!mini||e.sender!==mini.webContents||e.senderFrame?.url!==pathToFileURL(path.join(__dirname,'widget.html')).href)throw Error('Untrusted widget IPC');mini.close();return true});
   ipcMain.handle('ist:mini',e=>{trusted(e);return toggleMini()});

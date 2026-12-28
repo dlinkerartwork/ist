@@ -39,6 +39,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in ist-checks.yml android-build.yml windows-build.yml native-device-validation.yml; do
+          for workflow in ist-checks.yml global-installers.yml; do
             gh workflow run "$workflow" --ref main
           done

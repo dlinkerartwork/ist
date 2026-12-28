@@ -1,18 +1,20 @@
 name: IST v1 Native Device Validation
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'IST-v1-icon-and-azan-assets.zip'
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   android-emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: IST-world-geography-build-data
+          path: assets/geography
+      - name: Verify full worldwide database
+        run: python scripts/build-world-geography.py --verify assets/geography
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -35,6 +37,7 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          disk-size: 6G
           disable-animations: true
           script: bash scripts/native-device-validation.sh
       - uses: actions/upload-artifact@v4

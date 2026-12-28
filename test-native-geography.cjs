@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),N=require('./native-geography.js');
+assert.equal(N.match('Śrondol Wetan','Banyumanik'),'srondol* wetan* admin:banyumanik*');
+assert.equal(N.match('東京',''),'東京*');assert.equal(N.match('a',''),'');assert.equal(N.match('a OR x',''), 'a* or* x*');
+assert.throws(()=>N.match('x'.repeat(101),''));
+const c={schema:N.SCHEMA,snapshot:'a'.repeat(64),total_places:2,countries:[{country:'ID',count:2,bytes:4096,sha256:'b'.repeat(64)}]};
+assert.equal(N.catalog(c).countries.length,1);assert.throws(()=>N.catalog({...c,total_places:3}));assert.throws(()=>N.catalog({...c,countries:[...c.countries,...c.countries]}));
+const r=N.display({id:1,name:'Test',admin:['District'],lat:-6,lon:110,feature:'P.PPL',zone:'Asia/Jakarta'},'ID',()=> 'Indonesia');assert.equal(r.name,'Test, District, Indonesia');assert.equal(r.accuracy,null);assert.throws(()=>N.display({...r,lat:91,admin:[]},'ID',()=> 'Indonesia'));
+for(const p of ['index.html','sw.js','package.json','android/app/build.gradle','.github/workflows/android-build.yml'])assert(fs.readFileSync(p,'utf8').includes('native-geography.js'),p);
+assert(JSON.parse(fs.readFileSync('package.json','utf8')).build.extraResources.some(x=>x.from==='assets/geography'));
+console.log('Native worldwide geographic query, catalogue, result validation and packaging configuration PASS');

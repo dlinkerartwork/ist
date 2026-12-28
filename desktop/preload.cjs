@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('istDesktop',Object.freeze({
  onAzan:cb=>{if(typeof cb==='function')ipcRenderer.on('ist:azan-play',(_e,data)=>cb(data))},
  onAzanStop:cb=>{if(typeof cb==='function')ipcRenderer.on('ist:azan-stop',()=>cb())},
  qrCamera:enabled=>ipcRenderer.invoke('ist:qr-camera',enabled),
+ geoCatalog:()=>ipcRenderer.invoke('ist:geo-catalog'),
+ geoSearch:(country,query,admin)=>ipcRenderer.invoke('ist:geo-search',country,query,admin),
  locate:()=>ipcRenderer.invoke('ist:locate'),
  mini:()=>ipcRenderer.invoke('ist:mini'),
  test:()=>ipcRenderer.invoke('ist:test'),
