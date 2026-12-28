@@ -1,0 +1,2400 @@
+{
+  "kind": "engineering-simulation-not-normative",
+  "candidateId": "IST-UHS-C1",
+  "locationCount": 100,
+  "cycleDates": [
+    "2026-03-20",
+    "2026-06-21",
+    "2026-09-22",
+    "2026-12-21"
+  ],
+  "dayLocationsPerPolicy": 400,
+  "angleAudit": [
+    {
+      "angle": 18,
+      "n": 20,
+      "maeDegrees": 1.771388888888889,
+      "rmseDegrees": 2.426185425228787,
+      "earlier": 8,
+      "later": 12
+    },
+    {
+      "angle": 18.5,
+      "n": 20,
+      "maeDegrees": 1.7847777777777771,
+      "rmseDegrees": 2.3405574231208095,
+      "earlier": 11,
+      "later": 9
+    },
+    {
+      "angle": 19,
+      "n": 20,
+      "maeDegrees": 1.8347777777777772,
+      "rmseDegrees": 2.360093723617615,
+      "earlier": 11,
+      "later": 9
+    },
+    {
+      "angle": 20,
+      "n": 20,
+      "maeDegrees": 2.1742777777777773,
+      "rmseDegrees": 2.6932710689653807,
+      "earlier": 15,
+      "later": 5
+    }
+  ],
+  "fieldRecordsAccepted": 0,
+  "profiles": [
+    {
+      "id": "C1-strict",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 367,
+      "clockUnavailable": 33,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 13.26923076923077,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1835,
+      "optionalAnchors": 1830,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 33
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "fajr18",
+      "policy": {
+        "fajr": 18,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 368,
+      "clockUnavailable": 32,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 13.26923076923077,
+      "minimum": 0.2127659574468085,
+      "mandatoryAnchors": 1840,
+      "optionalAnchors": 1834,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 32
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 2,
+          "max": 21,
+          "mean": 2.8392370572207084,
+          "mae": 2.8392370572207084
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "fajr19",
+      "policy": {
+        "fajr": 19,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 366,
+      "clockUnavailable": 34,
+      "estimated": 0,
+      "extremeCycles": 7,
+      "peak": 13.26923076923077,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1830,
+      "optionalAnchors": 1826,
+      "commonWithStrict": 366,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 34
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 366,
+          "min": -16,
+          "max": -2,
+          "mean": -2.7868852459016393,
+          "mae": 2.7868852459016393
+        },
+        "Zuhur": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "fajr20",
+      "policy": {
+        "fajr": 20,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 365,
+      "clockUnavailable": 35,
+      "estimated": 0,
+      "extremeCycles": 6,
+      "peak": 30,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1825,
+      "optionalAnchors": 1821,
+      "commonWithStrict": 365,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 35
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 365,
+          "min": -48,
+          "max": -6,
+          "mean": -8.391780821917807,
+          "mae": 8.391780821917807
+        },
+        "Zuhur": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "isha17",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 17,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 367,
+      "clockUnavailable": 33,
+      "estimated": 0,
+      "extremeCycles": 6,
+      "peak": 90,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1835,
+      "optionalAnchors": 1831,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 33
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": -25,
+          "max": -4,
+          "mean": -5.547683923705722,
+          "mae": 5.547683923705722
+        }
+      }
+    },
+    {
+      "id": "isha19",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 19,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 366,
+      "clockUnavailable": 34,
+      "estimated": 0,
+      "extremeCycles": 7,
+      "peak": 15,
+      "minimum": 0.22140221402214022,
+      "mandatoryAnchors": 1830,
+      "optionalAnchors": 1826,
+      "commonWithStrict": 366,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 34
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 366,
+          "min": 4,
+          "max": 28,
+          "mean": 5.620218579234972,
+          "mae": 5.620218579234972
+        }
+      }
+    },
+    {
+      "id": "asr2",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 2,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 367,
+      "clockUnavailable": 33,
+      "estimated": 0,
+      "extremeCycles": 9,
+      "peak": 25,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1835,
+      "optionalAnchors": 1830,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 33
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 8,
+          "max": 83,
+          "mean": 56.19618528610354,
+          "mae": 56.19618528610354
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "margin2",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 2,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 367,
+      "clockUnavailable": 33,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 13.26923076923077,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1835,
+      "optionalAnchors": 1830,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 33
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 2,
+          "max": 2,
+          "mean": 2,
+          "mae": 2
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 2,
+          "max": 2,
+          "mean": 2,
+          "mae": 2
+        },
+        "Asar": {
+          "n": 367,
+          "min": 2,
+          "max": 2,
+          "mean": 2,
+          "mae": 2
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 2,
+          "max": 2,
+          "mean": 2,
+          "mae": 2
+        },
+        "Isya": {
+          "n": 367,
+          "min": 2,
+          "max": 2,
+          "mean": 2,
+          "mae": 2
+        }
+      }
+    },
+    {
+      "id": "angle",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "angle",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 386,
+      "clockUnavailable": 14,
+      "estimated": 18,
+      "extremeCycles": 22,
+      "peak": 20,
+      "minimum": 0.19933554817275748,
+      "mandatoryAnchors": 1930,
+      "optionalAnchors": 1924,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Terbit, Asar atau terbenam tidak tersedia. Metode referensi diperlukan.": 14
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "seventh",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "seventh",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 386,
+      "clockUnavailable": 14,
+      "estimated": 18,
+      "extremeCycles": 9,
+      "peak": 13.26923076923077,
+      "minimum": 0.19933554817275748,
+      "mandatoryAnchors": 1930,
+      "optionalAnchors": 1924,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Terbit, Asar atau terbenam tidak tersedia. Metode referensi diperlukan.": 14
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "reference45",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "reference",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 400,
+      "clockUnavailable": 0,
+      "estimated": 84,
+      "extremeCycles": 0,
+      "peak": 4.864864864864865,
+      "minimum": 0.38961038961038963,
+      "mandatoryAnchors": 2000,
+      "optionalAnchors": 2000,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 51,
+      "missingReasons": {},
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": -36,
+          "max": 166,
+          "mean": 3.1580381471389645,
+          "mae": 4.7111716621253406
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": -6,
+          "max": 104,
+          "mean": 3.2615803814713895,
+          "mae": 3.2942779291553133
+        },
+        "Magrib": {
+          "n": 367,
+          "min": -13,
+          "max": 139,
+          "mean": 2.2888283378746594,
+          "mae": 2.653950953678474
+        },
+        "Isya": {
+          "n": 367,
+          "min": -149,
+          "max": 38,
+          "mean": -2.923705722070845,
+          "mae": 4.5422343324250685
+        }
+      }
+    },
+    {
+      "id": "preset-kemenag",
+      "policy": {
+        "fajr": 20,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 365,
+      "clockUnavailable": 35,
+      "estimated": 0,
+      "extremeCycles": 6,
+      "peak": 30,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1825,
+      "optionalAnchors": 1821,
+      "commonWithStrict": 365,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 35
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 365,
+          "min": -48,
+          "max": -6,
+          "mean": -8.391780821917807,
+          "mae": 8.391780821917807
+        },
+        "Zuhur": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "preset-mwl",
+      "policy": {
+        "fajr": 18,
+        "isha": 17,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 369,
+      "clockUnavailable": 31,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 120,
+      "minimum": 0.23166023166023167,
+      "mandatoryAnchors": 1845,
+      "optionalAnchors": 1841,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 31
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 2,
+          "max": 21,
+          "mean": 2.8392370572207084,
+          "mae": 2.8392370572207084
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": -25,
+          "max": -4,
+          "mean": -5.547683923705722,
+          "mae": 5.547683923705722
+        }
+      }
+    },
+    {
+      "id": "preset-karachi",
+      "policy": {
+        "fajr": 18,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 368,
+      "clockUnavailable": 32,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 13.26923076923077,
+      "minimum": 0.2127659574468085,
+      "mandatoryAnchors": 1840,
+      "optionalAnchors": 1834,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 32
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 2,
+          "max": 21,
+          "mean": 2.8392370572207084,
+          "mae": 2.8392370572207084
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "preset-egypt",
+      "policy": {
+        "fajr": 19.5,
+        "isha": 17.5,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 366,
+      "clockUnavailable": 34,
+      "estimated": 0,
+      "extremeCycles": 7,
+      "peak": 13.26923076923077,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1830,
+      "optionalAnchors": 1826,
+      "commonWithStrict": 366,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 34
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 366,
+          "min": -38,
+          "max": -4,
+          "mean": -5.644808743169399,
+          "mae": 5.644808743169399
+        },
+        "Zuhur": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 366,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 366,
+          "min": -11,
+          "max": -2,
+          "mean": -2.773224043715847,
+          "mae": 2.773224043715847
+        }
+      }
+    },
+    {
+      "id": "preset-isna",
+      "policy": {
+        "fajr": 15,
+        "isha": 15,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 372,
+      "clockUnavailable": 28,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 20.76923076923077,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1860,
+      "optionalAnchors": 1855,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 28
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 14,
+          "max": 81,
+          "mean": 19.321525885558582,
+          "mae": 19.321525885558582
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": -60,
+          "max": -12,
+          "mean": -16.4850136239782,
+          "mae": 16.4850136239782
+        }
+      }
+    },
+    {
+      "id": "preset-ummalqura",
+      "policy": {
+        "fajr": 18.5,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 90,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 367,
+      "clockUnavailable": 33,
+      "estimated": 0,
+      "extremeCycles": 5,
+      "peak": 13.26923076923077,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1835,
+      "optionalAnchors": 1831,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 33
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": -153,
+          "max": 22,
+          "mean": -1.3542234332425067,
+          "mae": 18.002724795640326
+        }
+      }
+    },
+    {
+      "id": "preset-jakim",
+      "policy": {
+        "fajr": 18,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 368,
+      "clockUnavailable": 32,
+      "estimated": 0,
+      "extremeCycles": 8,
+      "peak": 13.26923076923077,
+      "minimum": 0.2127659574468085,
+      "mandatoryAnchors": 1840,
+      "optionalAnchors": 1834,
+      "commonWithStrict": 367,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 32
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 367,
+          "min": 2,
+          "max": 21,
+          "mean": 2.8392370572207084,
+          "mae": 2.8392370572207084
+        },
+        "Zuhur": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 367,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    },
+    {
+      "id": "preset-muis",
+      "policy": {
+        "fajr": 20,
+        "isha": 18,
+        "asr": 1,
+        "ishaInterval": 0,
+        "margin": 0,
+        "offsets": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "globalMode": "strict",
+        "referenceLat": 45
+      },
+      "evaluated": 400,
+      "clockValid": 365,
+      "clockUnavailable": 35,
+      "estimated": 0,
+      "extremeCycles": 6,
+      "peak": 30,
+      "minimum": 0.23690322537598985,
+      "mandatoryAnchors": 1825,
+      "optionalAnchors": 1821,
+      "commonWithStrict": 365,
+      "estimatedDespiteStrictAvailable": 0,
+      "missingReasons": {
+        "Fenomena Matahari tidak lengkap. Pilih metode estimasi yang disetujui setempat.": 35
+      },
+      "deltas": {
+        "Subuh": {
+          "n": 365,
+          "min": -48,
+          "max": -6,
+          "mean": -8.391780821917807,
+          "mae": 8.391780821917807
+        },
+        "Zuhur": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Asar": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Magrib": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        },
+        "Isya": {
+          "n": 365,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "mae": 0
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "site": "Semarang",
+      "date": "2026-06-21",
+      "times": {
+        "C1-strict": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "fajr18": {
+          "local": [
+            "04:34",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:34:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "fajr19": {
+          "local": [
+            "04:30",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:30:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "fajr20": {
+          "local": [
+            "04:25",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:25:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "isha17": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:43"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:43:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "isha19": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:52"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:52:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "asr2": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:54",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:54:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "margin2": {
+          "local": [
+            "04:34",
+            "11:43",
+            "15:04",
+            "17:34",
+            "18:49"
+          ],
+          "utc": [
+            "2026-06-20T21:34:00.000Z",
+            "2026-06-21T04:43:00.000Z",
+            "2026-06-21T08:04:00.000Z",
+            "2026-06-21T10:34:00.000Z",
+            "2026-06-21T11:49:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "angle": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "seventh": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "reference45": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-kemenag": {
+          "local": [
+            "04:25",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:25:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-mwl": {
+          "local": [
+            "04:34",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:43"
+          ],
+          "utc": [
+            "2026-06-20T21:34:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:43:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-karachi": {
+          "local": [
+            "04:34",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:34:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-egypt": {
+          "local": [
+            "04:27",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:45"
+          ],
+          "utc": [
+            "2026-06-20T21:27:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:45:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-isna": {
+          "local": [
+            "04:47",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:34"
+          ],
+          "utc": [
+            "2026-06-20T21:47:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:34:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-ummalqura": {
+          "local": [
+            "04:32",
+            "11:41",
+            "15:02",
+            "17:32",
+            "19:02"
+          ],
+          "utc": [
+            "2026-06-20T21:32:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T12:02:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-jakim": {
+          "local": [
+            "04:34",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:34:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-muis": {
+          "local": [
+            "04:25",
+            "11:41",
+            "15:02",
+            "17:32",
+            "18:47"
+          ],
+          "utc": [
+            "2026-06-20T21:25:00.000Z",
+            "2026-06-21T04:41:00.000Z",
+            "2026-06-21T08:02:00.000Z",
+            "2026-06-21T10:32:00.000Z",
+            "2026-06-21T11:47:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        }
+      }
+    },
+    {
+      "site": "Makkah",
+      "date": "2026-06-21",
+      "times": {
+        "C1-strict": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "fajr18": {
+          "local": [
+            "04:14",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:14:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "fajr19": {
+          "local": [
+            "04:09",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:09:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "fajr20": {
+          "local": [
+            "04:04",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:04:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "isha17": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:26"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:26:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "isha19": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:37"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:37:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "asr2": {
+          "local": [
+            "04:12",
+            "12:23",
+            "17:02",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T14:02:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "margin2": {
+          "local": [
+            "04:14",
+            "12:25",
+            "15:45",
+            "19:08",
+            "20:34"
+          ],
+          "utc": [
+            "2026-06-21T01:14:00.000Z",
+            "2026-06-21T09:25:00.000Z",
+            "2026-06-21T12:45:00.000Z",
+            "2026-06-21T16:08:00.000Z",
+            "2026-06-21T17:34:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "angle": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "seventh": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "reference45": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-kemenag": {
+          "local": [
+            "04:04",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:04:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-mwl": {
+          "local": [
+            "04:14",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:26"
+          ],
+          "utc": [
+            "2026-06-21T01:14:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:26:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-karachi": {
+          "local": [
+            "04:14",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:14:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-egypt": {
+          "local": [
+            "04:06",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:29"
+          ],
+          "utc": [
+            "2026-06-21T01:06:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:29:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-isna": {
+          "local": [
+            "04:30",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:16"
+          ],
+          "utc": [
+            "2026-06-21T01:30:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:16:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-ummalqura": {
+          "local": [
+            "04:12",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:36"
+          ],
+          "utc": [
+            "2026-06-21T01:12:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:36:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-jakim": {
+          "local": [
+            "04:14",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:14:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        },
+        "preset-muis": {
+          "local": [
+            "04:04",
+            "12:23",
+            "15:43",
+            "19:06",
+            "20:32"
+          ],
+          "utc": [
+            "2026-06-21T01:04:00.000Z",
+            "2026-06-21T09:23:00.000Z",
+            "2026-06-21T12:43:00.000Z",
+            "2026-06-21T16:06:00.000Z",
+            "2026-06-21T17:32:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        }
+      }
+    },
+    {
+      "site": "London",
+      "date": "2026-06-21",
+      "times": {
+        "angle": {
+          "local": [
+            "02:27",
+            "13:03",
+            "17:26",
+            "21:22",
+            "23:35"
+          ],
+          "utc": [
+            "2026-06-21T01:27:00.000Z",
+            "2026-06-21T12:03:00.000Z",
+            "2026-06-21T16:26:00.000Z",
+            "2026-06-21T20:22:00.000Z",
+            "2026-06-21T22:35:00.000Z"
+          ],
+          "source": [
+            "angle",
+            "solar",
+            "solar",
+            "solar",
+            "angle"
+          ]
+        },
+        "seventh": {
+          "local": [
+            "03:40",
+            "13:03",
+            "17:26",
+            "21:22",
+            "22:25"
+          ],
+          "utc": [
+            "2026-06-21T02:40:00.000Z",
+            "2026-06-21T12:03:00.000Z",
+            "2026-06-21T16:26:00.000Z",
+            "2026-06-21T20:22:00.000Z",
+            "2026-06-21T21:25:00.000Z"
+          ],
+          "source": [
+            "seventh",
+            "solar",
+            "solar",
+            "solar",
+            "seventh"
+          ]
+        },
+        "reference45": {
+          "local": [
+            "02:33",
+            "13:03",
+            "17:12",
+            "20:51",
+            "23:25"
+          ],
+          "utc": [
+            "2026-06-21T01:33:00.000Z",
+            "2026-06-21T12:03:00.000Z",
+            "2026-06-21T16:12:00.000Z",
+            "2026-06-21T19:51:00.000Z",
+            "2026-06-21T22:25:00.000Z"
+          ],
+          "source": [
+            "reference",
+            "reference",
+            "reference",
+            "reference",
+            "reference"
+          ]
+        },
+        "preset-isna": {
+          "local": [
+            "01:16",
+            "13:03",
+            "17:26",
+            "21:22",
+            "00:50 (+1h)"
+          ],
+          "utc": [
+            "2026-06-21T00:16:00.000Z",
+            "2026-06-21T12:03:00.000Z",
+            "2026-06-21T16:26:00.000Z",
+            "2026-06-21T20:22:00.000Z",
+            "2026-06-21T23:50:00.000Z"
+          ],
+          "source": [
+            "solar",
+            "solar",
+            "solar",
+            "solar",
+            "solar"
+          ]
+        }
+      }
+    },
+    {
+      "site": "Tromsø",
+      "date": "2026-06-21",
+      "times": {
+        "reference45": {
+          "local": [
+            "02:17",
+            "12:46",
+            "16:56",
+            "20:35",
+            "23:09"
+          ],
+          "utc": [
+            "2026-06-21T00:17:00.000Z",
+            "2026-06-21T10:46:00.000Z",
+            "2026-06-21T14:56:00.000Z",
+            "2026-06-21T18:35:00.000Z",
+            "2026-06-21T21:09:00.000Z"
+          ],
+          "source": [
+            "reference",
+            "reference",
+            "reference",
+            "reference",
+            "reference"
+          ]
+        }
+      }
+    }
+  ],
+  "decision": {
+    "rawFieldObservations": "open",
+    "independentDuskValidation": "open",
+    "fiqhReview": "open",
+    "globalHijriValidation": "separate",
+    "approval": "required",
+    "production": "blocked"
+  }
+}

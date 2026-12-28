@@ -1,0 +1,85 @@
+{
+  "id": "IST-UHS-C1",
+  "productVersion": "v1",
+  "status": "research-only",
+  "productionEnabled": false,
+  "approval": "not-approved",
+  "model": {
+    "solar": "IST NOAA/Meeus approximation, geometric Asr guard and fixed transit shadow target",
+    "coordinates": "geographic latitude/longitude; nominal sea-level unobstructed horizon",
+    "time": "UTC milliseconds; cycle labeled by civil date of transit; IANA timezone",
+    "riseSetCenterAltitudeDeg": -0.833,
+    "duhaCenterAltitudeDeg": 5,
+    "asr": "geometric shadow at transit plus factor; no solution when geometric noon center <= 0",
+    "rounding": "ceil to minute before adding margins and per-prayer corrections",
+    "interpolation": "piecewise linear; no rate clamp",
+    "mandatoryAnchors": [
+      240,
+      720,
+      900,
+      1080,
+      1140
+    ],
+    "additionalAnchors": {
+      "lastThird": 60,
+      "rise": 330,
+      "duha": 360,
+      "noonCaution": 705,
+      "sunsetCaution": 1050
+    },
+    "missing": "never silently substitute"
+  },
+  "candidate": {
+    "fajr": 18.5,
+    "isha": 18,
+    "asr": 1,
+    "ishaInterval": 0,
+    "margin": 0,
+    "offsets": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "globalMode": "strict",
+    "referenceLat": 45
+  },
+  "alternative": {
+    "fajr": [
+      18,
+      19,
+      20
+    ],
+    "isha": [
+      17,
+      19
+    ],
+    "asr": [
+      2
+    ],
+    "globalMode": [
+      "angle",
+      "seventh",
+      "reference"
+    ],
+    "margin": [
+      2
+    ]
+  },
+  "rationale": {
+    "fajr": "18.5 is a provisional engineering comparison point between the published-table MAE and RMSE minima, not an adopted religious boundary",
+    "isha": "18 retained as comparison point; no accepted timestamp-level red/white shafaq dataset",
+    "asr": "factor 1 for primary comparison; factor 2 separately retained, no doctrinal preference established",
+    "polar": "strict default for research; compare explicit 45 degree reference and twilight-only estimations; no automatic selection",
+    "margin": "zero isolates parameter effects; two-minute sensitivity separate; not a recommendation to remove safety margins"
+  },
+  "gates": {
+    "rawFieldObservations": "open",
+    "independentDuskValidation": "open",
+    "fiqhReview": "open",
+    "globalHijriValidation": "separate",
+    "approval": "required",
+    "production": "blocked"
+  }
+}

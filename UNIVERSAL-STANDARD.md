@@ -39,3 +39,5 @@ Twilight research and observation ingestion: [TWILIGHT-RESEARCH.md](TWILIGHT-RES
 Clock stability research: [CLOCK-STABILITY.md](CLOCK-STABILITY.md). Fixed-anchor feasibility limits and optional-anchor subset experiment; no universal policy selected.
 
 Published observation evidence audit and Asr/polar comparison: [HISAB-VALIDATION.md](HISAB-VALIDATION.md). Field-validation gate remains open; polar shadow solver correction required; no final policy selected.
+
+Non-normative candidate C1 and controlled policy sensitivity audit: [IST-UHS-CANDIDATE.md](IST-UHS-CANDIDATE.md). No universal profile activation; observation and approval gates remain open.

@@ -55,3 +55,5 @@ jobs:
         run: node test-hisab-validation.cjs
       - name: Solar geometric Asr domain and rounding audit
         run: node test-solar-hardening.cjs
+      - name: Universal hisab candidate isolation and comparison
+        run: node test-uhs-candidate.cjs
