@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),R=require('./research/uhc-candidate.cjs'),E=require('./engine.js'),data=require('./research/global-calendar-2026.json'),UHS=require('./research/uhs-candidate.json');
+const before=JSON.stringify(E.defaults),r=R.build(data.rows);
+assert.equal(R.spec.companion,UHS.id);assert.equal(R.spec.productionEnabled,false);assert.equal(r.certified,false);assert.equal(r.starts,12);assert.equal(r.closedMonths,11);assert.equal(r.issues.length,0);
+const ram=R.lookup(r,'2026-02-18'),eid=R.lookup(r,'2026-03-20'),last=R.lookup(r,'2026-03-19'),newYear=R.lookup(r,'2026-06-16');
+assert.deepEqual([ram.year,ram.month,ram.day],[1447,9,1]);assert.equal(ram.startCertainty,'proxy-positive');assert.deepEqual([eid.year,eid.month,eid.day],[1447,10,1]);assert.equal(last.day,30);assert.deepEqual([newYear.year,newYear.month,newYear.day],[1448,1,1]);
+assert.equal(R.lookup(r,'2026-12-10'),null);assert.equal(R.lookup(r,'2026-01-19'),null);
+const z=R.lookup(r,'2026-05-17');assert.equal(z.endCertainty,'provisional');assert.equal(R.lookup(r,'2026-05-18').startCertainty,'provisional');
+const d=Date.UTC(2026,1,17),set=E.rawDay(d,E.defaults).times[3];
+assert.deepEqual([R.atInstant(r,set-1,E.defaults).date.month,R.atInstant(r,set-1,E.defaults).date.day],[8,29]);assert.equal(R.atInstant(r,set,E.defaults).date.month,9);assert.equal(R.atInstant(r,set,E.defaults).date.day,1);
+assert.equal(R.atInstant(r,set,{...E.defaults,lat:90,lon:0,zone:'manual',tz:0,globalMode:'reference'}).boundary,'unavailable');
+assert.throws(()=>R.build(data.rows.slice(2)));assert.throws(()=>R.build(data.rows.filter((_,i)=>i!==3)));
+const bad=JSON.parse(JSON.stringify(data.rows));bad[1].b.witness.geoHeight=4;assert.throws(()=>R.build(bad));
+const forged=JSON.parse(JSON.stringify(data.rows));forged[0].a.negativeCertified=true;assert.throws(()=>R.build(forged));
+const missing=JSON.parse(JSON.stringify(data.rows));missing[2].status='unresolved';missing[2].date=null;missing[2].rule=null;missing[2].a.witness=null;missing[2].next={...missing[2].a,window:['2026-03-20T00:00:00.000Z','2026-03-21T00:00:00.000Z']};const m=R.build(missing);assert.equal(m.issues.length,2);assert.equal(R.lookup(m,'2026-03-01'),null);assert.equal(R.lookup(m,'2026-04-01'),null);
+assert.equal(JSON.stringify(E.defaults),before);console.log(JSON.stringify({starts:r.starts,closedMonths:r.closedMonths,counts:r.counts,yearRollover:'PASS',sunsetBoundary:'PASS',polarUnavailable:'PASS',sentinel:'PASS',invalidEvidenceRejected:'PASS',missingMonthsNotFilled:'PASS',productionMutation:false}));

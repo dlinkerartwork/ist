@@ -1,0 +1,49 @@
+{
+  "id": "IST-UHC-C1",
+  "productVersion": "v1",
+  "status": "research-only",
+  "productionEnabled": false,
+  "approval": "not-approved",
+  "companion": "IST-UHS-C1",
+  "seed": {
+    "date": "2026-02-18",
+    "year": 1447,
+    "month": 9,
+    "source": "KHGT Ramadan 1447 reference, used for Hijri numbering only"
+  },
+  "policy": {
+    "geometry": "geocentric geometric lunar center and geocentric elongation",
+    "heightDeg": 5,
+    "elongationDeg": 8,
+    "utcCutoff": "end of UTC conjunction date",
+    "gridDegrees": [
+      10,
+      2,
+      0.5
+    ],
+    "landMask": "Natural Earth 1:110m mainland approximation",
+    "pkg2": "post-cutoff mainland witness, same local mean solar date, conjunction before Wellington geometric -18° dawn proxy",
+    "negativeSearch": "never certified by finite samples",
+    "nextEvening": "provisional only",
+    "monthLengths": [
+      29,
+      30
+    ],
+    "monthsPerYear": 12,
+    "dayLabel": "shared civil date label, not simultaneous UTC midnight",
+    "nightBoundary": "local calculated physical sunset; unavailable without valid solar sunset; no automatic polar estimate",
+    "numbering": "explicit seed; no silent shifting or missing-month filling",
+    "coverage": "closed intervals only; last start is sentinel",
+    "export": "research JSON only; not authority import"
+  },
+  "gates": {
+    "fullOfficialCalendarComparison": "open",
+    "negativeCoverage": "open",
+    "pkg2Convention": "open",
+    "independentSightings": "open",
+    "polarBoundary": "open",
+    "fiqhReview": "open",
+    "approval": "required",
+    "production": "blocked"
+  }
+}

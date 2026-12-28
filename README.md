@@ -71,3 +71,5 @@ Experimental Universal Hisab Standard C1: [IST-UHS-CANDIDATE.md](IST-UHS-CANDIDA
 Universal Hijri research: [UHC-VALIDATION.md](UHC-VALIDATION.md). Independent phase comparison, global UTC grid, empirical visibility and month-chain audit; no active calendar changes.
 
 Global calendar decision research: [GLOBAL-CALENDAR.md](GLOBAL-CALENDAR.md); pinned land mask and adaptive sampled UTC search. No active calendar change.
+
+Research-only IST-UHC C1: [IST-UHC-CANDIDATE.md](IST-UHC-CANDIDATE.md). Numbered provisional calendar with explicit source status and local sunset lookup; no activation.

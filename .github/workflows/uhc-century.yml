@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'research/global-calendar.cjs'
+      - 'research/uhc-candidate.cjs'
+      - 'research/uhc-candidate.json'
       - 'research/uhc-validation.cjs'
       - 'research/evidence/natural-earth-land-110m.json'
       - '.github/workflows/uhc-century.yml'
@@ -46,8 +48,12 @@ jobs:
           path: parts
           merge-multiple: true
       - run: node research/global-calendar.cjs merge uhc-century.json parts
+      - name: Validate and number research calendar C1
+        run: node research/uhc-candidate.cjs uhc-century.json uhc-candidate-century.json
       - uses: actions/upload-artifact@v4
         with:
           name: IST-v1-UHC-century-research
-          path: uhc-century.json
+          path: |
+            uhc-century.json
+            uhc-candidate-century.json
           if-no-files-found: error

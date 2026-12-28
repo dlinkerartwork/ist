@@ -61,3 +61,5 @@ jobs:
         run: node test-uhc-validation.cjs
       - name: Global calendar land mask and UTC decision audit
         run: node test-global-calendar.cjs
+      - name: Universal Hijri candidate numbering, provenance and sunset boundary
+        run: node test-uhc-candidate.cjs

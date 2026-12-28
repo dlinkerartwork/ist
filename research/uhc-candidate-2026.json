@@ -1,0 +1,274 @@
+{
+  "candidateId": "IST-UHC-C1",
+  "kind": "research-calendar-not-official",
+  "productionEnabled": false,
+  "certified": false,
+  "seed": {
+    "date": "2026-02-18",
+    "year": 1447,
+    "month": 9,
+    "source": "KHGT Ramadan 1447 reference, used for Hijri numbering only"
+  },
+  "starts": 12,
+  "closedMonths": 11,
+  "counts": {
+    "provisional": 4,
+    "proxy-positive": 1,
+    "sample-positive": 7
+  },
+  "issues": [],
+  "months": [
+    {
+      "year": 1447,
+      "month": 8,
+      "start": "2026-01-20",
+      "endExclusive": "2026-02-18",
+      "length": 29,
+      "closed": true,
+      "startCertainty": "provisional",
+      "endCertainty": "proxy-positive",
+      "rule": "next-evening-projection",
+      "conjunction": "2026-01-18T19:52:39.367Z",
+      "witness": {
+        "name": "Makkah",
+        "lat": 21.4225,
+        "lon": 39.82619999999997,
+        "sunset": "2026-01-19T15:02:01.111Z",
+        "height": 7.743522399921773,
+        "elongation": 9.593970913407091,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1447,
+      "month": 9,
+      "start": "2026-02-18",
+      "endExclusive": "2026-03-20",
+      "length": 30,
+      "closed": true,
+      "startCertainty": "proxy-positive",
+      "endCertainty": "sample-positive",
+      "rule": "PKG2",
+      "conjunction": "2026-02-17T12:01:47.328Z",
+      "witness": {
+        "name": "Alaska benchmark",
+        "lat": 56.81361111111111,
+        "lon": -158.86222222222221,
+        "sunset": "2026-02-18T03:42:22.090Z",
+        "height": 5.393018399650643,
+        "elongation": 8.00327336813297,
+        "surface": "american-mainland"
+      }
+    },
+    {
+      "year": 1447,
+      "month": 10,
+      "start": "2026-03-20",
+      "endExclusive": "2026-04-18",
+      "length": 29,
+      "closed": true,
+      "startCertainty": "sample-positive",
+      "endCertainty": "sample-positive",
+      "rule": "PKG1",
+      "conjunction": "2026-03-19T01:24:05.931Z",
+      "witness": {
+        "name": "Makkah",
+        "lat": 21.4225,
+        "lon": 39.82619999999997,
+        "sunset": "2026-03-19T15:31:21.382Z",
+        "height": 6.7570585971273545,
+        "elongation": 8.065020709671717,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1447,
+      "month": 11,
+      "start": "2026-04-18",
+      "endExclusive": "2026-05-18",
+      "length": 30,
+      "closed": true,
+      "startCertainty": "sample-positive",
+      "endCertainty": "provisional",
+      "rule": "PKG1",
+      "conjunction": "2026-04-17T11:52:21.628Z",
+      "witness": {
+        "name": "20.00000,-80.00000",
+        "lat": 20,
+        "lon": -80,
+        "sunset": "2026-04-17T23:38:53.159Z",
+        "height": 5.896790427499894,
+        "elongation": 8.007794356219328,
+        "surface": "ocean-or-unmapped"
+      }
+    },
+    {
+      "year": 1447,
+      "month": 12,
+      "start": "2026-05-18",
+      "endExclusive": "2026-06-16",
+      "length": 29,
+      "closed": true,
+      "startCertainty": "provisional",
+      "endCertainty": "sample-positive",
+      "rule": "next-evening-projection",
+      "conjunction": "2026-05-16T20:01:32.344Z",
+      "witness": {
+        "name": "Makkah",
+        "lat": 21.4225,
+        "lon": 39.82619999999997,
+        "sunset": "2026-05-17T15:52:43.293Z",
+        "height": 11.635740966482786,
+        "elongation": 12.816256797749782,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 1,
+      "start": "2026-06-16",
+      "endExclusive": "2026-07-15",
+      "length": 29,
+      "closed": true,
+      "startCertainty": "sample-positive",
+      "endCertainty": "sample-positive",
+      "rule": "PKG1",
+      "conjunction": "2026-06-15T02:54:39.007Z",
+      "witness": {
+        "name": "Makkah",
+        "lat": 21.4225,
+        "lon": 39.82619999999997,
+        "sunset": "2026-06-15T16:04:07.683Z",
+        "height": 8.077361618859996,
+        "elongation": 8.984043999674762,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 2,
+      "start": "2026-07-15",
+      "endExclusive": "2026-08-14",
+      "length": 30,
+      "closed": true,
+      "startCertainty": "sample-positive",
+      "endCertainty": "provisional",
+      "rule": "PKG1",
+      "conjunction": "2026-07-14T09:44:04.307Z",
+      "witness": {
+        "name": "-30.00000,-100.00000",
+        "lat": -30,
+        "lon": -100,
+        "sunset": "2026-07-14T23:57:26.544Z",
+        "height": 5.832106301089553,
+        "elongation": 8.677640629280171,
+        "surface": "ocean-or-unmapped"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 3,
+      "start": "2026-08-14",
+      "endExclusive": "2026-09-12",
+      "length": 29,
+      "closed": true,
+      "startCertainty": "provisional",
+      "endCertainty": "sample-positive",
+      "rule": "next-evening-projection",
+      "conjunction": "2026-08-12T17:37:11.343Z",
+      "witness": {
+        "name": "Makkah",
+        "lat": 21.4225,
+        "lon": 39.82619999999997,
+        "sunset": "2026-08-13T15:52:34.400Z",
+        "height": 8.27243431890929,
+        "elongation": 12.376904564247708,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 4,
+      "start": "2026-09-12",
+      "endExclusive": "2026-10-12",
+      "length": 30,
+      "closed": true,
+      "startCertainty": "sample-positive",
+      "endCertainty": "provisional",
+      "rule": "PKG1",
+      "conjunction": "2026-09-11T03:27:28.467Z",
+      "witness": {
+        "name": "-85.00000,-130.00000",
+        "lat": -85,
+        "lon": -130,
+        "sunset": "2026-09-11T23:43:56.837Z",
+        "height": 6.3219076498129425,
+        "elongation": 10.992634166200055,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 5,
+      "start": "2026-10-12",
+      "endExclusive": "2026-11-10",
+      "length": 29,
+      "closed": true,
+      "startCertainty": "provisional",
+      "endCertainty": "sample-positive",
+      "rule": "next-evening-projection",
+      "conjunction": "2026-10-10T15:50:36.724Z",
+      "witness": {
+        "name": "Semarang",
+        "lat": -6.97,
+        "lon": 110.42000000000007,
+        "sunset": "2026-10-11T10:31:56.561Z",
+        "height": 6.955406262643891,
+        "elongation": 10.262716762339942,
+        "surface": "other-land"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 6,
+      "start": "2026-11-10",
+      "endExclusive": "2026-12-10",
+      "length": 30,
+      "closed": true,
+      "startCertainty": "sample-positive",
+      "endCertainty": "sample-positive",
+      "rule": "PKG1",
+      "conjunction": "2026-11-09T07:02:42.392Z",
+      "witness": {
+        "name": "-70.00000,-30.00000",
+        "lat": -70,
+        "lon": -30,
+        "sunset": "2026-11-09T23:54:41.021Z",
+        "height": 7.089637881556158,
+        "elongation": 9.398906678318955,
+        "surface": "ocean-or-unmapped"
+      }
+    },
+    {
+      "year": 1448,
+      "month": 7,
+      "start": "2026-12-10",
+      "endExclusive": null,
+      "length": null,
+      "closed": false,
+      "startCertainty": "sample-positive",
+      "endCertainty": null,
+      "rule": "PKG1",
+      "conjunction": "2026-12-09T00:52:31.284Z",
+      "witness": {
+        "name": "-60.00000,-40.00000",
+        "lat": -60,
+        "lon": -40,
+        "sunset": "2026-12-09T23:51:24.868Z",
+        "height": 7.162299197081566,
+        "elongation": 11.218991472010192,
+        "surface": "ocean-or-unmapped"
+      }
+    }
+  ]
+}
