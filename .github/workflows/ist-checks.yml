@@ -75,3 +75,5 @@ jobs:
           node test-universal-final.cjs
       - name: Automatic location policy and request isolation
         run: node test-location.cjs
+      - name: Geographic timezone lookup, DST and conflict guards
+        run: node test-geographic-timezone.cjs

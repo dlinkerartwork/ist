@@ -62,7 +62,7 @@ const fields=['name','lat','lon','tz','fajr','isha','asr','margin','theme','lead
 for(const [id,p] of Object.entries(E.profiles))$('profile').add(new Option(p.label,id));
 function profileUI(){const p=E.get($('profile').value||'custom');$('profileInfo').textContent=p.label+' · parameter hisab, bukan jadwal resmi. Asar, margin, dan koreksi tetap terpisah.';$('isha').disabled=Number($('ishaInterval').value)>0;}
 $('profile').onchange=()=>{const p=E.apply({fajr:Number($('fajr').value),isha:Number($('isha').value),ishaInterval:Number($('ishaInterval').value)},$('profile').value);for(const k of ['fajr','isha','ishaInterval'])$(k).value=p[k];profileUI()};for(const k of ['fajr','isha','ishaInterval'])$(k).addEventListener('input',()=>{const p=E.normalize({profile:$('profile').value,fajr:Number($('fajr').value),isha:Number($('isha').value),ishaInterval:Number($('ishaInterval').value)});$('profile').value=p.profile;profileUI()});
-$('settings').onclick=()=>{locationController.cancel();deferredFix=null;$('locationMode').value=locationState.mode;fields.forEach(k=>$(k).value=cfg[k]);$('zoneInput').value=cfg.zone;$('hijriOffset').value=cfg.hijri;cfg.offsets.forEach((v,i)=>$('offset'+i).value=v);$('preset').value='';$('gpsmsg').textContent='';$('formError').textContent='';profileUI();$('dialog').showModal()};$('close').onclick=()=>$('dialog').close();$('preset').onchange=()=>{if($('preset').value==='')return;locationController.cancel();$('locationMode').value='manual';const [n,lat,lon,z,tz]=E.cities[Number($('preset').value)];$('name').value=n;$('lat').value=lat;$('lon').value=lon;$('zoneInput').value=z;$('tz').value=tz};$('gps').onclick=()=>{locationController.cancel();$('locationMode').value='manual';locationController.start({manual:true,force:true,prompt:true})};$('form').onsubmit=e=>{e.preventDefault();try{const next={...cfg,...Object.fromEntries(fields.map(k=>[k,['name','theme','globalMode','profile'].includes(k)?$(k).value.trim():Number($(k).value)])),zone:$('zoneInput').value.trim(),hijri:Number($('hijriOffset').value),offsets:E.names.map((n,i)=>Number($('offset'+i).value))};const requested=$('locationMode').value;if(desktop&&requested==='automatic')throw Error('Lokasi otomatis belum tersedia di Windows.');if(!ISTLocation.modes.includes(requested))throw Error('Mode lokasi tidak valid.');const changed=ISTLocation.key(next)!==ISTLocation.key(cfg);cfg=E.validate(next);locationController.cancel();deferredFix=null;locationState={mode:requested,last:changed?null:locationState.last};locationMessage='';saveLocation();save();setTheme();$('dialog').close();reset();alarmUI();locationUI();if(requested==='automatic')refreshAuto(true,true)}catch(e){$('formError').textContent=e.message}};
+$('settings').onclick=()=>{locationController.cancel();deferredFix=null;geoPending=null;$('geoFormInfo').textContent='';locationUI();$('locationMode').value=locationState.mode;fields.forEach(k=>$(k).value=cfg[k]);$('zoneInput').value=cfg.zone;$('hijriOffset').value=cfg.hijri;cfg.offsets.forEach((v,i)=>$('offset'+i).value=v);$('preset').value='';$('gpsmsg').textContent='';$('formError').textContent='';profileUI();$('dialog').showModal()};$('close').onclick=()=>$('dialog').close();$('preset').onchange=()=>{if($('preset').value==='')return;locationController.cancel();$('locationMode').value='manual';const [n,lat,lon,z,tz]=E.cities[Number($('preset').value)];$('name').value=n;$('lat').value=lat;$('lon').value=lon;$('zoneInput').value=z;$('tz').value=tz};$('gps').onclick=()=>{locationController.cancel();$('locationMode').value='manual';locationController.start({manual:true,force:true,prompt:true})};$('form').onsubmit=e=>{e.preventDefault();try{const next={...cfg,...Object.fromEntries(fields.map(k=>[k,['name','theme','globalMode','profile'].includes(k)?$(k).value.trim():Number($(k).value)])),zone:$('zoneInput').value.trim(),hijri:Number($('hijriOffset').value),offsets:E.names.map((n,i)=>Number($('offset'+i).value))};const requested=$('locationMode').value;if(desktop&&requested==='automatic')throw Error('Lokasi otomatis belum tersedia di Windows.');if(!ISTLocation.modes.includes(requested))throw Error('Mode lokasi tidak valid.');const changed=ISTLocation.key(next)!==ISTLocation.key(cfg);cfg=E.validate(next);locationController.cancel();deferredFix=null;clearGeo();locationState={mode:requested,last:changed?null:locationState.last};locationMessage='';saveLocation();save();setTheme();$('dialog').close();reset();alarmUI();locationUI();if(requested==='automatic')refreshAuto(true,true)}catch(e){$('formError').textContent=e.message}};
 function referenceStatus(msg){$('referenceStatus').textContent=msg;}
 function referenceUI(){if(cfg.timetable){$('referenceSource').value=cfg.timetable.source;$('referenceCsv').value=cfg.timetable.csv;referenceStatus('Aktif: '+cfg.timetable.source+' · † jadwal impor (belum diverifikasi aplikasi).')}else referenceStatus('Hisab otomatis aktif.');}
 $('referenceFile').onchange=async()=>{try{const f=$('referenceFile').files[0];if(!f)return;if(f.size>100000)throw Error('CSV terlalu besar.');$('referenceCsv').value=await f.text();referenceStatus('CSV dibaca. Bandingkan atau aktifkan secara manual.')}catch(e){referenceStatus(e.message)}};
@@ -103,15 +103,16 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
  };
 }
 
-const L=ISTLocation,LOCATION_KEY='ist-location-v1';let locationState=L.initial();
+const L=ISTLocation,GEO=window.ISTGeographic,LOCATION_KEY='ist-location-v1';let locationState=L.initial();
 try{locationState=L.normalize(JSON.parse(localStorage.getItem(LOCATION_KEY)||'null'))}catch{}
 if(desktop&&locationState.mode==='automatic')locationState.mode='manual';
-let locationMessage='';
+let locationMessage='',geoPending=null,geoApproval=null,geoMessage='';
 function saveLocation(){try{localStorage.setItem(LOCATION_KEY,JSON.stringify(locationState))}catch{}}
 function locationUI(){
  const auto=locationState.mode==='automatic',last=locationState.last;
  $('autoLocation').hidden=Boolean(desktop);$('autoLocation').textContent=auto?'Hentikan lokasi otomatis':'Ikuti lokasi perangkat';$('refreshLocation').hidden=!auto||Boolean(desktop);
- $('locationStatus').textContent=(auto?'Otomatis':locationState.mode==='fixed'?'Lokasi terkunci':'Manual')+' · '+(locationMessage||(last?'Fix terakhir '+new Date(last.at).toLocaleString()+' · akurasi '+Math.round(last.accuracy)+' m':'Lokasi tersimpan / preset, belum diverifikasi GPS'))+(auto?' · zona perangkat':'');
+ $('locationStatus').textContent=(auto?'Otomatis':locationState.mode==='fixed'?'Lokasi terkunci':'Manual')+' · '+(locationMessage||(last?'Fix terakhir '+new Date(last.at).toLocaleString()+' · akurasi '+Math.round(last.accuracy)+' m':'Lokasi tersimpan / preset, belum diverifikasi GPS'))+' · zona aktif '+cfg.zone;
+ $('geoLocationInfo').textContent=geoMessage; $('geoChoice').hidden=!geoPending||!auto; $('geoAccept').disabled=Boolean(geoPending&&!geoPending.geo.supported); $('deviceAccept').disabled=Boolean(geoPending&&!geoPending.device.zone);
 }
 function statusLocation(kind,msg){locationMessage=kind==='requesting'?'Mencari lokasi…':msg||'Lokasi tidak tersedia.';locationUI();if($('dialog').open)$('gpsmsg').textContent=locationMessage}
 function receiveLocation(id,lat,lon,accuracy){
@@ -119,6 +120,23 @@ function receiveLocation(id,lat,lon,accuracy){
  locationController.success(id,{lat,lon,accuracy,zone,tz,at:Date.now()});
 }
 let deferredFix=null;
+function clearGeo(){geoPending=null;geoApproval=null;geoMessage='';locationUI()}
+function deviceZone(){return Intl.DateTimeFormat().resolvedOptions().timeZone||'manual'}
+function geographic(fix){if(!GEO)throw Error('Aset geografis tidak tersedia.');return GEO.resolve(fix.lat,fix.lon,fix.accuracy,Date.now(),fix.zone)}
+function approvedChoice(fix,g){return geoApproval&&!g.ambiguous&&geoApproval.zone===g.zone&&geoApproval.device===fix.zone&&L.distance(geoApproval,fix)<=25000?geoApproval.choice:null}
+function selectFix(fix,g,choice){if(choice==='device')return fix;if(!g.supported||!Number.isFinite(g.tz))throw Error('Zona geografis tidak didukung perangkat.');return {...fix,zone:g.zone,tz:g.tz}}
+function useGeo(fix,request){
+ const g=geographic(fix);geoMessage=GEO.label(g);const choice=approvedChoice(fix,g);
+ if(!choice&&GEO.decision(g)!=='apply'){geoPending={device:fix,geo:g,request};statusLocation('failed','Konfirmasi zona diperlukan; jadwal masih memakai lokasi sebelumnya.');return}
+ geoPending=null;applyAuto(selectFix(fix,g,choice||'geo'),request);
+}
+function confirmGeo(choice){
+ const q=geoPending;if(!q||locationState.mode!=='automatic'||document.hidden||$('dialog').open)return;
+ if(Date.now()-q.device.at>5*60000){geoPending=null;statusLocation('failed','Hasil GPS kedaluwarsa. Perbarui lokasi.');return}
+ try{const fix=selectFix(q.device,q.geo,choice);geoPending=null;geoApproval={zone:q.geo.zone,device:q.device.zone,lat:fix.lat,lon:fix.lon,choice};geoMessage=GEO.label(q.geo)+' · pilihan pengguna: '+fix.zone;applyAuto(fix,q.request)}catch(e){statusLocation('failed',e.message)}
+}
+$('geoAccept').onclick=()=>confirmGeo('geo');$('deviceAccept').onclick=()=>confirmGeo('device');
+$('geoCheck').onclick=()=>{try{if(!GEO)throw Error('Aset geografis tidak tersedia.');if(!$('lat').value.trim()||!$('lon').value.trim())throw Error('Isi koordinat terlebih dahulu.');const g=GEO.resolve(Number($('lat').value),Number($('lon').value),0,Date.now(),deviceZone());$('geoFormInfo').textContent=GEO.label(g)+' · periksa sebelum menyimpan.';if(g.supported){$('zoneInput').value=g.zone;$('tz').value=g.tz}}catch(e){$('geoFormInfo').textContent=e.message}};
 function applyAuto(fix,request){
  if(locationState.mode!=='automatic'||$('dialog').open)return;
  if(document.hidden){deferredFix={fix,request};return}
@@ -144,22 +162,24 @@ const locationController=L.controller({
   if(!L.valid(fix)){statusLocation('failed','Lokasi kurang akurat (maks. 1 km); lokasi sebelumnya dipertahankan.');return}
   if(request.manual){
    if(!$('dialog').open)return;
-   $('lat').value=fix.lat.toFixed(5);$('lon').value=fix.lon.toFixed(5);$('name').value='Lokasi perangkat';$('zoneInput').value=fix.zone;$('tz').value=fix.tz;
-   $('gpsmsg').textContent='Lokasi ditemukan · akurasi '+Math.round(fix.accuracy)+' m. Periksa zona perangkat, lalu simpan.';
+   $('lat').value=fix.lat.toFixed(5);$('lon').value=fix.lon.toFixed(5);$('name').value='Lokasi perangkat';let selected=fix;try{const g=geographic(fix);$('geoFormInfo').textContent=GEO.label(g)+' · periksa zona sebelum simpan.';if(GEO.decision(g)==='apply')selected=selectFix(fix,g,'geo');else $('geoFormInfo').textContent+=' · zona perangkat dipertahankan di formulir; pilih Cari zona dari koordinat untuk memakai perkiraan geografis.'}catch(e){$('geoFormInfo').textContent=e.message}$('zoneInput').value=selected.zone;$('tz').value=selected.tz;
+   $('gpsmsg').textContent='Lokasi ditemukan · akurasi '+Math.round(fix.accuracy)+' m. Periksa zona, lalu simpan.';
    locationMessage='GPS sekali; belum disimpan';locationUI();return;
   }
-  applyAuto(fix,request);
+  try{useGeo(fix,request)}catch(e){statusLocation('failed','Zona tidak tersedia; lokasi sebelumnya dipertahankan: '+e.message)}
  }
 });
 function refreshAuto(force=false,prompt=false){
  if(locationState.mode!=='automatic'||desktop||document.hidden||$('dialog').open)return;
  if(deferredFix){const q=deferredFix;deferredFix=null;if(Date.now()-q.fix.at<60000)applyAuto(q.fix,q.request)}
+ if(geoPending&&!force&&Date.now()-geoPending.device.at<5*60000)return;
+ if(geoPending&&Date.now()-geoPending.device.at>=5*60000){geoPending=null;locationUI()}
  locationController.start({force,prompt});
 }
 $('autoLocation').onclick=()=>{
- locationController.cancel();deferredFix=null;locationState.mode=locationState.mode==='automatic'?'manual':'automatic';locationMessage='';saveLocation();locationUI();refreshAuto(true,true);
+ locationController.cancel();deferredFix=null;clearGeo();locationState.mode=locationState.mode==='automatic'?'manual':'automatic';locationMessage='';saveLocation();locationUI();refreshAuto(true,true);
 };
-$('refreshLocation').onclick=()=>{locationController.cancel();deferredFix=null;refreshAuto(true,true)};
+$('refreshLocation').onclick=()=>{locationController.cancel();deferredFix=null;geoPending=null;refreshAuto(true,true)};
 $('dialog').addEventListener('close',()=>{if(locationController.isManual())locationController.cancel();refreshAuto()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAuto()});
 window.addEventListener('focus',()=>refreshAuto());

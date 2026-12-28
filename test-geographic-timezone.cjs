@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),G=require('./geographic-timezone.js'),L=require('./location-engine.js'),E=require('./engine.js'),fs=require('node:fs');
+const t=Date.UTC(2026,5,21),winter=Date.UTC(2026,0,15);
+const cases=[['Semarang',-6.97,110.42,'Asia/Jakarta',7],['Denpasar',-8.65,115.22,'Asia/Makassar',8],['London',51.5074,-.1278,'Europe/London',1],['New York',40.7128,-74.006,'America/New_York',-4],['Kathmandu',27.7172,85.324,'Asia/Kathmandu',5.75],['Kiritimati',1.872,-157.427,'Pacific/Kiritimati',14],['Apia',-13.83,-171.75,'Pacific/Apia',13],['Makkah',21.4225,39.8262,'Asia/Riyadh',3],['Sydney',-33.8688,151.2093,'Australia/Sydney',10]];
+for(const [name,lat,lon,zone,tz] of cases){const g=G.resolve(lat,lon,30,t,zone);assert.equal(g.zone,zone,name);assert.equal(g.tz,tz);assert.equal(G.decision(g),'apply');assert.equal(E.offset(t,{zone,tz}),tz)}
+assert.equal(G.offset(winter,'Europe/London'),0);assert.equal(G.offset(winter,'America/New_York'),-5);assert.equal(G.offset(winter,'Australia/Sydney'),11);
+assert.equal(G.offset(Date.UTC(2026,2,8,6,59),'America/New_York'),-5);assert.equal(G.offset(Date.UTC(2026,2,8,7),'America/New_York'),-4);
+const j=G.resolve(-2.53,140.72,30,t,'Asia/Jayapura');assert.equal(j.zone,'Pacific/Port_Moresby');assert.equal(j.deviceOffset,9);assert.equal(j.tz,10);assert.equal(G.decision(j),'confirm');
+const mismatch=G.resolve(51.5074,-.1278,30,t,'Asia/Jakarta');assert(mismatch.conflict);assert.equal(G.decision(mismatch),'confirm');assert.equal(G.decision(mismatch,mismatch.zone),'apply');
+const equalToday=G.resolve(51.5074,-.1278,30,winter,'Etc/UTC');assert.equal(equalToday.tz,equalToday.deviceOffset);assert(equalToday.conflict);
+assert.equal(G.decision({...mismatch,supported:false}),'unsupported');assert.equal(G.decision({...mismatch,ambiguous:true},mismatch.zone),'confirm');
+assert.equal(G.resolve(-6.97,110.42,30,t,'Asia/Jakarta').place.name,'Semarang');assert.equal(G.resolve(0,-140,30,t,'Etc/GMT+9').place,null);
+assert.throws(()=>G.resolve(91,0,30,t,'Asia/Jakarta'));assert.throws(()=>G.resolve(0,181,30,t,'Asia/Jakarta'));
+const k=G.resolve(1.872,-157.427,30,t,'Pacific/Kiritimati');assert.notEqual(E.day(Date.UTC(2026,5,21,12),{zone:k.zone,tz:k.tz}),E.day(Date.UTC(2026,5,21,12),{zone:'Etc/GMT+12',tz:-12}));
+for(const file of ['index.html','sw.js','android/app/build.gradle','.github/workflows/android-build.yml','package.json'])for(const asset of ['geographic-timezone.js','vendor/tz-lookup.js','vendor/geographic-places.js'])assert(fs.readFileSync(file,'utf8').includes(asset),file+' '+asset);
+console.log(JSON.stringify({cityFixtures:cases.length,dst:'PASS',offsetConflict:'PASS',jayapuraKnownMismatch:'GUARDED',sameOffsetDifferentDST:'PASS',dateline:'PASS',nearestPlace:'PASS',oceanNoCity:'PASS',invalidCoordinates:'PASS',assetLists:'PASS'}));

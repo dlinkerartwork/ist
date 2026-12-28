@@ -81,3 +81,5 @@ Universal C1 experimental tab (offline, isolated from regional settings and alar
 Candidate technical validation and separate C1 century audit: [UNIVERSAL-VALIDATION.md](UNIVERSAL-VALIDATION.md). Research-only; production gate remains blocked.
 
 Automatic foreground location (Android/web): [LOCATION.md](LOCATION.md). Opt-in, offline retained fix, import safety; geographic timezone lookup pending.
+
+Offline approximate timezone lookup and reference places: [GEOGRAPHIC-TIMEZONE.md](GEOGRAPHIC-TIMEZONE.md).
