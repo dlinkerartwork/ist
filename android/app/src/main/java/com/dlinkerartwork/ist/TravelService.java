@@ -92,7 +92,7 @@ public final class TravelService extends Service {
         try{getSystemService(NotificationManager.class).notify(NOTICE,notice(msg));}catch(RuntimeException ignored){}
     }
     @Override public int onStartCommand(Intent i,int flags,int startId){
-        if(i!=null&&STOP.equals(i.getAction())){stop(this,"Mode perjalanan dihentikan.");return START_NOT_STICKY;}
+        if(i!=null&&STOP.equals(i.getAction())){stop(this,"Mode perjalanan dihentikan.");stopSelf();return START_NOT_STICKY;}
         if(!active||i==null||launchToken==null||!launchToken.equals(i.getStringExtra("token"))){stopSelf();return START_NOT_STICKY;}
         if(owner==this)return START_NOT_STICKY;
         owner=this;

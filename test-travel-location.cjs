@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),E=require('./engine.js'),T=require('./travel-location.js'),L=require('./location-engine.js');
-const now=Date.UTC(2026,11,28,3),cfg={...E.defaults,alarm:true,lead:5},input={mode:'automatic',cfg,worship:{method:'umalqura'},last:null,dual:true};
+const now=Date.UTC(2026,11,28,11),cfg={...E.defaults,alarm:true,lead:5},input={mode:'automatic',cfg,worship:{method:'umalqura'},last:null,dual:true};
 const fix={lat:51.5074,lon:-.1278,accuracy:30,zone:'Europe/London',tz:0,at:now},before=JSON.stringify(input);
-const r=T.evaluate(input,fix,now);assert.equal(r.status,'accepted');assert.equal(r.cfg.zone,'Europe/London');assert.equal(r.cfg.fajr,cfg.fajr);assert.equal(r.plan.expires,now+T.horizon);assert(r.plan.events.every(x=>x.due<r.plan.expires));assert.equal(JSON.stringify(input),before);
+const r=T.evaluate(input,fix,now);assert.equal(r.status,'accepted');assert.equal(r.cfg.zone,'Europe/London');assert.equal(r.cfg.fajr,cfg.fajr);assert.equal(r.plan.expires,now+T.horizon);assert(r.plan.events.every(x=>x.due<r.plan.expires));assert(r.plan.events.length>=2);const entry=r.plan.events.find(x=>x.slot===1&&x.kind==='entry');assert(entry);assert.equal(entry.prayer,E.schedule(E.day(now,r.cfg),r.cfg).times[1]);assert.equal(entry.due,entry.prayer);assert(r.plan.events.some(x=>x.kind==='pre'&&x.prayer===entry.prayer&&x.due===entry.due-5*E.MIN));assert.equal(JSON.stringify(input),before);
 assert.equal(T.evaluate(input,{...fix,zone:'Asia/Jakarta',tz:7},now).status,'zone-conflict');
 assert.equal(T.evaluate(input,{...fix,at:now-121000},now).status,'stale');
 assert.equal(T.evaluate(input,{...fix,accuracy:1500},now).status,'inaccurate');
@@ -12,3 +12,14 @@ assert.equal(T.evaluate({...input,worship:{method:'official',official:{location:
 const j=T.evaluate(input,{...fix,lat:-2.53,lon:140.72,zone:'Asia/Jayapura',tz:9},now);assert.equal(j.status,'zone-conflict');assert.equal(j.plan,null);
 const fresh=T.evaluate({...input,cfg:r.cfg,last:r.last},{...fix,lat:51.508,at:now+60000},now+60000);assert.equal(fresh.status,'accepted');assert.equal(fresh.cfg.lat,r.cfg.lat);assert.equal(fresh.plan.expires,now+60000+T.horizon);
 console.log(JSON.stringify({travel:'PASS',expiry:'PASS',stale:'PASS',accuracy:'PASS',zoneConflict:'PASS',importGuard:'PASS',regionalUnchanged:'PASS',stationaryRenewal:'PASS',events:r.plan.events.length}));
+
+const fs=require('node:fs');
+for(const file of ['android/app/build.gradle','.github/workflows/android-build.yml'])for(const asset of ['travel-worker.html','travel-location.js'])assert(fs.readFileSync(file,'utf8').includes(asset),file+' '+asset);
+const manifest=fs.readFileSync('android/app/src/main/AndroidManifest.xml','utf8');
+assert(manifest.includes('android.permission.FOREGROUND_SERVICE_LOCATION'));assert(!manifest.includes('ACCESS_BACKGROUND_LOCATION'));assert(manifest.includes('android:name=".TravelService" android:exported="false" android:foregroundServiceType="location"'));
+const java=fs.readFileSync('android/app/src/main/java/com/dlinkerartwork/ist/TravelService.java','utf8');
+assert(java.includes('START_NOT_STICKY'));assert(java.includes('startForeground(NOTICE'));assert(!java.includes('addJavascriptInterface'));assert(java.includes('plan.put("travel",true)'));assert(java.includes('id!=sequence'));assert(java.includes('l.isFromMockProvider()'));
+const alarms=fs.readFileSync('android/app/src/main/java/com/dlinkerartwork/ist/PrayerAlarms.java','utf8');assert(alarms.includes('plan.optBoolean("travel")&&!TravelService.isActive()'));
+const main=fs.readFileSync('android/app/src/main/java/com/dlinkerartwork/ist/MainActivity.java','utf8');assert(main.includes('if(!TravelService.isActive())emit("alarmPlanStatus"'));assert(main.includes('if(resumed)TravelService.start'));
+const worker=fs.readFileSync('travel-worker.html','utf8');assert(worker.includes("connect-src 'none'"));assert(!worker.includes('app.js'));assert(!worker.includes('universal-preview'));
+console.log('Travel service permission, isolated worker, ownership and reboot guards wired (static checks)');
