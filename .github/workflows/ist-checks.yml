@@ -111,3 +111,5 @@ jobs:
           python3 scripts/build-world-geography.py --self-test
       - name: Official signing policy regression
         run: node test-signing-policy.cjs
+      - name: Installer scan limit and fail-closed orchestration
+        run: bash scripts/test-audit-installer.sh

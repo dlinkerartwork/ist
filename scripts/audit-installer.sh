@@ -9,7 +9,9 @@ sha256sum "$file"
 clamscan --version
 # Scan the archive itself and unpack the NSIS payload independently.
 scan() {
-  clamscan --infected --recursive --max-filesize=1500M --max-scansize=2000M --max-recursion=30 --max-files=50000 --alert-exceeds-max=yes "$@"
+  # Large global-geography installer: allow up to 15 minutes per input file.
+  # Do not suppress limit alerts or treat any nonzero exit as clean.
+  clamscan --max-scantime=900000 --infected --recursive --max-filesize=1500M --max-scansize=2000M --max-recursion=30 --max-files=50000 --alert-exceeds-max=yes "$@"
 }
 scan "$file"
 7z x -y "-o$work/installer" "$file" >/dev/null
