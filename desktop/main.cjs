@@ -37,6 +37,8 @@ function createWindow(){
    if(!ok)throw Error('Renderer smoke assertion failed');
    const previewOK=await win.webContents.executeJavaScript("(()=>{const before=localStorage.getItem('ist-settings-v2');document.querySelector('[data-tab=universal]').click();document.getElementById('uInstant').value='2026-12-28T03:00:00';document.getElementById('uApply').click();const ok=window.ISTUniversalPreview&&!ISTUniversalPreview.gate().allowed&&document.getElementById('uCompare').children.length===5&&document.getElementById('uHijri').textContent.includes('Rajab')&&document.getElementById('uError').hidden&&localStorage.getItem('ist-settings-v2')===before;document.querySelector('[data-tab=home]').click();return Boolean(ok)})()");
    if(!previewOK)throw Error('Universal preview smoke assertion failed');
+   const geoOK=await win.webContents.executeJavaScript("(()=>{const before=localStorage.getItem('ist-settings-v2');document.getElementById('settings').click();document.getElementById('lat').value='-6.97';document.getElementById('lon').value='110.42';document.getElementById('geoCheck').click();const ok=document.getElementById('zoneInput').value==='Asia/Jakarta'&&document.getElementById('geoFormInfo').textContent.includes('Semarang')&&localStorage.getItem('ist-settings-v2')===before;document.getElementById('close').click();return Boolean(ok)})()");
+   if(!geoOK)throw Error('Geographic timezone smoke assertion failed');
    console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
   }catch(e){console.error(e);app.exit(1)}});
  }else if(!process.argv.includes('--tray'))win.once('ready-to-show',()=>win?.show());
