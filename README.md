@@ -61,3 +61,5 @@ Universal standard research draft and century seasonal audit: [UNIVERSAL-STANDAR
 Global century validation: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.md), daily sharded audit of 100 test sites.
 
 Twilight research: [TWILIGHT-RESEARCH.md](TWILIGHT-RESEARCH.md); candidate angle simulation and provenance-aware observation comparison, separate from production schedules.
+
+Clock stability diagnostics and research-only anchor subset experiment: [CLOCK-STABILITY.md](CLOCK-STABILITY.md). Production interpolation and prayer times unchanged.

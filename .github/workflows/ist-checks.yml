@@ -49,3 +49,5 @@ jobs:
         run: node test-astronomical-day.cjs
       - name: Twilight geometry and observation ingestion
         run: node test-twilight.cjs
+      - name: Clock stability bounds and optional-anchor research
+        run: node test-clock-stability.cjs

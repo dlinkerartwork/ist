@@ -35,3 +35,5 @@ Run node test-universal-research.cjs. Four seasonal dates per year, 2000–2099,
 Daily century audit infrastructure: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.md). Completion requires merged run evidence; no universal policy selection yet.
 
 Twilight research and observation ingestion: [TWILIGHT-RESEARCH.md](TWILIGHT-RESEARCH.md). Literature review and geometric simulations only; no field dataset or universal angle selected.
+
+Clock stability research: [CLOCK-STABILITY.md](CLOCK-STABILITY.md). Fixed-anchor feasibility limits and optional-anchor subset experiment; no universal policy selected.
