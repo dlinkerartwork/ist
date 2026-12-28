@@ -24,3 +24,9 @@ for(const c of cities)for(const day of [d,Date.UTC(2026,2,20),Date.UTC(2026,5,21
 }
 for(const file of ['index.html','sw.js','android/app/build.gradle','.github/workflows/android-build.yml','package.json'])for(const asset of ['location-picker.js','location-picker-ui.js','vendor/location-land.js'])assert(fs.readFileSync(file,'utf8').includes(asset),file+' '+asset);
 console.log(JSON.stringify({rows,offsetCases:cases,rawEvents:cases*5,maxDeltaMs:maxDelta,search:'PASS',urlRejection:'PASS',transfer:'PASS',importGuard:'PASS',windowsOutputValidation:'PASS',assets:'PASS'}));
+
+const ui=fs.readFileSync('index.html','utf8');
+const priority=['id="locationDeviceStep"','id="gps"','id="windowsLocate"','id="locationCityStep"','id="locationSearch"','id="preset"','id="locationMapStep"','id="locationMap"','id="locationExtraStep"','id="locationShare"'];
+for(let i=0;i<priority.length;i++){assert(ui.includes(priority[i]),priority[i]);if(i)assert(ui.indexOf(priority[i])>ui.indexOf(priority[i-1]),'Location priority '+priority[i]);assert.equal(ui.split(priority[i]).length,2,'Unique control '+priority[i]);}
+assert(ui.includes('<details id="locationMapStep"')&&ui.includes('<details id="locationExtraStep"'));
+console.log('GPS/device > offline city > offline map > optional QR/coordinates priority PASS');

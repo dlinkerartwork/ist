@@ -33,9 +33,9 @@
   canvas.onclick=e=>safe(()=>{const r=canvas.getBoundingClientRect(),scale=canvas.width/360*zoom;const lon=center.lon+((e.clientX-r.left)*canvas.width/r.width-canvas.width/2)/scale,lat=center.lat-((e.clientY-r.top)*canvas.height/r.height-canvas.height/2)/scale;select(P.point(lat,lon,'map-point'),true)});
   for(const id of ['lat','lon','name','zoneInput','tz','locationMode'])$(id).addEventListener('input',()=>{sequence++;qr.stopCamera()});
   $('windowsLocate').hidden=!desktop;
-  $('windowsLocate').onclick=async()=>{const id=++sequence;onStatus('Meminta lokasi Windows…');try{const x=await desktop.locate();if(id!==sequence||!$('dialog').open)return;select(P.point(x.lat,x.lon,'windows-estimate',x.accuracy))}catch(e){if(id===sequence)onStatus('Lokasi Windows tidak tersedia: '+e.message+' · pilih kota/peta.')}};
+  $('windowsLocate').onclick=async()=>{const id=++sequence;onStatus('Meminta lokasi Windows…');try{const x=await desktop.locate();if(id!==sequence||!$('dialog').open)return;select(P.point(x.lat,x.lon,'windows-estimate',x.accuracy))}catch(e){if(id===sequence)onStatus('Lokasi Windows tidak tersedia: '+e.message+' · cari nama kota terlebih dahulu, lalu peta offline.')}};
   $('locationShare').onclick=()=>safe(()=>{const c=getCfg(),l=getLocation();if(l.mode==='automatic'&&(!l.last||Date.now()-l.last.at>86400000))throw Error('Perbarui GPS terlebih dahulu.');const accuracy=l.last&&Math.abs(c.lat-l.last.lat)<.0001&&Math.abs(c.lon-l.last.lon)<.0001?l.last.accuracy:null;$('locationCode').value=P.transfer(c,Date.now(),accuracy);qr.showQR($('locationCode').value);$('locationCode').select();onStatus('QR dan kode memuat koordinat lokasi tersimpan. Salin hanya ke perangkat tepercaya di lokasi yang sama.')});
-  return {open(){sequence++;selected=validForm();center={lat:selected.lat,lon:selected.lon};zoom=4;draw()},cancel(){sequence++;qr.cancel()}};
+  return {open(){sequence++;$('locationSearch').value='';$('locationResults').replaceChildren();$('locationMapStep').open=false;$('locationExtraStep').open=false;selected=validForm();center={lat:selected.lat,lon:selected.lon};zoom=4;draw()},cancel(){sequence++;qr.cancel()}};
  }
  root.ISTLocationPickerUI={mount};
 })(globalThis);
