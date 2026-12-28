@@ -45,3 +45,5 @@ jobs:
         run: node test-universal-research.cjs
       - name: Global century audit pilot and calendar edge cases
         run: node test-century-audit.cjs
+      - name: Astronomical day and polar policy
+        run: node test-astronomical-day.cjs

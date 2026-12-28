@@ -24,12 +24,13 @@ function hijriDate(d,c,s=defaults){
  const r={year:+x.year,month:+x.month,day:+x.day,source:'estimate',label:s.method==='tabular'?'Hijriah tabular':'Umm al-Qura perangkat'};
  return Number.isInteger(r.year)&&r.month>=1&&r.month<=12&&r.day>=1&&r.day<=30?r:null;
 }
-function atInstant(t,d,c,s,schedule){
+function atInstant(t,d,c,s,schedule,previous=null){
  // Use actual calculated sunset where available, reference sunset when selected,
  // and published Maghrib as a clearly named proxy for imported prayer schedules.
  const sunset=schedule?(schedule.source.includes('imported')?schedule.times[3]:schedule.solarSet):NaN;
  if(!Number.isFinite(sunset))return {date:null,boundary:'unavailable'};
- return {date:hijriDate(d+(t>=sunset?D:0),c,s),boundary:schedule.source.includes('imported')?'Magrib jadwal impor':schedule.source.includes('reference')?'Terbenam referensi':'Terbenam hasil hisab'};
+ const prior=previous?(previous.source.includes('imported')?previous.times[3]:previous.solarSet):NaN;
+ return {date:hijriDate(d+(t>=sunset?D:Number.isFinite(prior)&&t<prior?-D:0),c,s),boundary:schedule.source.includes('imported')?'Magrib jadwal impor':schedule.source.includes('reference')?'Terbenam referensi':'Terbenam hasil hisab'};
 }
 function label(h){return h?h.day+' '+months[h.month-1]+' '+h.year+' H':'Tidak tersedia'}
 function events(d,h){

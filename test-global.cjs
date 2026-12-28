@@ -7,7 +7,7 @@ for(const [name,lat,lon,zone,tz] of [...E.cities,...extra]){
  let last=-Infinity;
  for(let d=Date.UTC(2026,0,1);d<Date.UTC(2027,0,1);d+=E.DAY){
   const a=E.anchors(d,c);days++;
-  for(let i=0;i<5;i++){const t=a.today.times[i];assert(t>last, name);last=t;assert.equal(E.state(t,a).ist,E.fixed[i]);assert.equal(E.day(t,c),d);assert(E.state(t+1,a).ist>E.fixed[i]);points++;if(a.today.source[i]!=='solar')estimated++;}
+  for(let i=0;i<5;i++){const t=a.today.times[i];assert(t>last, name);last=t;assert.equal(E.state(t,a).ist,E.fixed[i]);assert.equal(E.day(a.today.times[1],c),d);assert(Math.abs(E.day(t,c)-d)<=E.DAY);assert(E.state(t+1,a).ist>E.fixed[i]);points++;if(a.today.source[i]!=='solar')estimated++;}
  }
 }
 const d=Date.UTC(2026,5,21), london={...E.defaults,lat:51.5074,lon:-.1278,zone:'Europe/London'};

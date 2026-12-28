@@ -8,7 +8,7 @@ for(const [id,values] of Object.entries(expected)){
  let previous=-Infinity;
  for(let d=Date.UTC(2026,0,1);d<Date.UTC(2027,0,1);d+=E.DAY){
   const a=E.anchors(d,c);days++;
-  for(let i=0;i<5;i++){const t=a.today.times[i];assert(t>previous);previous=t;assert.equal(E.state(t,a).ist,E.fixed[i]);assert.equal(E.day(t,c),d);points++}
+  for(let i=0;i<5;i++){const t=a.today.times[i];assert(t>previous);previous=t;assert.equal(E.state(t,a).ist,E.fixed[i]);assert.equal(E.day(a.today.times[1],c),d);assert(Math.abs(E.day(t,c)-d)<=E.DAY);points++}
   if(c.ishaInterval)assert.equal(a.today.times[4]-a.today.times[3],c.ishaInterval*E.MIN);
  }
 }

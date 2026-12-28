@@ -6,8 +6,10 @@ function parts(t,c){if(c.zone==='manual'){const a=new Date(t+c.tz*3600000);retur
 function day(t,c){const p=parts(t,c);return Date.UTC(p[0],p[1]-1,p[2]);}function offset(t,c){if(c.zone==='manual')return c.tz;const p=parts(t,c);return (Date.UTC(p[0],p[1]-1,p[2],p[3],p[4],p[5])-Math.floor(t/1000)*1000)/3600000;}
 const pad=n=>String(n).padStart(2,'0'),mod=(a,b)=>(a%b+b)%b;function fmt(v,seconds=false){const s=mod(Math.floor(v*60+1e-6),86400);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+(seconds?':'+pad(s%60):'')}
 function civil(t,c,seconds=false){const p=parts(t,c);return pad(p[3])+':'+pad(p[4])+(seconds?':'+pad(p[5]):'')}
+// A schedule is named by the civil date of local solar transit, not by every event's wall date.
+function civilOnCycle(t,c,d){const n=(day(t,c)-d)/D;return civil(t,c)+(n?' ('+(n>0?'+':'')+n+'h)':'')}
 function rawDay(d,c){const tz=offset(d+12*3600000,c),base=d-tz*3600000;const lon=c.lon+360*Math.round((15*tz-c.lon)/360);return S.rawSchedule(base,{...c,tz,lon});}
-function calculatedSchedule(d,c){const raw=rawDay(d,c),mode=c.globalMode||'strict',r=G.resolve(raw,rawDay(d-D,c),rawDay(d+D,c),c,()=>rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)})),times=r.times.map((t,i)=>Math.ceil(t/M)*M+(c.margin||0)*M+(c.offsets?.[i]||0)*M);if(!(times[0]<r.rise&&r.rise<times[1])||!times.every((t,i)=>!i||t>times[i-1])||times.some(t=>day(t,c)!==d))throw Error('Jadwal tidak valid. Periksa lokasi, zona waktu dan koreksi.');const basis=r.source.includes('reference')?rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)}):raw;return {times,rise:r.rise,d,source:r.source,solarNoon:basis.times[1],duhaRise:basis.duha,solarSet:basis.times[3],lowSun:basis.lowSun};}
+function calculatedSchedule(d,c){const raw=rawDay(d,c),mode=c.globalMode||'strict',r=G.resolve(raw,rawDay(d-D,c),rawDay(d+D,c),c,()=>rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)})),times=r.times.map((t,i)=>Math.ceil(t/M)*M+(c.margin||0)*M+(c.offsets?.[i]||0)*M);if(!(times[0]<r.rise&&r.rise<times[1])||!times.every((t,i)=>!i||t>times[i-1])||day(raw.times[1],c)!==d||times.some(t=>Math.abs(day(t,c)-d)>D))throw Error('Jadwal tidak valid. Periksa lokasi, zona waktu dan koreksi.');const basis=r.source.includes('reference')?rawDay(d,{...c,lat:Math.sign(c.lat||1)*Math.min(Math.abs(c.lat),c.referenceLat??45)}):raw;return {times,rise:r.rise,d,source:r.source,solarNoon:basis.times[1],duhaRise:basis.duha,solarSet:basis.times[3],lowSun:basis.lowSun};}
 const timeApi={day,offset,civil};
 function importTimetable(csv,source,c){return T.make(csv,source,c,timeApi)}
 function compareTimetable(csv,c){return T.compare(T.parse(csv,c,timeApi),d=>calculatedSchedule(d,c))}
@@ -43,7 +45,7 @@ function expandClock(days,c,a){
   ];
   const status=possible.map(([id,t,lo,hi,origin])=>{
    const m=base+extraFixed[id],name=extraNames[id];
-   const available=[t,lo,hi].every(Number.isFinite)&&lo<t&&t<hi&&(id==='lastThird'||day(t,c)===d);
+   const available=[t,lo,hi].every(Number.isFinite)&&lo<t&&t<hi;
    const entry={id,t,m,name,source:origin,available,kind:'optional',reason:available?null:'Fenomena tidak tersedia atau urutan jangkar bertabrakan.'};
    if(available)added.push(entry);
    return entry;
@@ -56,7 +58,7 @@ function expandClock(days,c,a){
 }
 function anchors(d,c){return anchorsFromDays(d,c,[-1,0,1].map(i=>schedule(d+i*D,c)));}
 function anchorsFromDays(d,c,days){if(!Array.isArray(days)||days.length!==3||days.some((x,i)=>!x||x.d!==d+(i-1)*D))throw Error('Tiga hari jadwal berurutan diperlukan.');const a=days.flatMap((x,i)=>x.times.map((t,j)=>({t,m:(i-1)*1440+S.fixed[j],name:S.names[j],j,source:x.source[j]})));if(!a.every((x,i)=>!i||x.t>a[i-1].t))throw Error('Urutan salat tidak valid.');return {a,today:days[1],days,...expandClock(days,c,a)};}
-function state(t,data){const a=data.clock||data.a,{today}=data;let i=a.findIndex(x=>x.t>t)-1;if(i<0||i>=a.length-1)throw Error('Waktu di luar rentang');const prev=a[i],next=a[i+1],f=(t-prev.t)/(next.t-prev.t);return {prev,next,f,ist:prev.m+f*(next.m-prev.m),rate:(next.m-prev.m)*M/(next.t-prev.t),today};}
+function state(t,data){const a=data.clock||data.a,{today}=data;let i=a.findIndex(x=>x.t>t)-1;if(i<0||i>=a.length-1)throw Error('Waktu di luar rentang');const prev=a[i],next=a[i+1],f=(t-prev.t)/(next.t-prev.t);const ist=prev.m+f*(next.m-prev.m);return {prev,next,f,ist,istDate:Number.isFinite(today?.d)?today.d+Math.floor(ist/1440)*D:null,rate:(next.m-prev.m)*M/(next.t-prev.t),today};}
 // Worship windows share boundaries with optional clock anchors.
 function sunnahWindows(d,c,data=anchors(d,c)){
  const [yesterday,today,tomorrow]=data.days;
@@ -88,9 +90,9 @@ function prayerRestrictions(d,c,data=anchors(d,c)){
  const source=imported?'imported-estimate':reference?'reference':'solar-estimate';
  const noon=imported?raw.times[1]:t.solarNoon,set=imported?raw.times[3]:t.solarSet,low=imported?raw.lowSun:t.lowSun;
  const down=x=>Math.floor(x/M)*M,up=x=>Math.ceil(x/M)*M;
- const marker=(id,name,time,origin)=>Number.isFinite(time)&&day(time,c)===d&&time>=data.a[0].t&&time<data.a.at(-1).t?{id,name,available:true,time,ist:state(time,data).ist,source:origin}:{id,name,available:false};
+ const marker=(id,name,time,origin)=>Number.isFinite(time)&&time>=data.a[0].t&&time<data.a.at(-1).t?{id,name,available:true,time,ist:state(time,data).ist,source:origin}:{id,name,available:false};
  function range(id,name,start,end,kind,note){
-  if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||day(start,c)!==d||day(end,c)!==d||start<data.a[0].t||end>=data.a.at(-1).t)return {id,name,available:false,kind,note};
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||start<data.a[0].t||end>=data.a.at(-1).t)return {id,name,available:false,kind,note};
   return {id,name,available:true,start,end,startIST:state(start,data).ist,endIST:state(end,data).ist,kind,source,note};
  }
  const duha=sunnahWindows(d,c,data).duha;
@@ -112,4 +114,4 @@ function prayerRestrictions(d,c,data=anchors(d,c)){
 function month(d,c){const dt=new Date(d),y=dt.getUTCFullYear(),m=dt.getUTCMonth(),first=Date.UTC(y,m,1),last=Date.UTC(y,m+1,1);return Array.from({length:(last-first)/D},(_,i)=>{const d=first+i*D;try{return schedule(d,c)}catch(e){return {d,error:e.message}}});}
 function ics(rows,c,lead){const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);const now=stamp(Date.now()),l=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IST Clock//Calendar v1//ID','CALSCALE:GREGORIAN'];for(const r of rows){if(r.error)continue;r.times.forEach((t,i)=>{l.push('BEGIN:VEVENT','UID:'+t+'-'+i+'@ist-clock.local','DTSTAMP:'+now,'DTSTART:'+stamp(t),'DTEND:'+stamp(t+5*M),'SUMMARY:'+esc('Salat '+S.names[i]),'DESCRIPTION:'+esc('Metode '+r.source[i]+' | '+(r.source[i]==='imported'?'Sumber impor: '+c.timetable.source:'Profil '+P.get(P.normalize(c).profile).label)+' | '+c.name+' | IST '+fmt(S.fixed[i])+' | Verifikasi jadwal setempat.'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc('Salat '+S.names[i]),'TRIGGER:'+ (lead?'-PT'+lead+'M':'PT0M'),'END:VALARM','END:VEVENT')})}l.push('END:VCALENDAR');return l.join('\r\n')+'\r\n';}
 function validate(c){c=P.normalize(c);if(!Number.isInteger(c.ishaInterval)||c.ishaInterval<0||c.ishaInterval>180)throw Error('Interval Isya harus 0–180 menit.');if(!c.name||!Number.isFinite(c.lat)||Math.abs(c.lat)>90||!Number.isFinite(c.lon)||Math.abs(c.lon)>180||!Number.isFinite(c.tz)||c.tz< -12||c.tz>14||![1,2].includes(c.asr)||![c.fajr,c.isha].every(x=>Number.isFinite(x)&&x>=10&&x<=25)||!Number.isInteger(c.margin)||c.margin<0||c.margin>15||!Array.isArray(c.offsets)||c.offsets.length!==5||!c.offsets.every(x=>Number.isInteger(x)&&x>=-15&&x<=15)||!['dark','light','auto'].includes(c.theme)||![-2,-1,0,1,2].includes(c.hijri)||![0,5,10,15].includes(c.lead))throw Error('Pengaturan tidak valid.');if(!G.methods.includes(c.globalMode||'strict')||!Number.isFinite(c.referenceLat??45)||(c.referenceLat??45)<1||(c.referenceLat??45)>45)throw Error('Metode global atau lintang referensi tidak valid.');if(c.zone!=='manual')formatter(c.zone);if(c.timetable){if(c.timetable.location!==T.locationKey(c))throw Error('Nonaktifkan jadwal impor sebelum mengubah lokasi.');c.timetable=importTimetable(c.timetable.csv,c.timetable.source,c);}return c;}
-const api={...S,...P,importTimetable,compareTimetable,calculatedSchedule,rawDay,anchorsFromDays,timetableHeader:T.HEADER,sunnahWindows,prayerRestrictions,extraFixed,extraNames,cities,defaults,parts,day,offset,fmt,civil,schedule,anchors,state,month,ics,validate};if(typeof module==='object')module.exports=api;else root.Engine=api;})(globalThis);
+const api={...S,...P,importTimetable,compareTimetable,calculatedSchedule,rawDay,anchorsFromDays,timetableHeader:T.HEADER,sunnahWindows,prayerRestrictions,extraFixed,extraNames,cities,defaults,parts,day,offset,fmt,civil,civilOnCycle,schedule,anchors,state,month,ics,validate};if(typeof module==='object')module.exports=api;else root.Engine=api;})(globalThis);

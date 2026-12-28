@@ -13,7 +13,9 @@ function checkClock(d,c,days,s,examples,prev){
  for(const x of a.additional){if(x.available){assert.equal(E.state(x.t,a).ist,E.extraFixed[x.id]);s.optionalAnchors++}else inc(s.missingOptional,x.id)}
  for(let i=1;i<a.clock.length;i++){
   const l=a.clock[i-1],r=a.clock[i];assert(l.t<r.t&&l.m<r.m);
-  const v=E.state((l.t+r.t)/2,a);assert(Math.abs(v.ist-(l.m+r.m)/2)<1e-7&&v.rate>0);
+  const mid=l.t+(r.t-l.t)/2,v=E.state(mid,a),expected=l.m+(mid-l.t)/(r.t-l.t)*(r.m-l.m);
+  const tol=1e-7+Number.EPSILON*Math.max(Math.abs(l.t),Math.abs(r.t))*(r.m-l.m)/(r.t-l.t);
+  assert(Number.isFinite(v.rate)&&v.rate>0&&Math.abs(v.ist-expected)<1e-7&&Math.abs(v.ist-(l.m+r.m)/2)<=tol,'Interpolation '+c.name+' '+iso(d)+' '+JSON.stringify({l,r,mid,ist:v.ist,expected,tol}));
   s.segments++;s.minRate=s.minRate===null?v.rate:Math.min(s.minRate,v.rate);s.maxRate=s.maxRate===null?v.rate:Math.max(s.maxRate,v.rate);
  }
  if(prev){const left=a.days[0].times[4],right=a.today.times[0];
