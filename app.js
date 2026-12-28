@@ -1,7 +1,7 @@
 'use strict';const E=Engine,$=id=>document.getElementById(id),KEY='ist-settings-v2';let cfg={...E.defaults};try{const stored=localStorage.getItem(KEY);if(stored)cfg=E.validate({...cfg,...JSON.parse(stored)});else{const old=JSON.parse(localStorage.getItem('ist-settings-v1')||'null');if(old)cfg=E.validate({...cfg,...old,zone:'manual'})}}catch{cfg={...E.defaults}};
 let data=null,dayKey=null,calcError='',rowKey='',monthData=[],currentTab='home',lastTick=null,played=new Set(),audio=null,wake=null,wantWake=false,installPrompt=null;
 const desktop=window.istDesktop||null,android=window.ISTAndroid||null;
-function syncDesktop(){if(desktop)desktop.sync(cfg).catch(e=>{console.error('Desktop sync failed',e);const el=$('desktopStatus');if(el)el.textContent='Sinkronisasi pengingat Windows gagal.';});}
+function syncDesktop(){if(desktop)desktop.sync(cfg,(()=>{try{return localStorage.getItem('ist-azan-dual-v1')==='true'}catch{return false}})()).catch(e=>{console.error('Desktop sync failed',e);const el=$('desktopStatus');if(el)el.textContent='Sinkronisasi pengingat Windows gagal.';});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}syncDesktop();syncNativeAlarms()}
 function setTheme(){document.documentElement.dataset.theme=cfg.theme==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):cfg.theme;}matchMedia('(prefers-color-scheme:light)').addEventListener('change',setTheme);setTheme();
 function reset(){if(android)android.stopCompass();clearDecision();worshipKey='';$('lunarResult').replaceChildren();$('phaseRows').replaceChildren();$('eclipseResult').replaceChildren();sunnahKey='';dayKey=null;rowKey='';lastTick=null;played.clear();render();if(currentTab==='calendar')renderMonth();if(currentTab==='worship'){renderWorshipMonth();renderSpecial()}}
@@ -113,7 +113,37 @@ if(desktop&&locationState.mode==='automatic')locationState.mode='manual';
 let locationMessage='',geoPending=null,geoApproval=null,geoMessage='';
 let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null,azanDual=false;
 try{azanDual=localStorage.getItem('ist-azan-dual-v1')==='true'}catch{}
-function initAzan(){if(!android)return;const slot=()=>Number($('azanSlot').value);$('azanPanel').hidden=false;$('azanDual').checked=azanDual;$('azanDual').onchange=()=>{azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncNativeAlarms(true)};$('azanSlot').onchange=()=>android.azanInfo(slot());$('azanImport').onclick=()=>android.importAzan(slot());$('azanRemove').onclick=()=>android.removeAzan(slot());$('azanTest').onclick=()=>android.testAzan(slot());$('azanStop').onclick=()=>android.stopAzan();$('azanVolume').oninput=()=>$('azanVolumeText').textContent=$('azanVolume').value+'%';$('azanVolume').onchange=()=>android.azanVolume(slot(),Number($('azanVolume').value));android.azanInfo(slot())}
+
+function initDesktopAzan(){
+ const slot=()=>Number($('azanSlot').value),status=msg=>$('azanStatus').textContent=msg;
+ let audio=null,url=null,seq=0,timer=null,importing=false;
+ function stop(){seq++;if(timer)clearTimeout(timer);timer=null;if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}if(url){URL.revokeObjectURL(url);url=null}}
+ function meta(a){return new Promise((resolve,reject)=>{let done=false;const finish=(err)=>{if(done)return;done=true;clearTimeout(timeout);a.removeEventListener('loadedmetadata',ok);a.removeEventListener('error',bad);err?reject(err):resolve(a.duration*1000)};const ok=()=>finish(),bad=()=>finish(Error('Audio tidak dapat dibaca'));const timeout=setTimeout(()=>finish(Error('Validasi audio timeout')),10000);a.addEventListener('loadedmetadata',ok);a.addEventListener('error',bad);if(a.readyState>=1)ok();a.load()})}
+ async function play(data){
+  stop();const id=seq;if(!data){status('Belum ada audio untuk salat ini.');return}
+  if(data.volume===0){status('Volume audio 0% — tidak diputar.');return}
+  try{url=URL.createObjectURL(new Blob([data.bytes],{type:data.mime}));const a=new Audio(url);audio=a;a.volume=data.volume/100;a.loop=false;const duration=await meta(a);if(seq!==id)return;if(!Number.isFinite(duration)||duration<=0||duration>600000)throw Error('Durasi audio tidak valid');
+   a.onended=()=>{if(seq===id){stop();status('Audio selesai.')}};a.onerror=()=>{if(seq===id){stop();status('Pemutaran audio gagal.')}};await a.play();if(seq!==id)return;status('Memutar '+data.name);timer=setTimeout(()=>{if(seq===id)stop()},610000);
+  }catch(e){if(seq===id){stop();status('Audio gagal: '+e.message)}}
+ }
+ function showInfo(x){if(x.slot!==slot())return;$('azanFile').textContent=x.name||'Belum ada audio — notifikasi standar';$('azanVolume').value=x.volume;$('azanVolumeText').textContent=x.volume+'%'}
+ const fail=e=>status(e.message||String(e)),refresh=()=>desktop.azanInfo(slot()).then(showInfo).catch(fail);
+ $('azanPanel').hidden=false;$('azanHeading').textContent='Audio azan Windows';$('azanHelp').textContent='Impor MP3, WAV atau Ogg audio yang berhak digunakan (maks. 20 MiB / 10 menit). Audio diputar selama IST berjalan, termasuk di tray. Volume relatif; mengikuti volume/mute Windows. Focus Assist tidak dijadikan pengaman pemutaran audio. Aktifkan pengingat terpisah jika lead lebih dari 0.';
+ $('azanDual').checked=azanDual;$('azanDual').onchange=()=>{azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncDesktop()};
+ $('azanSlot').onchange=refresh;$('azanImport').onclick=()=>{if(!importing)$('azanDesktopFile').click()};
+ $('azanDesktopFile').onchange=async()=>{const input=$('azanDesktopFile'),file=input.files?.[0],n=slot();input.value='';if(!file||importing)return;importing=true;let probeUrl=null,probe=null;
+  try{if(!file.size||file.size>20*1024*1024)throw Error('Maksimum audio 20 MiB');probeUrl=URL.createObjectURL(file);probe=new Audio(probeUrl);const duration=await meta(probe);if(!Number.isFinite(duration)||duration<=0||duration>600000)throw Error('Durasi audio maksimum 10 menit');const bytes=new Uint8Array(await file.arrayBuffer());const info=await desktop.azanSave(n,file.name,bytes,duration);showInfo(info);status('Audio disimpan offline untuk '+E.names[n]);}
+  catch(e){fail(e)}finally{if(probe){probe.removeAttribute('src');probe.load()}if(probeUrl)URL.revokeObjectURL(probeUrl);importing=false}
+ };
+ $('azanRemove').onclick=()=>{if(!importing){stop();desktop.azanRemove(slot()).then(x=>{showInfo(x);status('Audio dihapus.')}).catch(fail)}};
+ $('azanVolume').oninput=()=>{$('azanVolumeText').textContent=$('azanVolume').value+'%'};
+ $('azanVolume').onchange=()=>desktop.azanVolume(slot(),Number($('azanVolume').value)).then(showInfo).catch(fail);
+ $('azanTest').onclick=()=>{const id=seq;desktop.azanTest(slot()).then(x=>{if(seq===id)play(x)}).catch(fail)};
+ $('azanStop').onclick=()=>{stop();desktop.azanStop().catch(fail);status('Audio dihentikan.')};
+ desktop.onAzan(play);desktop.onAzanStop(()=>{stop();status('Audio dihentikan.')});refresh();
+}
+
+function initAzan(){if(desktop){initDesktopAzan();return}if(!android)return;const slot=()=>Number($('azanSlot').value);$('azanPanel').hidden=false;$('azanDual').checked=azanDual;$('azanDual').onchange=()=>{azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncNativeAlarms(true)};$('azanSlot').onchange=()=>android.azanInfo(slot());$('azanImport').onclick=()=>android.importAzan(slot());$('azanRemove').onclick=()=>android.removeAzan(slot());$('azanTest').onclick=()=>android.testAzan(slot());$('azanStop').onclick=()=>android.stopAzan();$('azanVolume').oninput=()=>$('azanVolumeText').textContent=$('azanVolume').value+'%';$('azanVolume').onchange=()=>android.azanVolume(slot(),Number($('azanVolume').value));android.azanInfo(slot())}
 function syncNativeAlarms(force=false){
  if(!android||!window.ISTNativeAlarmPlan)return;
  try{const now=Date.now();if(locationState.mode==='automatic'&&nativeVerifiedDeviceZone!==deviceZone())nativeLocationVerified=false;const key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,E.day(now,cfg),azanDual]);if(!force&&key===nativePlanKey){android.refreshAlarmStatus();return}const plan=ISTNativeAlarmPlan.build(now,cfg,locationState.mode,locationState.last,nativeLocationVerified,azanDual);android.replaceAlarmPlan(JSON.stringify(plan));nativePlanKey=key}catch(e){nativePlanKey='';android.clearAlarmPlan();$('desktopStatus').textContent='Alarm native gagal: '+e.message}

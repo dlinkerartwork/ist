@@ -81,3 +81,5 @@ jobs:
         run: node test-native-alarm-plan.cjs
       - name: Separate pre-prayer and entry audio alarm events
         run: node test-azan-plan.cjs
+      - name: Desktop audio storage and split alarm regression
+        run: node test-desktop-azan.cjs

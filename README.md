@@ -87,3 +87,4 @@ Offline approximate timezone lookup and reference places: [GEOGRAPHIC-TIMEZONE.m
 Android native regional prayer reminders (bounded offline plan, exact-alarm permission): [NATIVE-ALARM.md](NATIVE-ALARM.md). Full azan playback and physical-device testing pending.
 
 Android offline per-prayer audio and separate pre/entry reminders: [AZAN-AUDIO.md](AZAN-AUDIO.md).
+Windows offline per-prayer audio while running in tray: [WINDOWS-AZAN.md](WINDOWS-AZAN.md).
