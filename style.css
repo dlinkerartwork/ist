@@ -7,3 +7,5 @@ nav{flex-wrap:wrap}nav button{min-width:fit-content}#androidCompass{margin-top:1
 .u-clock{font-size:clamp(40px,10vw,90px)}.u-compare{white-space:normal}.u-compare td,.u-compare th{font-size:11px;overflow-wrap:anywhere}.u-compare th:last-child,.u-compare td:last-child{text-align:left}#universal .fields{margin-top:12px}#uCertainty{line-height:1.6}#uOptional .prayer{font-size:13px}
 
 #locationStatus{margin:6px 0;overflow-wrap:anywhere}#autoLocation,#refreshLocation{font-size:12px}
+
+#locationMap{display:block;width:100%;height:auto;background:#142a40;cursor:crosshair;border-radius:8px;margin-top:10px}#locationResults,#locationCode{width:100%;box-sizing:border-box}#pickerStatus{display:block;overflow-wrap:anywhere}#locationPicker{padding:8px 0}

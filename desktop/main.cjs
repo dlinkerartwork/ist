@@ -82,6 +82,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   ipcMain.handle('ist:azan-remove',(e,n)=>{trusted(e);stopAzan();return azanStore.remove(slot(n))});
   ipcMain.handle('ist:azan-test',(e,n)=>{trusted(e);return azanStore.audio(slot(n))});
   ipcMain.handle('ist:azan-stop',e=>{trusted(e);stopAzan();return true});
+  ipcMain.handle('ist:locate',e=>{trusted(e);if(!win.isVisible()||!win.isFocused())throw Error('Buka jendela IST untuk meminta lokasi.');return require('./location.cjs').locate()});
   ipcMain.handle('ist:mini',e=>{trusted(e);toggleMini();return true});
   ipcMain.handle('ist:test',e=>{trusted(e);showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'});return Notification.isSupported()});
   ipcMain.handle('ist:status',e=>{trusted(e);return {supported:Notification.isSupported(),autostart:login()}});

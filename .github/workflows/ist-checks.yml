@@ -89,3 +89,5 @@ jobs:
         run: node test-ist-sdk.cjs
       - name: Local API actual HTTP authentication and parity
         run: node test-sdk-server.cjs
+      - name: Precise location and solar UTC independence
+        run: node test-precise-location.cjs

@@ -32,7 +32,7 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          for file in index.html engine.js worship.js lunar.js month-decision.js special-worship.js universal-preview.js universal-ui.js location-engine.js geographic-timezone.js native-alarm-plan.js travel-location.js travel-worker.html ist-sdk.js vendor/tz-lookup.js vendor/geographic-places.js vendor/astronomy.browser.min.js; do
+          for file in index.html engine.js worship.js lunar.js month-decision.js special-worship.js universal-preview.js universal-ui.js location-engine.js geographic-timezone.js native-alarm-plan.js travel-location.js travel-worker.html ist-sdk.js vendor/location-land.js location-picker.js location-picker-ui.js vendor/tz-lookup.js vendor/geographic-places.js vendor/astronomy.browser.min.js; do
             unzip -l "$APK" "assets/$file" | grep -F "assets/$file"
           done
           mkdir -p dist

@@ -94,3 +94,5 @@ Opt-in Android travel session with bounded regional alarms: [BACKGROUND-LOCATION
 Widget and local device integration: [DEVICE-INTEGRATION.md](DEVICE-INTEGRATION.md). No cloud API or universal production activation.
 
 Local SDK/API commands: `npm run sdk:snapshot -- examples/sdk-settings.json` and optional authenticated loopback API `npm run sdk:serve -- examples/sdk-settings.json`. See DEVICE-INTEGRATION.md for token setup and limits.
+
+Precise location picker, Windows location estimate and local transfer code: [PRECISE-LOCATION.md](PRECISE-LOCATION.md).
