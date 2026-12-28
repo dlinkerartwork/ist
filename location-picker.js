@@ -22,8 +22,33 @@
  }
  function transfer(c,now,accuracy=null){const p=point(c.lat,c.lon,'phone-transfer',accuracy);if(!Number.isSafeInteger(now))throw Error('Waktu tidak valid');return 'ISTLOC1:'+JSON.stringify({schema:1,lat:p.lat,lon:p.lon,accuracy:p.accuracy,at:now})}
  const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- function search(q){q=norm(q);if(q.length<2)return [];return places.map(p=>({p,n:norm(p.slice(0,3).join(' ')),name:norm(p[0])})).filter(x=>q.split(/\s+/).every(k=>x.n.includes(k))).sort((a,b)=>(b.name===q)-(a.name===q)||(b.name.startsWith(q))-(a.name.startsWith(q))||a.p[0].localeCompare(b.p[0])).slice(0,30).map(x=>({name:x.p.slice(0,3).filter(Boolean).join(', '),...point(x.p[3],x.p[4],'city-reference')}))}
+ const index=places.map(p=>({p,n:norm(p.slice(0,3).join(' ')),name:norm(p[0])}));
+ function search(q){q=norm(q);if(q.length<2)return [];return index.filter(x=>q.split(/\s+/).every(k=>x.n.includes(k))).sort((a,b)=>(b.name===q)-(a.name===q)||(b.name.startsWith(q))-(a.name.startsWith(q))||a.p[0].localeCompare(b.p[0])).slice(0,30).map(x=>({name:x.p.slice(0,3).filter(Boolean).join(', '),...point(x.p[3],x.p[4],'city-reference')}))}
  function proposal(p,now,deviceZone){const g=G.resolve(p.lat,p.lon,Math.min(50000,p.accuracy??0),now,deviceZone);return {...p,name:p.name||('Titik '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)),geo:g}}
  function guard(old,next,worship){if(L.key(old)!==L.key(next)&&worship?.method==='official'&&worship.official?.location!==L.key(next))throw Error('Nonaktifkan kalender Hijriah impor sebelum mengubah lokasi.');return next}
- const api={point,parse,transfer,search,proposal,guard};if(typeof module==='object')module.exports=api;else root.ISTLocationPicker=api;
+ function quality(p){
+  const source=p?.source||'unknown',a=p?.accuracy;
+  const labels={'gps':'GPS perangkat','phone-transfer':'QR/kode dari perangkat lain','windows-estimate':'Perkiraan Windows','city-reference':'Titik referensi kota','map-point':'Titik peta offline','manual':'Koordinat manual','unknown':'Lokasi tersimpan (sumber belum diketahui)'};
+  const radius=Number.isFinite(a)&&a>=0&&a<=100000?a:null;
+  const level=radius===null?'Belum terukur':radius<=100?'Sangat baik (dilaporkan)':radius<=1000?'Baik (dilaporkan)':radius<=5000?'Perkiraan': 'Akurasi rendah';
+  return {source,radius,level,label:(labels[source]||labels.unknown)+' · '+level+(radius===null?'':' · radius '+Math.ceil(radius)+' m')+(source==='phone-transfer'?' · pastikan kedua perangkat berada di lokasi yang sama':'')};
+ }
+ function downgrade(old,next){
+  const a=quality(old).radius,b=quality(next).radius;return a!==null&&a<=1000&&(b===null||b>a);
+ }
+ function sensitivity(E,c,now,radiusKm){
+  if(!Number.isFinite(radiusKm)||radiusKm<=0||radiusKm>100||!Number.isFinite(now))throw Error('Radius simulasi 0–100 km.');
+  point(c.lat,c.lon);const d=E.day(now,c),base=E.rawDay(d,c),events=base.times.map((at,i)=>({name:E.names[i],maxSeconds:Number.isFinite(at)?0:null,missing:0}));
+  const R=Math.PI/180,p=c.lat*R,l=c.lon*R;let samples=0;
+  for(const fraction of [.5,1])for(let i=0;i<8;i++){
+   const b=i*Math.PI/4,a=radiusKm*fraction/6371,x=Math.asin(Math.max(-1,Math.min(1,Math.sin(p)*Math.cos(a)+Math.cos(p)*Math.sin(a)*Math.cos(b)))),y=l+Math.atan2(Math.sin(b)*Math.sin(a)*Math.cos(p),Math.cos(a)-Math.sin(p)*Math.sin(x));
+   const next={...c,lat:x/R,lon:((y/R+180)%360+360)%360-180};
+   const candidates=[d-E.DAY,d,d+E.DAY].map(k=>E.rawDay(k,next)),ref=base.times[1];
+   const matched=candidates.filter(z=>Number.isFinite(z.times[1])&&Number.isFinite(ref)).sort((u,v)=>Math.abs(u.times[1]-ref)-Math.abs(v.times[1]-ref))[0];
+   samples++;
+   for(let j=0;j<5;j++){const e=events[j],v=matched?.times[j];if(e.maxSeconds===null||!Number.isFinite(v)||Math.abs(matched.times[1]-ref)>12*3600000){e.missing++;continue}e.maxSeconds=Math.max(e.maxSeconds,Math.abs(v-base.times[j])/1000)}
+  }
+  return {radiusKm,samples,events,complete:events.every(e=>e.missing===0&&e.maxSeconds!==null),method:'raw-solar-sampled',imported:Boolean(c.timetable),globalMode:c.globalMode};
+ }
+ const api={point,parse,transfer,search,proposal,guard,quality,downgrade,sensitivity};if(typeof module==='object')module.exports=api;else root.ISTLocationPicker=api;
 })(globalThis);

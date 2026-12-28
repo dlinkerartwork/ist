@@ -26,7 +26,17 @@ for(const file of ['index.html','sw.js','android/app/build.gradle','.github/work
 console.log(JSON.stringify({rows,offsetCases:cases,rawEvents:cases*5,maxDeltaMs:maxDelta,search:'PASS',urlRejection:'PASS',transfer:'PASS',importGuard:'PASS',windowsOutputValidation:'PASS',assets:'PASS'}));
 
 const ui=fs.readFileSync('index.html','utf8');
-const priority=['id="locationDeviceStep"','id="gps"','id="windowsLocate"','id="locationCityStep"','id="locationSearch"','id="preset"','id="locationMapStep"','id="locationMap"','id="locationExtraStep"','id="locationShare"'];
+const priority=['id="locationDeviceStep"','id="gps"','id="windowsLocate"','id="locationCityStep"','id="locationSearch"','id="preset"','id="locationMapStep"','id="locationMap"','id="locationExtraStep"','id="locationQRStep"','id="locationShare"'];
 for(let i=0;i<priority.length;i++){assert(ui.includes(priority[i]),priority[i]);if(i)assert(ui.indexOf(priority[i])>ui.indexOf(priority[i-1]),'Location priority '+priority[i]);assert.equal(ui.split(priority[i]).length,2,'Unique control '+priority[i]);}
 assert(ui.includes('<details id="locationMapStep"')&&ui.includes('<details id="locationExtraStep"'));
 console.log('GPS/device > offline city > offline map > optional QR/coordinates priority PASS');
+
+const places=require('./vendor/geographic-places.js');
+assert(places.length>=7000);assert(places.filter(x=>x[2]==='Indonesia').length>=100);
+assert.equal(P.quality({source:'gps',accuracy:30}).radius,30);assert.equal(P.quality({source:'city-reference',accuracy:null}).radius,null);
+assert(P.downgrade({source:'gps',accuracy:30},{source:'city-reference'}));assert(P.downgrade({accuracy:30},{accuracy:300}));assert(!P.downgrade({accuracy:300},{accuracy:30}));
+const near=P.sensitivity(E,cfg,t,1),wide=P.sensitivity(E,cfg,t,10);
+assert.equal(near.samples,16);assert(near.complete&&wide.complete);assert(near.events.every(x=>x.maxSeconds>=0&&x.maxSeconds<20));assert(wide.events[1].maxSeconds>near.events[1].maxSeconds);
+const polar=P.sensitivity(E,{...cfg,lat:90,lon:0,zone:'manual',tz:0},t,10);assert(!polar.complete);assert(polar.events.some(x=>x.missing));
+assert.throws(()=>P.sensitivity(E,cfg,t,101));assert.throws(()=>P.sensitivity(E,cfg,t,0));
+console.log(JSON.stringify({places:places.length,indonesia:places.filter(x=>x[2]==='Indonesia').length,quality:'PASS',downgrade:'PASS',near:near.events,wide:wide.events,polarUnavailable:'PASS'}));
