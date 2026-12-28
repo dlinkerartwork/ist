@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('./engine.js'),T=require('./travel-location.js'),L=require('./location-engine.js');
+const now=Date.UTC(2026,11,28,3),cfg={...E.defaults,alarm:true,lead:5},input={mode:'automatic',cfg,worship:{method:'umalqura'},last:null,dual:true};
+const fix={lat:51.5074,lon:-.1278,accuracy:30,zone:'Europe/London',tz:0,at:now},before=JSON.stringify(input);
+const r=T.evaluate(input,fix,now);assert.equal(r.status,'accepted');assert.equal(r.cfg.zone,'Europe/London');assert.equal(r.cfg.fajr,cfg.fajr);assert.equal(r.plan.expires,now+T.horizon);assert(r.plan.events.every(x=>x.due<r.plan.expires));assert.equal(JSON.stringify(input),before);
+assert.equal(T.evaluate(input,{...fix,zone:'Asia/Jakarta',tz:7},now).status,'zone-conflict');
+assert.equal(T.evaluate(input,{...fix,at:now-121000},now).status,'stale');
+assert.equal(T.evaluate(input,{...fix,accuracy:1500},now).status,'inaccurate');
+assert.equal(T.evaluate({...input,cfg:{...cfg,alarm:false}},fix,now).status,'disabled');
+assert.equal(T.evaluate({...input,mode:'fixed'},fix,now).status,'disabled');
+assert.equal(T.evaluate({...input,worship:{method:'official',official:{location:L.key(cfg)}}},fix,now).status,'import-blocked');
+const j=T.evaluate(input,{...fix,lat:-2.53,lon:140.72,zone:'Asia/Jayapura',tz:9},now);assert.equal(j.status,'zone-conflict');assert.equal(j.plan,null);
+const fresh=T.evaluate({...input,cfg:r.cfg,last:r.last},{...fix,lat:51.508,at:now+60000},now+60000);assert.equal(fresh.status,'accepted');assert.equal(fresh.cfg.lat,r.cfg.lat);assert.equal(fresh.plan.expires,now+60000+T.horizon);
+console.log(JSON.stringify({travel:'PASS',expiry:'PASS',stale:'PASS',accuracy:'PASS',zoneConflict:'PASS',importGuard:'PASS',regionalUnchanged:'PASS',stationaryRenewal:'PASS',events:r.plan.events.length}));

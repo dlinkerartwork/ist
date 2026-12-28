@@ -6,10 +6,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
     <application android:label="IST Clock" android:icon="@drawable/ic_ist" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
+        <service android:name=".TravelService" android:exported="false" android:foregroundServiceType="location"/>
         <service android:name=".AzanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
         <receiver android:name=".PrayerAlarmReceiver" android:exported="false">
             <intent-filter>

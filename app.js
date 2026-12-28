@@ -2,7 +2,7 @@
 let data=null,dayKey=null,calcError='',rowKey='',monthData=[],currentTab='home',lastTick=null,played=new Set(),audio=null,wake=null,wantWake=false,installPrompt=null;
 const desktop=window.istDesktop||null,android=window.ISTAndroid||null;
 function syncDesktop(){if(desktop)desktop.sync(cfg,(()=>{try{return localStorage.getItem('ist-azan-dual-v1')==='true'}catch{return false}})()).catch(e=>{console.error('Desktop sync failed',e);const el=$('desktopStatus');if(el)el.textContent='Sinkronisasi pengingat Windows gagal.';});}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}syncDesktop();syncNativeAlarms()}
+function save(){stopTravelForEdit();try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}syncDesktop();syncNativeAlarms()}
 function setTheme(){document.documentElement.dataset.theme=cfg.theme==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):cfg.theme;}matchMedia('(prefers-color-scheme:light)').addEventListener('change',setTheme);setTheme();
 function reset(){if(android)android.stopCompass();clearDecision();worshipKey='';$('lunarResult').replaceChildren();$('phaseRows').replaceChildren();$('eclipseResult').replaceChildren();sunnahKey='';dayKey=null;rowKey='';lastTick=null;played.clear();render();if(currentTab==='calendar')renderMonth();if(currentTab==='worship'){renderWorshipMonth();renderSpecial()}}
 function duration(ms){let s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}
@@ -40,7 +40,7 @@ function renderWorshipMonth(){
 }
 $('hijriMethod').value=worshipCfg.method;
 if(worshipCfg.official){$('hijriSource').value=worshipCfg.official.source;$('hijriStarts').value=worshipCfg.official.csv}
-$('saveHijri').onclick=()=>{try{const method=$('hijriMethod').value;const next=W.validateSettings({method,official:method==='official'?W.makeOfficial($('hijriStarts').value,$('hijriSource').value,cfg):worshipCfg.official},cfg);localStorage.setItem(WKEY,JSON.stringify(next));worshipCfg=next;worshipKey='';$('hijriStatus').textContent='Metode disimpan. '+(method==='official'?'Sumber impor belum diverifikasi aplikasi.':'Kalender perkiraan.');render();renderWorshipMonth();renderSpecial()}catch(e){$('hijriStatus').textContent=e.message}};
+$('saveHijri').onclick=()=>{try{const method=$('hijriMethod').value;const next=W.validateSettings({method,official:method==='official'?W.makeOfficial($('hijriStarts').value,$('hijriSource').value,cfg):worshipCfg.official},cfg);stopTravelForEdit();localStorage.setItem(WKEY,JSON.stringify(next));worshipCfg=next;worshipKey='';$('hijriStatus').textContent='Metode disimpan. '+(method==='official'?'Sumber impor belum diverifikasi aplikasi.':'Kalender perkiraan.');render();renderWorshipMonth();renderSpecial()}catch(e){$('hijriStatus').textContent=e.message}};
 $('worshipMonth').onchange=renderWorshipMonth;
 let sunnahKey='',restrictionData=null;
 function renderAdditional(){const el=$('additionalAnchors');el.replaceChildren();if(!data){el.textContent='Jadwal tidak tersedia.';return;}for(const a of data.additional){const line=document.createElement('div');line.className='prayer';const source=a.source==='solar'?'':a.source==='imported'?' †':' *';const date=a.available&&E.day(a.t,cfg)!==data.today.d?' ('+new Date(E.day(a.t,cfg)).toISOString().slice(5,10)+')':'';for(const [i,v] of [a.name+(a.available?source:''),a.available?E.fmt(a.m):'—',a.available?E.civil(a.t,cfg)+date:'—'].entries()){const span=document.createElement('span');span.textContent=v;if(i===1)span.className='fixed';if(!a.available)span.title=a.reason;line.append(span)}el.append(line)}}
@@ -62,7 +62,7 @@ const fields=['name','lat','lon','tz','fajr','isha','asr','margin','theme','lead
 for(const [id,p] of Object.entries(E.profiles))$('profile').add(new Option(p.label,id));
 function profileUI(){const p=E.get($('profile').value||'custom');$('profileInfo').textContent=p.label+' · parameter hisab, bukan jadwal resmi. Asar, margin, dan koreksi tetap terpisah.';$('isha').disabled=Number($('ishaInterval').value)>0;}
 $('profile').onchange=()=>{const p=E.apply({fajr:Number($('fajr').value),isha:Number($('isha').value),ishaInterval:Number($('ishaInterval').value)},$('profile').value);for(const k of ['fajr','isha','ishaInterval'])$(k).value=p[k];profileUI()};for(const k of ['fajr','isha','ishaInterval'])$(k).addEventListener('input',()=>{const p=E.normalize({profile:$('profile').value,fajr:Number($('fajr').value),isha:Number($('isha').value),ishaInterval:Number($('ishaInterval').value)});$('profile').value=p.profile;profileUI()});
-$('settings').onclick=()=>{locationController.cancel();deferredFix=null;geoPending=null;$('geoFormInfo').textContent='';locationUI();$('locationMode').value=locationState.mode;fields.forEach(k=>$(k).value=cfg[k]);$('zoneInput').value=cfg.zone;$('hijriOffset').value=cfg.hijri;cfg.offsets.forEach((v,i)=>$('offset'+i).value=v);$('preset').value='';$('gpsmsg').textContent='';$('formError').textContent='';profileUI();$('dialog').showModal()};$('close').onclick=()=>$('dialog').close();$('preset').onchange=()=>{if($('preset').value==='')return;locationController.cancel();$('locationMode').value='manual';const [n,lat,lon,z,tz]=E.cities[Number($('preset').value)];$('name').value=n;$('lat').value=lat;$('lon').value=lon;$('zoneInput').value=z;$('tz').value=tz};$('gps').onclick=()=>{locationController.cancel();$('locationMode').value='manual';locationController.start({manual:true,force:true,prompt:true})};$('form').onsubmit=e=>{e.preventDefault();try{const next={...cfg,...Object.fromEntries(fields.map(k=>[k,['name','theme','globalMode','profile'].includes(k)?$(k).value.trim():Number($(k).value)])),zone:$('zoneInput').value.trim(),hijri:Number($('hijriOffset').value),offsets:E.names.map((n,i)=>Number($('offset'+i).value))};const requested=$('locationMode').value;if(desktop&&requested==='automatic')throw Error('Lokasi otomatis belum tersedia di Windows.');if(!ISTLocation.modes.includes(requested))throw Error('Mode lokasi tidak valid.');const changed=ISTLocation.key(next)!==ISTLocation.key(cfg);cfg=E.validate(next);locationController.cancel();deferredFix=null;clearGeo();locationState={mode:requested,last:changed?null:locationState.last};nativeLocationVerified=false;locationMessage='';saveLocation();save();setTheme();$('dialog').close();reset();alarmUI();locationUI();if(requested==='automatic')refreshAuto(true,true)}catch(e){$('formError').textContent=e.message}};
+$('settings').onclick=()=>{stopTravelForEdit();locationController.cancel();deferredFix=null;geoPending=null;$('geoFormInfo').textContent='';locationUI();$('locationMode').value=locationState.mode;fields.forEach(k=>$(k).value=cfg[k]);$('zoneInput').value=cfg.zone;$('hijriOffset').value=cfg.hijri;cfg.offsets.forEach((v,i)=>$('offset'+i).value=v);$('preset').value='';$('gpsmsg').textContent='';$('formError').textContent='';profileUI();$('dialog').showModal()};$('close').onclick=()=>$('dialog').close();$('preset').onchange=()=>{if($('preset').value==='')return;locationController.cancel();$('locationMode').value='manual';const [n,lat,lon,z,tz]=E.cities[Number($('preset').value)];$('name').value=n;$('lat').value=lat;$('lon').value=lon;$('zoneInput').value=z;$('tz').value=tz};$('gps').onclick=()=>{locationController.cancel();$('locationMode').value='manual';locationController.start({manual:true,force:true,prompt:true})};$('form').onsubmit=e=>{e.preventDefault();try{const next={...cfg,...Object.fromEntries(fields.map(k=>[k,['name','theme','globalMode','profile'].includes(k)?$(k).value.trim():Number($(k).value)])),zone:$('zoneInput').value.trim(),hijri:Number($('hijriOffset').value),offsets:E.names.map((n,i)=>Number($('offset'+i).value))};const requested=$('locationMode').value;if(desktop&&requested==='automatic')throw Error('Lokasi otomatis belum tersedia di Windows.');if(!ISTLocation.modes.includes(requested))throw Error('Mode lokasi tidak valid.');const changed=ISTLocation.key(next)!==ISTLocation.key(cfg);cfg=E.validate(next);locationController.cancel();deferredFix=null;clearGeo();locationState={mode:requested,last:changed?null:locationState.last};nativeLocationVerified=false;locationMessage='';saveLocation();save();setTheme();$('dialog').close();reset();alarmUI();locationUI();if(requested==='automatic')refreshAuto(true,true)}catch(e){$('formError').textContent=e.message}};
 function referenceStatus(msg){$('referenceStatus').textContent=msg;}
 function referenceUI(){if(cfg.timetable){$('referenceSource').value=cfg.timetable.source;$('referenceCsv').value=cfg.timetable.csv;referenceStatus('Aktif: '+cfg.timetable.source+' · † jadwal impor (belum diverifikasi aplikasi).')}else referenceStatus('Hisab otomatis aktif.');}
 $('referenceFile').onchange=async()=>{try{const f=$('referenceFile').files[0];if(!f)return;if(f.size>100000)throw Error('CSV terlalu besar.');$('referenceCsv').value=await f.text();referenceStatus('CSV dibaca. Bandingkan atau aktifkan secara manual.')}catch(e){referenceStatus(e.message)}};
@@ -97,7 +97,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
  window.ISTNative={
  location:(lat,lon,accuracy,id)=>receiveLocation(id,lat,lon,accuracy),
  locationError:(msg,id,denied)=>locationController.failure(id,msg,denied),
- locationResume:()=>{refreshAuto();syncNativeAlarms()},
+ locationResume:()=>{pollTravel();refreshAuto();syncNativeAlarms()},
  alarmPlanStatus:msg=>$('desktopStatus').textContent=msg,
  azanInfo:(slot,name,volume)=>{if(Number($('azanSlot').value)===slot){$('azanFile').textContent=name||'Belum ada audio — notifikasi standar';$('azanVolume').value=volume;$('azanVolumeText').textContent=volume+'%'}},
  azanStatus:msg=>$('azanStatus').textContent=msg,
@@ -112,6 +112,11 @@ try{locationState=L.normalize(JSON.parse(localStorage.getItem(LOCATION_KEY)||'nu
 if(desktop&&locationState.mode==='automatic')locationState.mode='manual';
 let locationMessage='',geoPending=null,geoApproval=null,geoMessage='';
 let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null,azanDual=false;
+let travelActive=false,travelWaitingUntil=0,travelAdoptedAt=0;
+function travelUI(msg){if(!android)return;$('travelPanel').hidden=false;$('travelStart').hidden=travelActive;$('travelStart').disabled=locationState.mode!=='automatic'||!cfg.alarm;$('travelStop').hidden=!travelActive;if(msg)$('travelStatus').textContent=msg;}
+function pollTravel(){if(!android||typeof android.travelState!=='function')return;try{const r=JSON.parse(android.travelState());const was=travelActive;travelActive=r.active===true||Date.now()<travelWaitingUntil;if(r.active)travelWaitingUntil=0;if(r.active&&r.last&&r.cfg&&r.last.at!==travelAdoptedAt&&locationState.mode==='automatic'&&!document.hidden&&!$('dialog').open){const next=E.validate({...cfg,name:r.cfg.name,lat:r.cfg.lat,lon:r.cfg.lon,zone:r.cfg.zone,tz:r.cfg.tz});cfg=next;locationState.last=r.last;travelAdoptedAt=r.last.at;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}saveLocation();reset();locationUI();referenceUI()}if(was&&!travelActive){nativeLocationVerified=false;nativePlanKey='';refreshAuto(true,false);syncNativeAlarms(true)}travelUI(r.message)}catch(e){travelUI('Status perjalanan tidak tersedia: '+e.message)}}
+function stopTravelForEdit(){if(!android||!travelActive)return;travelWaitingUntil=0;travelActive=false;nativeLocationVerified=false;nativePlanKey='';android.stopTravel();travelUI('Mode perjalanan dihentikan karena pengaturan berubah.');}
+function initTravel(){if(!android||typeof android.travelState!=='function')return;$('travelStart').onclick=()=>{if(locationState.mode!=='automatic'||!cfg.alarm)return;if(!confirm('Aktifkan GPS berkala saat aplikasi ditutup? Notifikasi permanen akan tampil. Tidak ada pengiriman lokasi keluar perangkat.'))return;locationController.cancel();deferredFix=null;geoPending=null;travelWaitingUntil=Date.now()+5000;travelActive=true;nativeLocationVerified=false;nativePlanKey='';travelAdoptedAt=0;android.startTravel(JSON.stringify({mode:locationState.mode,cfg,worship:worshipCfg,last:locationState.last,dual:azanDual}));travelUI('Memulai mode perjalanan…')};$('travelStop').onclick=()=>{stopTravelForEdit();refreshAuto(true,false);syncNativeAlarms(true)};pollTravel();travelUI();}
 try{azanDual=localStorage.getItem('ist-azan-dual-v1')==='true'}catch{}
 
 function initDesktopAzan(){
@@ -129,7 +134,7 @@ function initDesktopAzan(){
  function showInfo(x){if(x.slot!==slot())return;$('azanFile').textContent=x.name||'Belum ada audio — notifikasi standar';$('azanVolume').value=x.volume;$('azanVolumeText').textContent=x.volume+'%'}
  const fail=e=>status(e.message||String(e)),refresh=()=>desktop.azanInfo(slot()).then(showInfo).catch(fail);
  $('azanPanel').hidden=false;$('azanHeading').textContent='Audio azan Windows';$('azanHelp').textContent='Impor MP3, WAV atau Ogg audio yang berhak digunakan (maks. 20 MiB / 10 menit). Audio diputar selama IST berjalan, termasuk di tray. Volume relatif; mengikuti volume/mute Windows. Focus Assist tidak dijadikan pengaman pemutaran audio. Aktifkan pengingat terpisah jika lead lebih dari 0.';
- $('azanDual').checked=azanDual;$('azanDual').onchange=()=>{azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncDesktop()};
+ $('azanDual').checked=azanDual;$('azanDual').onchange=()=>{stopTravelForEdit();azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncDesktop()};
  $('azanSlot').onchange=refresh;$('azanImport').onclick=()=>{if(!importing)$('azanDesktopFile').click()};
  $('azanDesktopFile').onchange=async()=>{const input=$('azanDesktopFile'),file=input.files?.[0],n=slot();input.value='';if(!file||importing)return;importing=true;let probeUrl=null,probe=null;
   try{if(!file.size||file.size>20*1024*1024)throw Error('Maksimum audio 20 MiB');probeUrl=URL.createObjectURL(file);probe=new Audio(probeUrl);const duration=await meta(probe);if(!Number.isFinite(duration)||duration<=0||duration>600000)throw Error('Durasi audio maksimum 10 menit');const bytes=new Uint8Array(await file.arrayBuffer());const info=await desktop.azanSave(n,file.name,bytes,duration);showInfo(info);status('Audio disimpan offline untuk '+E.names[n]);}
@@ -143,14 +148,15 @@ function initDesktopAzan(){
  desktop.onAzan(play);desktop.onAzanStop(()=>{stop();status('Audio dihentikan.')});refresh();
 }
 
-function initAzan(){if(desktop){initDesktopAzan();return}if(!android)return;const slot=()=>Number($('azanSlot').value);$('azanPanel').hidden=false;$('azanDual').checked=azanDual;$('azanDual').onchange=()=>{azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncNativeAlarms(true)};$('azanSlot').onchange=()=>android.azanInfo(slot());$('azanImport').onclick=()=>android.importAzan(slot());$('azanRemove').onclick=()=>android.removeAzan(slot());$('azanTest').onclick=()=>android.testAzan(slot());$('azanStop').onclick=()=>android.stopAzan();$('azanVolume').oninput=()=>$('azanVolumeText').textContent=$('azanVolume').value+'%';$('azanVolume').onchange=()=>android.azanVolume(slot(),Number($('azanVolume').value));android.azanInfo(slot())}
+function initAzan(){if(desktop){initDesktopAzan();return}if(!android)return;const slot=()=>Number($('azanSlot').value);$('azanPanel').hidden=false;$('azanDual').checked=azanDual;$('azanDual').onchange=()=>{stopTravelForEdit();azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncNativeAlarms(true)};$('azanSlot').onchange=()=>android.azanInfo(slot());$('azanImport').onclick=()=>android.importAzan(slot());$('azanRemove').onclick=()=>android.removeAzan(slot());$('azanTest').onclick=()=>android.testAzan(slot());$('azanStop').onclick=()=>android.stopAzan();$('azanVolume').oninput=()=>$('azanVolumeText').textContent=$('azanVolume').value+'%';$('azanVolume').onchange=()=>android.azanVolume(slot(),Number($('azanVolume').value));android.azanInfo(slot())}
 function syncNativeAlarms(force=false){
- if(!android||!window.ISTNativeAlarmPlan)return;
+ if(!android||!window.ISTNativeAlarmPlan||travelActive)return;
  try{const now=Date.now();if(locationState.mode==='automatic'&&nativeVerifiedDeviceZone!==deviceZone())nativeLocationVerified=false;const key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,E.day(now,cfg),azanDual]);if(!force&&key===nativePlanKey){android.refreshAlarmStatus();return}const plan=ISTNativeAlarmPlan.build(now,cfg,locationState.mode,locationState.last,nativeLocationVerified,azanDual);android.replaceAlarmPlan(JSON.stringify(plan));nativePlanKey=key}catch(e){nativePlanKey='';android.clearAlarmPlan();$('desktopStatus').textContent='Alarm native gagal: '+e.message}
 }
 function suspendNativeLocation(){nativeLocationVerified=false;syncNativeAlarms(true)}
 function saveLocation(){try{localStorage.setItem(LOCATION_KEY,JSON.stringify(locationState))}catch{}}
 function locationUI(){
+ if(android)travelUI();
  const auto=locationState.mode==='automatic',last=locationState.last;
  $('autoLocation').hidden=Boolean(desktop);$('autoLocation').textContent=auto?'Hentikan lokasi otomatis':'Ikuti lokasi perangkat';$('refreshLocation').hidden=!auto||Boolean(desktop);
  $('locationStatus').textContent=(auto?'Otomatis':locationState.mode==='fixed'?'Lokasi terkunci':'Manual')+' · '+(locationMessage||(last?'Fix terakhir '+new Date(last.at).toLocaleString()+' · akurasi '+Math.round(last.accuracy)+' m':'Lokasi tersimpan / preset, belum diverifikasi GPS'))+' · zona aktif '+cfg.zone;
@@ -212,20 +218,21 @@ const locationController=L.controller({
  }
 });
 function refreshAuto(force=false,prompt=false){
- if(locationState.mode!=='automatic'||desktop||document.hidden||$('dialog').open)return;
+ if(locationState.mode!=='automatic'||desktop||travelActive||document.hidden||$('dialog').open)return;
  if(deferredFix){const q=deferredFix;deferredFix=null;if(Date.now()-q.fix.at<60000)applyAuto(q.fix,q.request)}
  if(geoPending&&!force&&Date.now()-geoPending.device.at<5*60000)return;
  if(geoPending&&Date.now()-geoPending.device.at>=5*60000){geoPending=null;locationUI()}
  locationController.start({force,prompt});
 }
 $('autoLocation').onclick=()=>{
- locationController.cancel();deferredFix=null;clearGeo();locationState.mode=locationState.mode==='automatic'?'manual':'automatic';nativeLocationVerified=false;locationMessage='';saveLocation();locationUI();syncNativeAlarms();refreshAuto(true,true);
+ stopTravelForEdit();locationController.cancel();deferredFix=null;clearGeo();locationState.mode=locationState.mode==='automatic'?'manual':'automatic';nativeLocationVerified=false;locationMessage='';saveLocation();locationUI();syncNativeAlarms();refreshAuto(true,true);
 };
-$('refreshLocation').onclick=()=>{locationController.cancel();deferredFix=null;geoPending=null;refreshAuto(true,true)};
+$('refreshLocation').onclick=()=>{stopTravelForEdit();locationController.cancel();deferredFix=null;geoPending=null;refreshAuto(true,true)};
 $('dialog').addEventListener('close',()=>{if(locationController.isManual())locationController.cancel();refreshAuto()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAuto()});
 window.addEventListener('focus',()=>refreshAuto());
 locationUI();
 setInterval(()=>{refreshAuto();if(android)syncNativeAlarms()},60000);
+if(android)setInterval(()=>{if(!document.hidden)pollTravel()},5000);
 
-render();if(android)android.ready(Boolean(data&&E.fixed.join(',')==='240,720,900,1080,1140'&&window.Lunar&&window.SpecialWorship&&window.MonthDecision));setInterval(render,250);initAzan();syncNativeAlarms(true);refreshAuto(true,false);
+render();if(android)android.ready(Boolean(data&&E.fixed.join(',')==='240,720,900,1080,1140'&&window.Lunar&&window.SpecialWorship&&window.MonthDecision));setInterval(render,250);initAzan();initTravel();syncNativeAlarms(true);refreshAuto(true,false);

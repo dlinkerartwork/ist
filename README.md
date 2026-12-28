@@ -88,3 +88,5 @@ Android native regional prayer reminders (bounded offline plan, exact-alarm perm
 
 Android offline per-prayer audio and separate pre/entry reminders: [AZAN-AUDIO.md](AZAN-AUDIO.md).
 Windows offline per-prayer audio while running in tray: [WINDOWS-AZAN.md](WINDOWS-AZAN.md).
+
+Opt-in Android travel session with bounded regional alarms: [BACKGROUND-LOCATION.md](BACKGROUND-LOCATION.md).

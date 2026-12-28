@@ -43,7 +43,7 @@ final class PrayerAlarms {
     }
     private static String deviceZone(){return TimeZone.getDefault().getID();}
     private static boolean staleZone(Context c,JSONObject plan){
-        return plan.optBoolean("automatic")&&!deviceZone().equals(prefs(c).getString("deviceZone",""));
+        return (plan.optBoolean("travel")&&!TravelService.isActive())||(plan.optBoolean("automatic")&&!deviceZone().equals(prefs(c).getString("deviceZone","")));
     }
     static void zoneChanged(Context c){
         JSONObject p=read(c);if(p!=null&&p.optBoolean("automatic"))clear(c);else restore(c);

@@ -103,8 +103,11 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void requestNotifications(){runOnUiThread(()->{
             if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFY);else notificationStatus();
         });}
-        @JavascriptInterface public void replaceAlarmPlan(String plan){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.replace(MainActivity.this,plan)));}
-        @JavascriptInterface public void clearAlarmPlan(){runOnUiThread(()->{PrayerAlarms.clear(MainActivity.this);emit("alarmPlanStatus","Android · rencana alarm dibatalkan.");});}
+        @JavascriptInterface public String travelState(){return TravelService.state();}
+        @JavascriptInterface public void startTravel(String snapshot){runOnUiThread(()->{if(resumed)TravelService.start(MainActivity.this,snapshot);});}
+        @JavascriptInterface public void stopTravel(){runOnUiThread(()->TravelService.stop(MainActivity.this,"Mode perjalanan dihentikan."));}
+        @JavascriptInterface public void replaceAlarmPlan(String plan){runOnUiThread(()->{if(!TravelService.isActive())emit("alarmPlanStatus",PrayerAlarms.replace(MainActivity.this,plan));});}
+        @JavascriptInterface public void clearAlarmPlan(){runOnUiThread(()->{if(TravelService.isActive())return;PrayerAlarms.clear(MainActivity.this);emit("alarmPlanStatus","Android · rencana alarm dibatalkan.");});}
         @JavascriptInterface public void refreshAlarmStatus(){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.status(MainActivity.this)));}
         @JavascriptInterface public void requestExactAlarm(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=31&&!PrayerAlarms.exact(MainActivity.this)){try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(ActivityNotFoundException e){emit("alarmPlanStatus","Buka pengaturan Alarm & pengingat Android.");}}else emit("alarmPlanStatus",PrayerAlarms.restore(MainActivity.this));});}
         @JavascriptInterface public void azanInfo(int slot){runOnUiThread(()->sendAzanInfo(slot));}

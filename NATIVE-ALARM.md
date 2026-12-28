@@ -4,3 +4,4 @@ Android AlarmManager RTC_WAKEUP setExactAndAllowWhileIdle with explicit user-gra
 Android references: https://developer.android.com/develop/background-work/services/alarms and https://developer.android.com/about/versions/14/changes/schedule-exact-alarms .
 
 Android per-prayer audio and optional separate lead/entry events supersede the notification-only limitations above; see [AZAN-AUDIO.md](AZAN-AUDIO.md).
+Travel mode uses a shorter two-hour plan, see [BACKGROUND-LOCATION.md](BACKGROUND-LOCATION.md).

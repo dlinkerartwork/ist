@@ -83,3 +83,5 @@ jobs:
         run: node test-azan-plan.cjs
       - name: Desktop audio storage and split alarm regression
         run: node test-desktop-azan.cjs
+      - name: Travel location regional planning and safety guards
+        run: node test-travel-location.cjs
