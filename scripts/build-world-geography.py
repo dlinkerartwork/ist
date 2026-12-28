@@ -6,6 +6,7 @@ import math
 import re
 import sqlite3
 import tempfile
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -41,13 +42,16 @@ def create_db(path, rows):
             raise ValueError("SQLite integrity failure")
     return count
 
+def normalized(s):
+    return ''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.category(c).startswith('M')).lower()
+
 def convert(r):
     if not isinstance(r,list) or len(r)!=8:
         raise ValueError("Invalid record")
     i,n,a,lat,lon,f,adm,z=r
     if type(i)!=int or not 0<i<=2147483647 or not isinstance(n,str) or not n.strip() or not isinstance(a,list) or len(a)>32 or not isinstance(adm,list) or len(adm)>4 or not all(isinstance(s,str) for s in [*a,*adm,f,z]) or not re.fullmatch(r"P\.[A-Z0-9]+|A\.ADM[1-5]",f) or not isinstance(lat,(int,float)) or not isinstance(lon,(int,float)) or not math.isfinite(lat) or not math.isfinite(lon) or abs(lat)>90 or abs(lon)>180:
         raise ValueError("Invalid record "+str(i))
-    return i,n," ".join(a)," ".join(adm),json.dumps(adm,ensure_ascii=False,separators=(",",":")),lat,lon,f,z
+    return i,n," ".join(normalized(s) for s in [n,*a])," ".join(normalized(s) for s in adm),json.dumps(adm,ensure_ascii=False,separators=(",",":")),lat,lon,f,z
 
 def compile_country(src,record,snapshot,dest):
     cc=record["country"];archive=src/("IST-GeoNames-"+cc+".zip")
@@ -122,12 +126,14 @@ def self_test():
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/"ID.db"
         rows=[convert([1,"Srondol Wetan",["Śrondol","Test Village"],-7.04,110.43,"P.PPL",["Jawa Tengah","Banyumanik"],"Asia/Jakarta"]),convert([2,"Srondol Kulon",[],-7.05,110.42,"P.PPL",["Semarang"],"Asia/Jakarta"])]
-        assert create_db(path,rows)==2
+        rows.append(convert([3,"दिल्ली",["Delhi"],28.6,77.2,"P.PPL",["भारत"],"Asia/Kolkata"]))
+        assert create_db(path,rows)==3
         with sqlite3.connect("file:"+path.as_posix()+"?mode=ro",uri=True) as db:
             q="SELECT p.id FROM names JOIN places p ON p.id=names.docid WHERE names MATCH ?"
             assert db.execute(q,("srond* admin:banyu*",)).fetchall()==[(1,)]
             assert db.execute(q,("vill*",)).fetchall()==[(1,)]
             assert db.execute(q,("srond*",)).fetchall()==[(1,),(2,)]
+            assert db.execute(q,(normalized("दिल्ली")+"* admin:"+normalized("भारत")+"*",)).fetchall()==[(3,)]
         print("SQLite FTS4 generator and alias/admin search PASS (synthetic data)")
 
 if __name__=="__main__":
