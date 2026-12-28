@@ -95,3 +95,5 @@ jobs:
         run: node test-location-qr.cjs
       - name: Default azan mapping, original file checksums and fallback
         run: node test-default-azan.cjs
+      - name: Approved launcher icon configuration and binary hashes
+        run: node test-branding-assets.cjs

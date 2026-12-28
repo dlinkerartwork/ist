@@ -99,3 +99,5 @@ Precise location picker, Windows location estimate and local transfer code: [PRE
 
 Offline map, city search and QR location transfer: [LOCATION-QR.md](LOCATION-QR.md).
 Default Subuh/general azan support and original asset installation: [DEFAULT-AZAN.md](DEFAULT-AZAN.md).
+
+Selected transparent IST Clock logo, Windows executable resource settings and Android launcher asset wiring: [BRANDING.md](BRANDING.md). Original icon and MP3 binaries must be installed together from the supplied asset overlay; strict verification: `npm run test:release-assets`.

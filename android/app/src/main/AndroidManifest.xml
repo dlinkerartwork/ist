@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
-    <application android:label="IST Clock" android:icon="@drawable/ic_ist" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
+    <application android:label="IST Clock" android:icon="@drawable/ist_launcher" android:roundIcon="@drawable/ist_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
         <receiver android:name=".IstWidget" android:exported="false" android:label="IST Jadwal Regional"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/ist_widget_info"/></receiver>
         <service android:name=".TravelService" android:exported="false" android:foregroundServiceType="location"/>
         <service android:name=".AzanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
