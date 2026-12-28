@@ -69,3 +69,5 @@ Hisab evidence audit: [HISAB-VALIDATION.md](HISAB-VALIDATION.md), published deri
 Experimental Universal Hisab Standard C1: [IST-UHS-CANDIDATE.md](IST-UHS-CANDIDATE.md). Research comparison only; not an active profile.
 
 Universal Hijri research: [UHC-VALIDATION.md](UHC-VALIDATION.md). Independent phase comparison, global UTC grid, empirical visibility and month-chain audit; no active calendar changes.
+
+Global calendar decision research: [GLOBAL-CALENDAR.md](GLOBAL-CALENDAR.md); pinned land mask and adaptive sampled UTC search. No active calendar change.

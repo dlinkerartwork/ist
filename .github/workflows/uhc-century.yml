@@ -1,0 +1,53 @@
+name: IST v1 global calendar century research
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'research/global-calendar.cjs'
+      - 'research/uhc-validation.cjs'
+      - 'research/evidence/natural-earth-land-110m.json'
+      - '.github/workflows/uhc-century.yml'
+permissions:
+  contents: read
+jobs:
+  decade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [2000,2010,2020,2030,2040,2050,2060,2070,2080,2090]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Evaluate decade
+        env:
+          START: ${{ matrix.start }}
+        run: node research/global-calendar.cjs century uhc-$START.json "$START" "$((START+10))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uhc-${{ matrix.start }}
+          path: uhc-${{ matrix.start }}.json
+          if-no-files-found: error
+  merge:
+    needs: decade
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: uhc-*
+          path: parts
+          merge-multiple: true
+      - run: node research/global-calendar.cjs merge uhc-century.json parts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IST-v1-UHC-century-research
+          path: uhc-century.json
+          if-no-files-found: error

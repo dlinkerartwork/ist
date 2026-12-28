@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),R=require('./research/global-calendar.cjs'),A=require('./vendor/astronomy.min.js');
+assert.equal(R.classify(40,-105),'american-mainland');assert.equal(R.classify(-10,-55),'american-mainland');assert.equal(R.classify(0,-140),'ocean-or-unmapped');assert.equal(R.classify(-6.97,110.42),'other-land');
+const phase=s=>A.SearchMoonPhase(0,new Date(s+'T00:00:00Z'),2).date.getTime();
+const ram=R.decision(phase('2026-02-17')),eid=R.decision(phase('2026-03-19')),hajj=R.decision(phase('2026-05-16'));
+assert.equal(ram.date,'2026-02-18');assert.equal(ram.rule,'PKG2');assert.equal(ram.b.witness.surface,'american-mainland');assert.equal(ram.b.witness.localSolarDate,'2026-02-17');
+assert.equal(eid.date,'2026-03-20');assert.equal(eid.rule,'PKG1');
+assert.equal(hajj.date,'2026-05-18');assert.equal(hajj.status,'provisional-no-sampled-match');assert.equal(hajj.a.negativeCertified,false);
+const s=R.summarize([{date:'2026-01-01',status:'sample-positive'},{date:'2026-01-28',status:'sample-positive'},{date:null,status:'unresolved'}]);assert.equal(s.invalid.length,1);assert.equal(s.certified,false);
+console.log(JSON.stringify({ramadan:ram.date,syawal:eid.date,zulhijah:hajj.date,negativeNotCertified:'PASS',landMask:'PASS'}));

@@ -1,0 +1,828 @@
+{
+  "first": "2026-01-01",
+  "lastExclusive": "2027-01-01",
+  "rows": [
+    {
+      "conjunction": "2026-01-18T19:52:39.367Z",
+      "date": "2026-01-20",
+      "status": "provisional-no-sampled-match",
+      "rule": "next-evening-projection",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-01-18T00:00:00.000Z",
+          "2026-01-19T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 880,
+          "eligible": 217,
+          "noSunset": 181,
+          "outside": 482,
+          "coarse": 688,
+          "refined": 192
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": -10.5,
+          "lon": -82.5,
+          "score": -4.221838808928661
+        }
+      },
+      "b": null,
+      "dawn": "2026-01-18T15:11:13.332Z",
+      "next": {
+        "rule": "PKG1",
+        "window": [
+          "2026-01-19T00:00:00.000Z",
+          "2026-01-20T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 1,
+          "eligible": 1,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 1,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Makkah",
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "sunset": 1768834921111,
+          "status": "evaluated",
+          "geoArcv": 8.578490568466165,
+          "topArcv": 7.657667516326228,
+          "geoElong": 9.593970913407091,
+          "topElong": 8.780727031453978,
+          "geoHeight": 7.743522399921773,
+          "topHeight": 6.820218157572768,
+          "appHeight": 6.946224959044059,
+          "upperApp": 7.200184432841286,
+          "yWidth": 0.21319083636767264,
+          "oWidth": 0.17858755646756927,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 1.593970913407091,
+          "level": "coarse",
+          "localSolarDate": "2026-01-19"
+        },
+        "negativeCertified": false,
+        "bestSample": null
+      }
+    },
+    {
+      "conjunction": "2026-02-17T12:01:47.328Z",
+      "date": "2026-02-18",
+      "status": "sample-positive-proxy",
+      "rule": "PKG2",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-02-17T00:00:00.000Z",
+          "2026-02-18T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 880,
+          "eligible": 398,
+          "noSunset": 151,
+          "outside": 331,
+          "coarse": 688,
+          "refined": 192
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 30.5,
+          "lon": -92.5,
+          "score": -1.8907119562701977
+        }
+      },
+      "b": {
+        "rule": "PKG2",
+        "window": [
+          "2026-02-18T00:00:00.000Z",
+          "2026-02-19T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 1,
+          "eligible": 1,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 1,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Alaska benchmark",
+          "lat": 56.81361111111111,
+          "lon": -158.86222222222221,
+          "sunset": 1771386142090,
+          "status": "evaluated",
+          "geoArcv": 6.22681082069667,
+          "topArcv": 5.277843140586953,
+          "geoElong": 8.00327336813297,
+          "topElong": 7.289045374171937,
+          "geoHeight": 5.393018399650643,
+          "topHeight": 4.441585107362215,
+          "appHeight": 4.617495142704442,
+          "upperApp": 4.878451062691671,
+          "yWidth": 0.15255365305872148,
+          "oWidth": 0.1265314950998628,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "american-mainland",
+          "score": 0.003273368132969523,
+          "level": "coarse",
+          "localSolarDate": "2026-02-17"
+        },
+        "negativeCertified": false,
+        "bestSample": null
+      },
+      "dawn": "2026-02-17T16:06:14.290Z"
+    },
+    {
+      "conjunction": "2026-03-19T01:24:05.931Z",
+      "date": "2026-03-20",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-03-19T00:00:00.000Z",
+          "2026-03-20T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 1,
+          "eligible": 1,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 1,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Makkah",
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "sunset": 1773934281382,
+          "status": "evaluated",
+          "geoArcv": 7.588885785850323,
+          "topArcv": 6.612445204023814,
+          "geoElong": 8.065020709671717,
+          "topElong": 7.155334529390199,
+          "geoHeight": 6.7570585971273545,
+          "topHeight": 5.778165892804694,
+          "appHeight": 5.922355536527448,
+          "upperApp": 6.190974883424735,
+          "yWidth": 0.15946686295641027,
+          "oWidth": 0.1255187632081326,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 0.06502070967171747,
+          "level": "coarse",
+          "localSolarDate": "2026-03-19"
+        },
+        "negativeCertified": false,
+        "bestSample": null
+      }
+    },
+    {
+      "conjunction": "2026-04-17T11:52:21.628Z",
+      "date": "2026-04-18",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-04-17T00:00:00.000Z",
+          "2026-04-18T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 411,
+          "eligible": 185,
+          "noSunset": 36,
+          "outside": 190,
+          "coarse": 411,
+          "refined": 0
+        },
+        "witness": {
+          "name": "20.00000,-80.00000",
+          "lat": 20,
+          "lon": -80,
+          "sunset": 1776469133159,
+          "status": "evaluated",
+          "geoArcv": 6.726669419603255,
+          "topArcv": 5.7262605262788355,
+          "geoElong": 8.007794356219328,
+          "topElong": 7.190559604455767,
+          "geoHeight": 5.896790427499894,
+          "topHeight": 4.893949619932059,
+          "appHeight": 5.05779674192361,
+          "upperApp": 5.332500714800951,
+          "yWidth": 0.16077968923583158,
+          "oWidth": 0.1296272255437198,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "ocean-or-unmapped",
+          "score": 0.0077943562193283356,
+          "level": "coarse",
+          "localSolarDate": "2026-04-17"
+        },
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 10,
+          "lon": -80,
+          "score": -0.062122017694543175
+        }
+      }
+    },
+    {
+      "conjunction": "2026-05-16T20:01:32.344Z",
+      "date": "2026-05-18",
+      "status": "provisional-no-sampled-match",
+      "rule": "next-evening-projection",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-05-16T00:00:00.000Z",
+          "2026-05-17T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 878,
+          "eligible": 225,
+          "noSunset": 175,
+          "outside": 478,
+          "coarse": 688,
+          "refined": 190
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 53.5,
+          "lon": -61,
+          "score": -2.4949136135306382
+        }
+      },
+      "b": null,
+      "dawn": "2026-05-16T17:47:32.744Z",
+      "next": {
+        "rule": "PKG1",
+        "window": [
+          "2026-05-17T00:00:00.000Z",
+          "2026-05-18T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 1,
+          "eligible": 1,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 1,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Makkah",
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "sunset": 1779033163293,
+          "status": "evaluated",
+          "geoArcv": 12.463449939112408,
+          "topArcv": 11.463029432048316,
+          "geoElong": 12.816256797749782,
+          "topElong": 11.847050617019017,
+          "geoHeight": 11.635740966482786,
+          "topHeight": 10.632906374384348,
+          "appHeight": 10.718082327120243,
+          "upperApp": 10.997042968384388,
+          "yWidth": 0.41715798743979127,
+          "oWidth": 0.35652627818779214,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 4.816256797749782,
+          "level": "coarse",
+          "localSolarDate": "2026-05-17"
+        },
+        "negativeCertified": false,
+        "bestSample": null
+      }
+    },
+    {
+      "conjunction": "2026-06-15T02:54:39.007Z",
+      "date": "2026-06-16",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-06-15T00:00:00.000Z",
+          "2026-06-16T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 1,
+          "eligible": 1,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 1,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Makkah",
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "sunset": 1781539447683,
+          "status": "evaluated",
+          "geoArcv": 8.903916188575309,
+          "topArcv": 7.892598399616659,
+          "geoElong": 8.984043999674762,
+          "topElong": 7.983331137382483,
+          "geoHeight": 8.077361618859996,
+          "topHeight": 7.06364029891175,
+          "appHeight": 7.186000051248627,
+          "upperApp": 7.4649745595254755,
+          "yWidth": 0.205432905069973,
+          "oWidth": 0.16222061930731024,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 0.9840439996747623,
+          "level": "coarse",
+          "localSolarDate": "2026-06-15"
+        },
+        "negativeCertified": false,
+        "bestSample": null
+      }
+    },
+    {
+      "conjunction": "2026-07-14T09:44:04.307Z",
+      "date": "2026-07-15",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-07-14T00:00:00.000Z",
+          "2026-07-15T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 229,
+          "eligible": 67,
+          "noSunset": 108,
+          "outside": 54,
+          "coarse": 229,
+          "refined": 0
+        },
+        "witness": {
+          "name": "-30.00000,-100.00000",
+          "lat": -30,
+          "lon": -100,
+          "sunset": 1784073446544,
+          "status": "evaluated",
+          "geoArcv": 6.658623944173513,
+          "topArcv": 5.654861169442768,
+          "geoElong": 8.677640629280171,
+          "topElong": 7.93376628943613,
+          "geoHeight": 5.832106301089553,
+          "topHeight": 4.825942501061874,
+          "appHeight": 4.9915054677308035,
+          "upperApp": 5.267268621447933,
+          "yWidth": 0.18947068205737688,
+          "oWidth": 0.15837148561015704,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "ocean-or-unmapped",
+          "score": 0.6776406292801713,
+          "level": "coarse",
+          "localSolarDate": "2026-07-14"
+        },
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": -40,
+          "lon": -100,
+          "score": -0.5704068403688609
+        }
+      }
+    },
+    {
+      "conjunction": "2026-08-12T17:37:11.343Z",
+      "date": "2026-08-14",
+      "status": "provisional-no-sampled-match",
+      "rule": "next-evening-projection",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-08-12T00:00:00.000Z",
+          "2026-08-13T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 880,
+          "eligible": 254,
+          "noSunset": 153,
+          "outside": 473,
+          "coarse": 688,
+          "refined": 192
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": -8,
+          "lon": -90,
+          "score": -4.382018625658182
+        }
+      },
+      "b": {
+        "rule": "PKG2",
+        "window": [
+          "2026-08-13T00:00:00.000Z",
+          "2026-08-14T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 208,
+          "eligible": 193,
+          "noSunset": 0,
+          "outside": 15,
+          "coarse": 43,
+          "refined": 165
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 37.5,
+          "lon": -122.5,
+          "score": -2.6839710045337037
+        }
+      },
+      "dawn": "2026-08-12T17:41:20.346Z",
+      "next": {
+        "rule": "PKG1",
+        "window": [
+          "2026-08-13T00:00:00.000Z",
+          "2026-08-14T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 1,
+          "eligible": 1,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 1,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Makkah",
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "sunset": 1786636354400,
+          "status": "evaluated",
+          "geoArcv": 9.099680941901553,
+          "topArcv": 8.123951830435203,
+          "geoElong": 12.376904564247708,
+          "topElong": 11.68113199724498,
+          "geoHeight": 8.27243431890929,
+          "topHeight": 7.294295414566491,
+          "appHeight": 7.413376312166562,
+          "upperApp": 7.682718635251892,
+          "yWidth": 0.3757329025736856,
+          "oWidth": 0.33469225040844647,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 3.2724343189092906,
+          "level": "coarse",
+          "localSolarDate": "2026-08-13"
+        },
+        "negativeCertified": false,
+        "bestSample": null
+      }
+    },
+    {
+      "conjunction": "2026-09-11T03:27:28.467Z",
+      "date": "2026-09-12",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-09-11T00:00:00.000Z",
+          "2026-09-12T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 10,
+          "eligible": 5,
+          "noSunset": 1,
+          "outside": 4,
+          "coarse": 10,
+          "refined": 0
+        },
+        "witness": {
+          "name": "-85.00000,-130.00000",
+          "lat": -85,
+          "lon": -130,
+          "sunset": 1789170236837,
+          "status": "evaluated",
+          "geoArcv": 7.150856162701473,
+          "topArcv": 6.199396295237847,
+          "geoElong": 10.992634166200055,
+          "topElong": 10.40210822414139,
+          "geoHeight": 6.3219076498129425,
+          "topHeight": 5.368029340058257,
+          "appHeight": 5.520765885861408,
+          "upperApp": 5.78306630883835,
+          "yWidth": 0.28887084193006074,
+          "oWidth": 0.2586571561799222,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 1.3219076498129425,
+          "level": "coarse",
+          "localSolarDate": "2026-09-11"
+        },
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "score": -2.904546625668189
+        }
+      }
+    },
+    {
+      "conjunction": "2026-10-10T15:50:36.724Z",
+      "date": "2026-10-12",
+      "status": "provisional-no-sampled-match",
+      "rule": "next-evening-projection",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-10-10T00:00:00.000Z",
+          "2026-10-11T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 880,
+          "eligible": 330,
+          "noSunset": 102,
+          "outside": 448,
+          "coarse": 688,
+          "refined": 192
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": -72.5,
+          "lon": -67.5,
+          "score": -2.2323907815110093
+        }
+      },
+      "b": {
+        "rule": "PKG2",
+        "window": [
+          "2026-10-11T00:00:00.000Z",
+          "2026-10-12T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 184,
+          "eligible": 156,
+          "noSunset": 0,
+          "outside": 28,
+          "coarse": 43,
+          "refined": 141
+        },
+        "witness": null,
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 16,
+          "lon": -97,
+          "score": -5.1162758474871595
+        }
+      },
+      "dawn": "2026-10-10T16:02:45.043Z",
+      "next": {
+        "rule": "PKG1",
+        "window": [
+          "2026-10-11T00:00:00.000Z",
+          "2026-10-12T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 4,
+          "eligible": 4,
+          "noSunset": 0,
+          "outside": 0,
+          "coarse": 4,
+          "refined": 0
+        },
+        "witness": {
+          "name": "Semarang",
+          "lat": -6.97,
+          "lon": 110.42000000000007,
+          "sunset": 1791714716561,
+          "status": "evaluated",
+          "geoArcv": 7.786507224021506,
+          "topArcv": 6.858579164556559,
+          "geoElong": 10.262716762339942,
+          "topElong": 9.580988224353893,
+          "geoHeight": 6.955406262643891,
+          "topHeight": 6.025031829544787,
+          "appHeight": 6.164490916492696,
+          "upperApp": 6.419799335081757,
+          "yWidth": 0.2451658883970889,
+          "oWidth": 0.21367293091954048,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "other-land",
+          "score": 1.9554062626438906,
+          "level": "coarse",
+          "localSolarDate": "2026-10-11"
+        },
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": 21.4225,
+          "lon": 39.82619999999997,
+          "score": -0.6951744518056984
+        }
+      }
+    },
+    {
+      "conjunction": "2026-11-09T07:02:42.392Z",
+      "date": "2026-11-10",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-11-09T00:00:00.000Z",
+          "2026-11-10T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 92,
+          "eligible": 9,
+          "noSunset": 72,
+          "outside": 11,
+          "coarse": 92,
+          "refined": 0
+        },
+        "witness": {
+          "name": "-70.00000,-30.00000",
+          "lat": -70,
+          "lon": -30,
+          "sunset": 1794268481021,
+          "status": "evaluated",
+          "geoArcv": 7.922849017064081,
+          "topArcv": 7.018923212307499,
+          "geoElong": 9.398906678318955,
+          "topElong": 8.651726935621394,
+          "geoHeight": 7.089637881556158,
+          "topHeight": 6.1832534130211485,
+          "appHeight": 6.319828860992089,
+          "upperApp": 6.569301130336012,
+          "yWidth": 0.2010224927890454,
+          "oWidth": 0.1703250442521711,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "ocean-or-unmapped",
+          "score": 1.398906678318955,
+          "level": "coarse",
+          "localSolarDate": "2026-11-09"
+        },
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": -70,
+          "lon": -180,
+          "score": -2.875669994273742
+        }
+      }
+    },
+    {
+      "conjunction": "2026-12-09T00:52:31.284Z",
+      "date": "2026-12-10",
+      "status": "sample-positive",
+      "rule": "PKG1",
+      "a": {
+        "rule": "PKG1",
+        "window": [
+          "2026-12-09T00:00:00.000Z",
+          "2026-12-10T00:00:00.000Z"
+        ],
+        "stats": {
+          "tested": 127,
+          "eligible": 18,
+          "noSunset": 108,
+          "outside": 1,
+          "coarse": 127,
+          "refined": 0
+        },
+        "witness": {
+          "name": "-60.00000,-40.00000",
+          "lat": -60,
+          "lon": -40,
+          "sunset": 1796860284868,
+          "status": "evaluated",
+          "geoArcv": 7.997015247352593,
+          "topArcv": 7.106371255951316,
+          "geoElong": 11.218991472010192,
+          "topElong": 10.604549438152354,
+          "geoHeight": 7.162299197081566,
+          "topHeight": 6.269181581598218,
+          "appHeight": 6.404236773763273,
+          "upperApp": 6.649979131618171,
+          "yWidth": 0.2818644510190933,
+          "oWidth": 0.25182585999816437,
+          "khgt": true,
+          "mabimsProxy": true,
+          "wujudProxy": true,
+          "visibility": null,
+          "surface": "ocean-or-unmapped",
+          "score": 2.162299197081566,
+          "level": "coarse",
+          "localSolarDate": "2026-12-09"
+        },
+        "negativeCertified": false,
+        "bestSample": {
+          "lat": -6.97,
+          "lon": 110.42000000000007,
+          "score": -1.698295260430858
+        }
+      }
+    }
+  ],
+  "summary": {
+    "lunations": 12,
+    "counts": {
+      "provisional-no-sampled-match": 4,
+      "sample-positive-proxy": 1,
+      "sample-positive": 7
+    },
+    "gaps": {
+      "29": 6,
+      "30": 5
+    },
+    "invalid": [],
+    "unresolved": [],
+    "certified": false
+  },
+  "referenceSource": [
+    "https://muhammadiyah.or.id/2025/10/maklumat-pp-muhammadiyah-tentang-penetapan-hasil-hisab-ramadan-syawal-dan-zulhijah-1447-h/",
+    "https://khgt.muhammadiyah.or.id/kalendar-hijriah"
+  ],
+  "comparison": [
+    {
+      "month": "Ramadan 1447",
+      "phase": "2026-02-17",
+      "date": "2026-02-18",
+      "predicted": "2026-02-18",
+      "status": "sample-positive-proxy",
+      "match": true
+    },
+    {
+      "month": "Syawal 1447",
+      "phase": "2026-03-19",
+      "date": "2026-03-20",
+      "predicted": "2026-03-20",
+      "status": "sample-positive",
+      "match": true
+    },
+    {
+      "month": "Zulhijah 1447",
+      "phase": "2026-05-16",
+      "date": "2026-05-18",
+      "predicted": "2026-05-18",
+      "status": "provisional-no-sampled-match",
+      "match": true
+    },
+    {
+      "month": "Muharam 1448",
+      "phase": "2026-06-15",
+      "date": "2026-06-16",
+      "predicted": "2026-06-16",
+      "status": "sample-positive",
+      "match": true
+    },
+    {
+      "month": "Safar 1448",
+      "phase": "2026-07-14",
+      "date": "2026-07-15",
+      "predicted": "2026-07-15",
+      "status": "sample-positive",
+      "match": true
+    }
+  ]
+}
