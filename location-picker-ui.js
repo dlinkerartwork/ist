@@ -32,14 +32,28 @@
   $('mapCenter').onclick=()=>safe(()=>{selected=validForm();center={lat:selected.lat,lon:selected.lon};draw()});
   $('mapZoomIn').onclick=()=>{zoom=Math.min(512,zoom*2);draw()};
   $('mapZoomOut').onclick=()=>{zoom=Math.max(1,zoom/2);draw()};
-  canvas.onclick=e=>safe(()=>{const r=canvas.getBoundingClientRect(),scale=canvas.width/360*zoom;const lon=center.lon+((e.clientX-r.left)*canvas.width/r.width-canvas.width/2)/scale,lat=center.lat-((e.clientY-r.top)*canvas.height/r.height-canvas.height/2)/scale;select(P.point(lat,lon,'map-point'),true)});
+  const pointers=new Map();let moved=false,started=null,lastPair=null;
+  function xy(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+  function view(){return {...center,zoom}}
+  function transform(from,to,ratio){const v=P.mapGesture(view(),from,to,ratio,canvas.width,canvas.height);center={lat:v.lat,lon:v.lon};zoom=v.zoom;draw()}
+  function pair(){const a=[...pointers.values()].slice(0,2);return a.length===2?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}:null}
+  function clearPointers(){pointers.clear();started=null;lastPair=null;moved=true}
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();const p=xy(e);if(!pointers.size){started=p;moved=false}pointers.set(e.pointerId,p);try{canvas.setPointerCapture(e.pointerId)}catch{}if(pointers.size>1){moved=true;lastPair=pair()}});
+  canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId),p=xy(e);pointers.set(e.pointerId,p);
+   if(pointers.size>=2){const q=pair();if(q&&lastPair&&lastPair.d>1&&q.d>1)transform(lastPair,q,q.d/lastPair.d);lastPair=q;return}
+   if(started&&!moved&&Math.hypot(p.x-started.x,p.y-started.y)>8)moved=true;
+   if(moved)transform(prev,p,1);
+  });
+  canvas.addEventListener('pointerup',e=>{if(!pointers.has(e.pointerId))return;const tap=pointers.size===1&&!moved,p=xy(e);pointers.delete(e.pointerId);lastPair=pair();if(!pointers.size){started=null;if(tap)safe(()=>{const c=P.mapPoint(view(),p,canvas.width,canvas.height);select(P.point(c.lat,c.lon,'map-point'),true)})}});
+  canvas.addEventListener('pointercancel',clearPointers);canvas.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))clearPointers()});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=xy(e);transform(p,p,Math.exp(Math.max(-1,Math.min(1,-e.deltaY*.002))))},{passive:false});
   for(const id of ['lat','lon','name','zoneInput','tz','locationMode'])$(id).addEventListener('input',()=>{sequence++;qr.stopCamera()});
   $('windowsLocate').hidden=!desktop;
   $('windowsLocate').onclick=async()=>{const id=++sequence;onStatus('Meminta lokasi Windows…');try{const x=await desktop.locate();if(id!==sequence||!$('dialog').open)return;select(P.point(x.lat,x.lon,'windows-estimate',x.accuracy));if(x.accuracy>1000){$('locationQRStep').open=true;onStatus('Perkiraan Windows lebih dari 1 km. Disarankan QR dari GPS HP di lokasi yang sama sebelum menyimpan.')}}catch(e){if(id===sequence){$('locationQRStep').open=true;onStatus('Lokasi Windows tidak tersedia: '+e.message+' · coba QR GPS HP di lokasi yang sama, lalu cari kota atau peta offline.')}}};
   $('locationShare').onclick=()=>safe(()=>{const c=getCfg(),l=getLocation();if(l.mode==='automatic'&&(!l.last||Date.now()-l.last.at>86400000))throw Error('Perbarui GPS terlebih dahulu.');const accuracy=P.quality(getQuality()).radius;$('locationCode').value=P.transfer(c,Date.now(),accuracy);qr.showQR($('locationCode').value);$('locationCode').select();onStatus('QR dan kode memuat koordinat lokasi tersimpan. Salin hanya ke perangkat tepercaya di lokasi yang sama.')});
   $('locationSensitivity').onclick=()=>safe(()=>{const p=validForm(),c={...getCfg(),...p,zone:$('zoneInput').value.trim(),tz:Number($('tz').value)},r=P.sensitivity(root.Engine,c,Date.now(),Number($('locationRadius').value));$('locationSensitivityResult').textContent=r.events.map(e=>e.name+': '+(e.maxSeconds===null?'tidak tersedia':e.maxSeconds.toFixed(1)+' dtk')+(e.missing?' ('+e.missing+' sampel tidak tersedia)':'')).join(' · ')+' — 16 sampel, bukan batas maksimum terjamin; tanpa margin, pembulatan, estimasi kutub atau jadwal impor.'});
   for(const id of ['lat','lon'])$(id).addEventListener('input',()=>showQuality({source:'manual'}));
-  return {showQuality,open(){sequence++;$('locationSearch').value='';$('locationResults').replaceChildren();$('locationMapStep').open=false;$('locationExtraStep').open=false;$('locationQRStep').open=false;showQuality(getQuality());selected=validForm();center={lat:selected.lat,lon:selected.lon};zoom=4;draw()},cancel(){sequence++;qr.cancel()}};
+  return {showQuality,open(){sequence++;clearPointers();$('locationSearch').value='';$('locationResults').replaceChildren();$('locationMapStep').open=false;$('locationExtraStep').open=false;$('locationQRStep').open=false;showQuality(getQuality());selected=validForm();center={lat:selected.lat,lon:selected.lon};zoom=4;draw()},cancel(){sequence++;clearPointers();qr.cancel()}};
  }
  root.ISTLocationPickerUI={mount};
 })(globalThis);

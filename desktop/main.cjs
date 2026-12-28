@@ -8,7 +8,7 @@ let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
 const E=require('../engine.js'),SDK=require('../ist-sdk.js');
 let mini=null,miniTimer=null;
 function refreshMini(){if(!mini||mini.isDestroyed())return;try{mini.webContents.send('ist:mini-snapshot',currentCfg?SDK.snapshot(Date.now(),currentCfg):null)}catch{mini.webContents.send('ist:mini-snapshot',null)}}
-function toggleMini(){if(mini&&!mini.isDestroyed()){mini.close();return}mini=new BrowserWindow({title:'IST Mini',width:330,height:245,resizable:true,alwaysOnTop:true,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});mini.webContents.setWindowOpenHandler(()=>({action:'deny'}));mini.webContents.on('will-navigate',e=>e.preventDefault());mini.webContents.on('will-attach-webview',e=>e.preventDefault());mini.webContents.once('did-finish-load',refreshMini);mini.once('ready-to-show',()=>{mini?.show();refreshMini()});mini.on('closed',()=>{mini=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null});mini.loadFile(path.join(__dirname,'widget.html')).catch(console.error);miniTimer=setInterval(refreshMini,5000)}
+function toggleMini(){if(mini&&!mini.isDestroyed()){mini.close();return}mini=new BrowserWindow({title:'IST Mini',width:330,height:245,resizable:false,transparent:true,frame:false,hasShadow:false,backgroundColor:'#00000000',alwaysOnTop:true,autoHideMenuBar:true,show:false,webPreferences:{preload:path.join(__dirname,'widget-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});mini.webContents.setWindowOpenHandler(()=>({action:'deny'}));mini.webContents.on('will-navigate',e=>e.preventDefault());mini.webContents.on('will-attach-webview',e=>e.preventDefault());mini.webContents.once('did-finish-load',refreshMini);mini.once('ready-to-show',()=>{mini?.show();refreshMini()});mini.on('closed',()=>{mini=null;if(miniTimer)clearInterval(miniTimer);miniTimer=null});mini.loadFile(path.join(__dirname,'widget.html')).catch(console.error);miniTimer=setInterval(refreshMini,5000)}
 const entry=path.join(__dirname,'..','index.html'),entryURL=pathToFileURL(entry).href;
 const iconPath=path.join(__dirname,'..','icon-192.png');
 let win=null,tray=null,quitting=false,timer=null,notifications=new Set(),currentCfg=null;
@@ -68,8 +68,8 @@ function createWindow(){
    const miniWindow=mini;if(!miniWindow)throw Error('Mini window missing');
    if(miniWindow.webContents.isLoading())await new Promise(resolve=>miniWindow.webContents.once('did-finish-load',resolve));
    refreshMini();
-   const miniOK=await miniWindow.webContents.executeJavaScript("new Promise(resolve=>setTimeout(()=>resolve(Boolean(window.istMini&&!window.istDesktop&&document.getElementById('status').textContent.includes('Snapshot regional'))),500))");
-   if(!miniOK)throw Error('Mini widget snapshot smoke failed');miniWindow.close();
+   const miniOK=await miniWindow.webContents.executeJavaScript("new Promise(resolve=>setTimeout(()=>resolve(Boolean(window.istMini&&!window.istDesktop&&document.getElementById('status').textContent.includes('Snapshot regional')&&getComputedStyle(document.body).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(document.documentElement).backgroundColor==='rgba(0, 0, 0, 0)')),500))");
+   if(!miniOK||miniWindow.isResizable())throw Error('Transparent mini widget snapshot smoke failed');const miniClosed=new Promise(resolve=>miniWindow.once('closed',resolve));miniWindow.webContents.executeJavaScript("document.getElementById('miniClose').click();true").catch(()=>{});await miniClosed;
    console.log('IST desktop mini snapshot smoke PASS');
    console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
   }catch(e){console.error(e);app.exit(1)}});
@@ -97,6 +97,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   ipcMain.handle('ist:azan-test',(e,n)=>{trusted(e);return azanStore.audio(slot(n))});
   ipcMain.handle('ist:azan-stop',e=>{trusted(e);stopAzan();return true});
   ipcMain.handle('ist:locate',e=>{trusted(e);if(!win.isVisible()||!win.isFocused())throw Error('Buka jendela IST untuk meminta lokasi.');return require('./location.cjs').locate()});
+  ipcMain.handle('ist:mini-close',e=>{if(!mini||e.sender!==mini.webContents||e.senderFrame?.url!==pathToFileURL(path.join(__dirname,'widget.html')).href)throw Error('Untrusted widget IPC');mini.close();return true});
   ipcMain.handle('ist:mini',e=>{trusted(e);toggleMini();return true});
   ipcMain.handle('ist:test',e=>{trusted(e);showAlarm({title:'IST Clock v1',body:'Tes notifikasi Windows'});return Notification.isSupported()});
   ipcMain.handle('ist:status',e=>{trusted(e);return {supported:Notification.isSupported(),autostart:login()}});

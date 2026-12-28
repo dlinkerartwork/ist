@@ -13,3 +13,7 @@ let now=0,requests=[],results=[],statuses=[];const ctrl=L.controller({now:()=>no
 assert(ctrl.start({force:true,prompt:true}));const id=ctrl.pending();assert(!ctrl.start());ctrl.cancel();assert(!ctrl.success(id,fix));assert(ctrl.start({force:true}));assert(ctrl.success(ctrl.pending(),fix));assert.equal(results.length,1);assert(!ctrl.start());now+=L.interval;assert(ctrl.start());assert(ctrl.failure(ctrl.pending(),'denied',true));now+=L.interval;assert(!ctrl.start());assert(ctrl.start({force:true,prompt:true}));assert(ctrl.success(ctrl.pending(),travel));
 assert.equal(results.length,2);assert.equal(requests.at(-1)[1],true);assert(ctrl.start({manual:true}));assert(ctrl.isManual());ctrl.cancel();assert(!ctrl.isManual());
 console.log(JSON.stringify({movement:'PASS',dateline:'PASS',accuracy:'PASS',zoneChange:'PASS',importGuards:'PASS',regionalPreserved:'PASS',staleCallback:'PASS',permissionDenial:'PASS',throttle:'PASS'}));
+
+const network={...fix,source:'network'};assert.equal(L.normalize({mode:'automatic',last:network}).last.source,'network');assert(L.valid(network));assert(!L.valid({...network,accuracy:5000}));assert(L.valid({...network,accuracy:5000},100000));let choice;
+const net=L.controller({request:(id,prompt,options)=>choice=options,onResult:()=>{},onStatus:()=>{}});net.start({manual:true,networkOnly:true,prompt:true});assert.equal(choice.networkOnly,true);assert.equal(choice.manual,true);
+console.log('Network provenance, manual accuracy confirmation and auto limit PASS');

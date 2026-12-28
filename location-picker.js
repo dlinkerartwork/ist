@@ -28,7 +28,7 @@
  function guard(old,next,worship){if(L.key(old)!==L.key(next)&&worship?.method==='official'&&worship.official?.location!==L.key(next))throw Error('Nonaktifkan kalender Hijriah impor sebelum mengubah lokasi.');return next}
  function quality(p){
   const source=p?.source||'unknown',a=p?.accuracy;
-  const labels={'gps':'GPS perangkat','phone-transfer':'QR/kode dari perangkat lain','windows-estimate':'Perkiraan Windows','city-reference':'Titik referensi kota','map-point':'Titik peta offline','manual':'Koordinat manual','unknown':'Lokasi tersimpan (sumber belum diketahui)'};
+  const labels={'gps':'GPS perangkat','network':'Lokasi jaringan perangkat','browser-location':'Lokasi browser (penyedia tidak diketahui)','phone-transfer':'QR/kode dari perangkat lain','windows-estimate':'Perkiraan Windows','city-reference':'Titik referensi kota','map-point':'Titik peta offline','manual':'Koordinat manual','unknown':'Lokasi tersimpan (sumber belum diketahui)'};
   const radius=Number.isFinite(a)&&a>=0&&a<=100000?a:null;
   const level=radius===null?'Belum terukur':radius<=100?'Sangat baik (dilaporkan)':radius<=1000?'Baik (dilaporkan)':radius<=5000?'Perkiraan': 'Akurasi rendah';
   return {source,radius,level,label:(labels[source]||labels.unknown)+' · '+level+(radius===null?'':' · radius '+Math.ceil(radius)+' m')+(source==='phone-transfer'?' · pastikan kedua perangkat berada di lokasi yang sama':'')};
@@ -50,5 +50,12 @@
   }
   return {radiusKm,samples,events,complete:events.every(e=>e.missing===0&&e.maxSeconds!==null),method:'raw-solar-sampled',imported:Boolean(c.timetable),globalMode:c.globalMode};
  }
- const api={point,parse,transfer,search,proposal,guard,quality,downgrade,sensitivity};if(typeof module==='object')module.exports=api;else root.ISTLocationPicker=api;
+ function mapPoint(view,p,w,h){const scale=w/360*view.zoom;return {lat:view.lat-(p.y-h/2)/scale,lon:view.lon+(p.x-w/2)/scale}}
+ function mapGesture(view,from,to,ratio,w,h){
+  if(!Number.isFinite(ratio)||ratio<=0||!(w>0&&h>0))throw Error('Gesture invalid');
+  const anchor=mapPoint(view,from,w,h),zoom=Math.max(1,Math.min(512,view.zoom*ratio)),scale=w/360*zoom;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  return {zoom,lat:clamp(anchor.lat+(to.y-h/2)/scale,-90,90),lon:clamp(anchor.lon-(to.x-w/2)/scale,-180,180)};
+ }
+ const api={point,parse,transfer,search,proposal,guard,quality,downgrade,sensitivity,mapPoint,mapGesture};if(typeof module==='object')module.exports=api;else root.ISTLocationPicker=api;
 })(globalThis);

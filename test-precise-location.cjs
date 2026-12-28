@@ -40,3 +40,9 @@ assert.equal(near.samples,16);assert(near.complete&&wide.complete);assert(near.e
 const polar=P.sensitivity(E,{...cfg,lat:90,lon:0,zone:'manual',tz:0},t,10);assert(!polar.complete);assert(polar.events.some(x=>x.missing));
 assert.throws(()=>P.sensitivity(E,cfg,t,101));assert.throws(()=>P.sensitivity(E,cfg,t,0));
 console.log(JSON.stringify({places:places.length,indonesia:places.filter(x=>x[2]==='Indonesia').length,quality:'PASS',downgrade:'PASS',near:near.events,wide:wide.events,polarUnavailable:'PASS'}));
+
+const v={lat:-6.9,lon:110.4,zoom:4},pos={x:410,y:130},target={x:460,y:180};
+const anchor=P.mapPoint(v,pos,720,360),z=P.mapGesture(v,pos,target,2,720,360),after=P.mapPoint(z,target,720,360);
+assert.equal(z.zoom,8);assert(Math.abs(anchor.lat-after.lat)<1e-9&&Math.abs(anchor.lon-after.lon)<1e-9);
+const pan=P.mapGesture(v,pos,target,1,720,360);assert.equal(pan.zoom,4);assert(P.mapGesture(v,pos,pos,1e9,720,360).zoom===512);assert(P.mapGesture(v,pos,pos,.0001,720,360).zoom===1);assert(P.quality({source:'network',accuracy:250}).label.includes('jaringan'));
+console.log('Pinch focal anchor, pan, zoom bounds, network quality PASS');

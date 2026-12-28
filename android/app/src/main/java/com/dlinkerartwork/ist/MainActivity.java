@@ -30,7 +30,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private Runnable timeout;
     private Location measured;
     private int locationId=-1;
-    private boolean locationPermissionPending=false;
+    private boolean locationPermissionPending=false,networkOnly=false,manualLocation=false;
     private SensorManager sensors;
     private Sensor rotation;
     private boolean compass=false,resumed=false;
@@ -88,10 +88,10 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void emit(String method,String text){js("window.ISTNative && window.ISTNative."+method+"("+JSONObject.quote(text)+")");}
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
     private class Bridge {
-        @JavascriptInterface public void requestTrackedLocation(int id,boolean prompt){runOnUiThread(()->{
+        @JavascriptInterface public void requestTrackedLocation(int id,boolean prompt,boolean networkOnly,boolean manual){runOnUiThread(()->{
             if(id<0)return;
             if(locationPermissionPending){locationFailure(id,"Permintaan izin lokasi masih berlangsung.",false);return;}
-            stopLocation();locationId=id;
+            stopLocation();locationId=id;MainActivity.this.networkOnly=networkOnly;manualLocation=manual;
             if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
                 if(!prompt){finishLocationError("Izin lokasi belum diberikan. Tekan Perbarui lokasi.",true);return;}
                 locationPermissionPending=true;
@@ -151,17 +151,32 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void stopLocation(){if(timeout!=null){handler.removeCallbacks(timeout);timeout=null;}if(listener!=null){try{locations.removeUpdates(listener);}catch(Exception ignored){}listener=null;}}
     private void locationFailure(int id,String msg,boolean denied){js("window.ISTNative && window.ISTNative.locationError("+JSONObject.quote(msg)+","+id+","+denied+")");}
     private void finishLocationError(String msg,boolean denied){int id=locationId;stopLocation();locationId=-1;if(id>=0)locationFailure(id,msg,denied);}
-    @SuppressWarnings("MissingPermission") private void locate(){
-        stopLocation();if(locationId<0)return;final int id=locationId;boolean fine=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
-        String provider=null;
-        if(fine&&locations.isProviderEnabled(LocationManager.GPS_PROVIDER))provider=LocationManager.GPS_PROVIDER;
-        else if(locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER))provider=LocationManager.NETWORK_PROVIDER;
-        if(provider==null){finishLocationError("Aktifkan layanan lokasi atau gunakan koordinat manual.",false);return;}
+    private void locate(){
+        stopLocation();if(locationId<0)return;
+        boolean fine=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
+        locateProvider(!networkOnly&&fine?LocationManager.GPS_PROVIDER:LocationManager.NETWORK_PROVIDER);
+    }
+    @SuppressWarnings("MissingPermission") private void locateProvider(String provider){
+        stopLocation();if(locationId<0)return;final int id=locationId;
+        final boolean gps=LocationManager.GPS_PROVIDER.equals(provider);
+        final Runnable fallback=()->{if(locationId!=id)return;if(gps)locateProvider(LocationManager.NETWORK_PROVIDER);else finishLocationError("Lokasi GPS/jaringan tidak tersedia atau kurang akurat. Cari kota atau gunakan QR.",false);};
         try{
-            listener=new LocationListener(){@Override public void onProviderEnabled(String provider){} @Override public void onProviderDisabled(String provider){} @Override public void onStatusChanged(String provider,int status,Bundle extras){} @Override public void onLocationChanged(Location l){if(locationId!=id)return;stopLocation();locationId=-1;measured=l;js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+(l.hasAccuracy()?l.getAccuracy():-1)+","+id+")");}};
+            if(!locations.isProviderEnabled(provider)){fallback.run();return;}
+            listener=new LocationListener(){
+                @Override public void onProviderEnabled(String p){}
+                @Override public void onProviderDisabled(String p){if(listener==this&&locationId==id)fallback.run();}
+                @Override public void onStatusChanged(String p,int status,Bundle extras){}
+                @Override public void onLocationChanged(Location l){
+                    if(listener!=this||locationId!=id)return;
+                    if(!DeviceFix.usable(l,gps||!manualLocation?1000:100000)){fallback.run();return;}
+                    stopLocation();locationId=-1;measured=l;
+                    js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+l.getAccuracy()+","+id+","+JSONObject.quote(gps?"gps":"network")+")");
+                }
+            };
+            final LocationListener activeListener=listener;
             locations.requestSingleUpdate(provider,listener,Looper.getMainLooper());
-            timeout=()->{if(locationId==id)finishLocationError("Lokasi belum ditemukan. Coba di luar ruangan atau isi manual.",false);};handler.postDelayed(timeout,20000);
-        }catch(Exception e){finishLocationError("Lokasi tidak tersedia.",false);}
+            timeout=()->{if(locationId==id&&listener==activeListener)fallback.run();};handler.postDelayed(timeout,gps?15000:10000);
+        }catch(Exception e){fallback.run();}
     }
     private void beginCompass(double lat,double lon){
         endCompass();

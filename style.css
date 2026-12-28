@@ -13,3 +13,5 @@ nav{flex-wrap:wrap}nav button{min-width:fit-content}#androidCompass{margin-top:1
 #locationQR{display:block;width:min(100%,300px);height:auto;image-rendering:pixelated;background:white;margin:12px auto}#qrVideo{width:100%;max-height:320px;background:#111}#locationQR[hidden],#qrVideo[hidden]{display:none}
 
 .location-step{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.location-step h3{font-size:14px;margin:0 0 8px}.location-step summary{font-weight:600;cursor:pointer}.location-step small{display:block;margin:6px 0}#locationDeviceStep button[hidden]{display:none}
+
+#locationMap{touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}

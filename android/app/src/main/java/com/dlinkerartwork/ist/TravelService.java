@@ -128,23 +128,28 @@ public final class TravelService extends Service {
     }
     private void schedule(){h.removeCallbacks(next);if(!closed&&active&&owner==this)h.postDelayed(next,INTERVAL);}
     private void failure(String msg){cancelRequest();sequence++;PrayerAlarms.clear(this);IstWidget.clearTravel(this);report(msg+" Alarm perjalanan ditangguhkan.",null);schedule();}
-    @SuppressWarnings("MissingPermission") private void sample(){
+    private void sample(){
         if(closed||!active||owner!=this||!ready)return;
         h.removeCallbacks(next);cancelRequest();final long id=++sequence;
-        if(!allowed(this)){stop(this,"Izin GPS/notifikasi tidak tersedia.");return;}
+        if(!allowed(this)){stop(this,"Izin lokasi/notifikasi tidak tersedia.");return;}
+        sampleProvider(id,LocationManager.GPS_PROVIDER);
+    }
+    @SuppressWarnings("MissingPermission") private void sampleProvider(long id,String provider){
+        if(closed||!active||id!=sequence)return;
+        cancelRequest();final boolean gps=LocationManager.GPS_PROVIDER.equals(provider);
+        final Runnable fallback=()->{if(closed||id!=sequence)return;if(gps)sampleProvider(id,LocationManager.NETWORK_PROVIDER);else failure("Lokasi GPS/jaringan tidak valid atau belum ditemukan.");};
         try{
-            String provider=manager.isProviderEnabled(LocationManager.GPS_PROVIDER)?LocationManager.GPS_PROVIDER:
-                    manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)?LocationManager.NETWORK_PROVIDER:null;
-            if(provider==null){failure("Layanan lokasi tidak aktif.");return;}
+            if(!manager.isProviderEnabled(provider)){fallback.run();return;}
             listener=new LocationListener(){
-                @Override public void onLocationChanged(Location l){if(id!=sequence||closed)return;cancelRequest();evaluate(id,l);}
+                @Override public void onLocationChanged(Location l){if(id!=sequence||closed||listener!=this)return;if(!DeviceFix.usable(l,1000)){fallback.run();return;}cancelRequest();evaluate(id,l);}
                 @Override public void onProviderEnabled(String p){}
-                @Override public void onProviderDisabled(String p){if(id==sequence&&!closed)failure("Penyedia lokasi dinonaktifkan.");}
+                @Override public void onProviderDisabled(String p){if(id==sequence&&!closed&&listener==this)fallback.run();}
                 @Override public void onStatusChanged(String p,int status,Bundle b){}
             };
+            final LocationListener activeListener=listener;
             manager.requestSingleUpdate(provider,listener,Looper.getMainLooper());
-            timeout=()->{if(id==sequence&&!closed)failure("GPS belum ditemukan.");};h.postDelayed(timeout,TIMEOUT);
-        }catch(Exception e){failure("GPS tidak tersedia.");}
+            timeout=()->{if(id==sequence&&!closed&&listener==activeListener)fallback.run();};h.postDelayed(timeout,gps?15000:10000);
+        }catch(Exception e){fallback.run();}
     }
     private void evaluate(long id,Location l){
         try{
@@ -152,7 +157,7 @@ public final class TravelService extends Service {
             if(!l.hasAccuracy()||age<0||age>120000||l.isFromMockProvider()){failure("Fix lokasi tidak valid atau kedaluwarsa.");return;}
             TimeZone z=TimeZone.getDefault();
             JSONObject fix=new JSONObject().put("lat",l.getLatitude()).put("lon",l.getLongitude()).put("accuracy",l.getAccuracy())
-                    .put("at",now-age).put("zone",z.getID()).put("tz",z.getOffset(now)/3600000.0);
+                    .put("at",now-age).put("source",LocationManager.GPS_PROVIDER.equals(l.getProvider())?"gps":"network").put("zone",z.getID()).put("tz",z.getOffset(now)/3600000.0);
             final String zone=z.getID();final long fixAt=now-age;
             timeout=()->{if(id==sequence&&!closed)failure("Perhitungan perjalanan timeout.");};h.postDelayed(timeout,TIMEOUT);
             worker.evaluateJavascript("ISTTravel.evaluate("+input.toString()+","+fix.toString()+","+now+")",value->{

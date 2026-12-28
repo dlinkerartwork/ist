@@ -9,3 +9,5 @@ function render(){
  put('status','Snapshot regional · '+new Date(s.generatedAt).toLocaleTimeString()+' · bukan jadwal resmi');
 }
 window.istMini.onSnapshot(s=>{last=s;render()});setInterval(render,1000);render();
+
+document.getElementById('miniClose').onclick=()=>window.istMini.close().catch(console.error);
