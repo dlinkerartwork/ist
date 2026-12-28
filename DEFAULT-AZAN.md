@@ -8,3 +8,5 @@ Both were decoded successfully with ffmpeg in the attachment environment. The pr
 
 ## Verification
 Run `npm run test:azan-assets` after copying both files. This deliberately fails if originals are absent or checksums differ. Normal CI verifies both-or-neither, selection and missing fallback, and prints pending if assets are absent. Android APK verification compares contained MP3 hashes when present; emulator metadata test checks both recordings when packaged, never plays synthetic alarm azan. Windows smoke checks actual Chromium MP3 metadata when available. Physical playback still needs UAT.
+
+The browser-only asset import workflow documented in BRANDING.md installs these exact originals from the approved ZIP and requests new Android and Windows builds after strict verification.

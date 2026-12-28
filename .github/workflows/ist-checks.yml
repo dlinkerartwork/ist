@@ -1,6 +1,8 @@
 name: IST v1 checks
 on:
   push:
+    paths-ignore:
+      - 'IST-v1-icon-and-azan-assets.zip'
   pull_request:
   workflow_dispatch:
 permissions:

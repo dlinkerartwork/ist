@@ -2,6 +2,8 @@ name: IST v1 Native Device Validation
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'IST-v1-icon-and-azan-assets.zip'
   workflow_dispatch:
 permissions:
   contents: read
