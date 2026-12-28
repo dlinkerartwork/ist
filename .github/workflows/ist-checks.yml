@@ -73,3 +73,5 @@ jobs:
         run: |
           node test-c1-century.cjs
           node test-universal-final.cjs
+      - name: Automatic location policy and request isolation
+        run: node test-location.cjs

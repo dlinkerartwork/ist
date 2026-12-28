@@ -27,6 +27,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private LocationListener listener;
     private Runnable timeout;
     private Location measured;
+    private int locationId=-1;
+    private boolean locationPermissionPending=false;
     private SensorManager sensors;
     private Sensor rotation;
     private boolean compass=false,resumed=false;
@@ -83,8 +85,15 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void emit(String method,String text){js("window.ISTNative && window.ISTNative."+method+"("+JSONObject.quote(text)+")");}
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
     private class Bridge {
-        @JavascriptInterface public void requestLocation(){runOnUiThread(()->{
-            if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},GPS);else locate();
+        @JavascriptInterface public void requestTrackedLocation(int id,boolean prompt){runOnUiThread(()->{
+            if(id<0)return;
+            if(locationPermissionPending){locationFailure(id,"Permintaan izin lokasi masih berlangsung.",false);return;}
+            stopLocation();locationId=id;
+            if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
+                if(!prompt){finishLocationError("Izin lokasi belum diberikan. Tekan Perbarui lokasi.",true);return;}
+                locationPermissionPending=true;
+                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},GPS);
+            }else locate();
         });}
         @JavascriptInterface public void startCompass(double lat,double lon){runOnUiThread(()->beginCompass(lat,lon));}
         @JavascriptInterface public void stopCompass(){runOnUiThread(()->endCompass());}
@@ -107,21 +116,23 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants){
         super.onRequestPermissionsResult(code,permissions,grants);
-        if(code==GPS){if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate();else emit("locationError","Izin lokasi ditolak; gunakan preset/manual.");}
+        if(code==GPS){locationPermissionPending=false;if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate();else finishLocationError("Izin lokasi ditolak; gunakan preset/manual.",true);}
         if(code==NOTIFY)notificationStatus();
     }
     private void stopLocation(){if(timeout!=null){handler.removeCallbacks(timeout);timeout=null;}if(listener!=null){try{locations.removeUpdates(listener);}catch(Exception ignored){}listener=null;}}
+    private void locationFailure(int id,String msg,boolean denied){js("window.ISTNative && window.ISTNative.locationError("+JSONObject.quote(msg)+","+id+","+denied+")");}
+    private void finishLocationError(String msg,boolean denied){int id=locationId;stopLocation();locationId=-1;if(id>=0)locationFailure(id,msg,denied);}
     @SuppressWarnings("MissingPermission") private void locate(){
-        stopLocation();endCompass();boolean fine=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
+        stopLocation();if(locationId<0)return;final int id=locationId;boolean fine=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
         String provider=null;
         if(fine&&locations.isProviderEnabled(LocationManager.GPS_PROVIDER))provider=LocationManager.GPS_PROVIDER;
         else if(locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER))provider=LocationManager.NETWORK_PROVIDER;
-        if(provider==null){emit("locationError","Aktifkan layanan lokasi atau gunakan koordinat manual.");return;}
+        if(provider==null){finishLocationError("Aktifkan layanan lokasi atau gunakan koordinat manual.",false);return;}
         try{
-            listener=new LocationListener(){@Override public void onProviderEnabled(String provider){} @Override public void onProviderDisabled(String provider){} @Override public void onStatusChanged(String provider,int status,Bundle extras){} @Override public void onLocationChanged(Location l){stopLocation();measured=l;js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+(l.hasAccuracy()?l.getAccuracy():-1)+")");}};
+            listener=new LocationListener(){@Override public void onProviderEnabled(String provider){} @Override public void onProviderDisabled(String provider){} @Override public void onStatusChanged(String provider,int status,Bundle extras){} @Override public void onLocationChanged(Location l){if(locationId!=id)return;stopLocation();locationId=-1;measured=l;js("window.ISTNative && window.ISTNative.location("+l.getLatitude()+","+l.getLongitude()+","+(l.hasAccuracy()?l.getAccuracy():-1)+","+id+")");}};
             locations.requestSingleUpdate(provider,listener,Looper.getMainLooper());
-            timeout=()->{stopLocation();emit("locationError","Lokasi belum ditemukan. Coba di luar ruangan atau isi manual.");};handler.postDelayed(timeout,20000);
-        }catch(Exception e){stopLocation();emit("locationError","Lokasi tidak tersedia.");}
+            timeout=()->{if(locationId==id)finishLocationError("Lokasi belum ditemukan. Coba di luar ruangan atau isi manual.",false);};handler.postDelayed(timeout,20000);
+        }catch(Exception e){finishLocationError("Lokasi tidak tersedia.",false);}
     }
     private void beginCompass(double lat,double lon){
         endCompass();
@@ -161,8 +172,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         if(request==OPEN&&chooser!=null){chooser.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);chooser=null;}
         if(request==SAVE){String text=pendingText;pendingText=null;if(uri!=null&&text!=null&&"content".equals(uri.getScheme()))try(OutputStream out=getContentResolver().openOutputStream(uri,"w")){if(out==null)throw new java.io.IOException();out.write(text.getBytes(StandardCharsets.UTF_8));toast("File tersimpan.");}catch(Exception e){toast("Gagal menyimpan file.");}}
     }
-    @Override protected void onResume(){super.onResume();resumed=true;if(web!=null)web.onResume();}
-    @Override protected void onPause(){resumed=false;endCompass();js("window.ISTNative && window.ISTNative.compassError('Kompas dijeda; aktifkan kembali.')");stopLocation();if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onResume(){super.onResume();resumed=true;if(web!=null){web.onResume();js("window.ISTNative && window.ISTNative.locationResume && window.ISTNative.locationResume()");}}
+    @Override protected void onPause(){resumed=false;endCompass();js("window.ISTNative && window.ISTNative.compassError('Kompas dijeda; aktifkan kembali.')");if(!locationPermissionPending&&locationId>=0)finishLocationError("Lokasi dijeda saat aplikasi tidak aktif.",false);if(web!=null)web.onPause();super.onPause();}
     @Override public void onBackPressed(){js("if(document.getElementById('dialog').open){document.getElementById('dialog').close()}else{openTab('home')}");}
     @Override protected void onDestroy(){stopLocation();endCompass();if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}if(web!=null){web.removeJavascriptInterface("ISTAndroid");web.destroy();web=null;}super.onDestroy();}
 }
