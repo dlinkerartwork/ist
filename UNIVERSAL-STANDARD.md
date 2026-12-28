@@ -33,3 +33,5 @@ Run node test-universal-research.cjs. Four seasonal dates per year, 2000–2099,
 4. Publish candidate policy/test data with independent astronomy and fiqh review. Only activate separate universal mode after user approval. Regional modes and product v1 preserved.
 
 Daily century audit infrastructure: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.md). Completion requires merged run evidence; no universal policy selection yet.
+
+Twilight research and observation ingestion: [TWILIGHT-RESEARCH.md](TWILIGHT-RESEARCH.md). Literature review and geometric simulations only; no field dataset or universal angle selected.

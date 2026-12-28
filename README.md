@@ -59,3 +59,5 @@ Android development build: [ANDROID.md](ANDROID.md). Native Java/WebView shell, 
 Universal standard research draft and century seasonal audit: [UNIVERSAL-STANDARD.md](UNIVERSAL-STANDARD.md). Existing regional prayer and calendar defaults unchanged.
 
 Global century validation: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.md), daily sharded audit of 100 test sites.
+
+Twilight research: [TWILIGHT-RESEARCH.md](TWILIGHT-RESEARCH.md); candidate angle simulation and provenance-aware observation comparison, separate from production schedules.
