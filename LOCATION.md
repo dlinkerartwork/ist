@@ -3,3 +3,5 @@ Web/PWA and Android foreground location only. Existing and new installations sta
 Geographic zone estimation supersedes the device-only behavior described above: see [GEOGRAPHIC-TIMEZONE.md](GEOGRAPHIC-TIMEZONE.md). Explicit conflict confirmation; existing import guards retained.
 
 Optional Android travel service: [BACKGROUND-LOCATION.md](BACKGROUND-LOCATION.md). Separate explicit session, no always-on location permission.
+
+Precise picker and Windows one-shot location estimate: [PRECISE-LOCATION.md](PRECISE-LOCATION.md).

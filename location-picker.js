@@ -14,14 +14,14 @@
   if(typeof s!=='string'||s.length>4096)throw Error('Input terlalu panjang atau tidak valid.');
   s=s.trim();if(pair.test(s))return parsePair(s);
   if(s.startsWith('ISTLOC1:')){
-   const x=JSON.parse(s.slice(8));
+   const x=JSON.parse(s.slice(8));if(!x||typeof x!=='object')throw Error('Kode lokasi tidak valid.');
    if(x.schema!==1||!Number.isSafeInteger(x.at)||x.at>now+60000||now-x.at>86400000)throw Error('Kode lokasi kedaluwarsa (24 jam) atau tidak valid.');
    return point(x.lat,x.lon,'phone-transfer',x.accuracy??null);
   }
   let u;try{u=new URL(s)}catch{throw Error('Masukkan koordinat, URL peta lengkap, atau kode ISTLOC1.')}
   if(u.protocol!=='https:'||u.username||u.password||u.port)throw Error('URL peta tidak valid.');
   if(['maps.app.goo.gl','goo.gl'].includes(u.hostname))throw Error('Buka tautan pendek di browser, lalu salin koordinat atau URL lengkap.');
-  if(!['google.com','www.google.com','maps.google.com','google.co.id','www.google.co.id'].includes(u.hostname)||(!u.pathname.startsWith('/maps')&&u.hostname!=='maps.google.com'))throw Error('Hanya URL Google Maps lengkap yang didukung.');
+  if(!['google.com','www.google.com','maps.google.com','google.co.id','www.google.co.id'].includes(u.hostname)||(!/^\/maps(?:\/|$)/.test(u.pathname)&&u.hostname!=='maps.google.com'))throw Error('Hanya URL Google Maps lengkap yang didukung.');
   for(const k of ['query','q']){const v=u.searchParams.get(k);if(v&&pair.test(v.trim()))return parsePair(v,'google-pin')}
   // !3d/!4d is often a selected place; reject multiple different pairs.
   const matches=[...u.pathname.matchAll(/!3d([+-]?\d+(?:\.\d+)?)!4d([+-]?\d+(?:\.\d+)?)/g)];
