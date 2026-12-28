@@ -92,3 +92,5 @@ Windows offline per-prayer audio while running in tray: [WINDOWS-AZAN.md](WINDOW
 Opt-in Android travel session with bounded regional alarms: [BACKGROUND-LOCATION.md](BACKGROUND-LOCATION.md).
 
 Widget and local device integration: [DEVICE-INTEGRATION.md](DEVICE-INTEGRATION.md). No cloud API or universal production activation.
+
+Local SDK/API commands: `npm run sdk:snapshot -- examples/sdk-settings.json` and optional authenticated loopback API `npm run sdk:serve -- examples/sdk-settings.json`. See DEVICE-INTEGRATION.md for token setup and limits.

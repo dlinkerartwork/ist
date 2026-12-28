@@ -87,3 +87,5 @@ jobs:
         run: node test-travel-location.cjs
       - name: Local SDK and widget data contract
         run: node test-ist-sdk.cjs
+      - name: Local API actual HTTP authentication and parity
+        run: node test-sdk-server.cjs
