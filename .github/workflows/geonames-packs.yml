@@ -1,0 +1,47 @@
+name: IST v1 GeoNames offline packs
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-geonames-packs.py'
+      - '.github/workflows/geonames-packs.yml'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'ALL for worldwide or ISO two-letter country code (e.g. ID)'
+        required: true
+        default: 'ALL'
+permissions:
+  contents: read
+jobs:
+  packs:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ${{
+          fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.scope) || '["ID","ALL"]')
+          }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SCOPE: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate builder
+        run: python3 scripts/build-geonames-packs.py --self-test
+      - name: Download official GeoNames dump
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$SCOPE" == ALL ]]; then name=allCountries; elif [[ "$SCOPE" =~ ^[A-Z]{2}$ ]]; then name="$SCOPE"; else echo 'Invalid scope'; exit 1; fi
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 1800 "https://download.geonames.org/export/dump/$name.zip" -o source.zip
+          sha256sum source.zip
+      - name: Build offline packs
+        run: python3 scripts/build-geonames-packs.py --source source.zip --out geo-output --scope "$SCOPE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IST-GeoNames-${{ matrix.scope }}
+          path: geo-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

@@ -101,3 +101,7 @@ jobs:
         run: node test-branding-assets.cjs
       - name: Windows desktop-only widget policy
         run: node test-desktop-widget.cjs
+      - name: GeoNames pack schema and search regression
+        run: node test-geo-packs.cjs
+      - name: GeoNames generator synthetic source validation
+        run: python3 scripts/build-geonames-packs.py --self-test

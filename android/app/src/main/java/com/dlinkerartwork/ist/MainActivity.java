@@ -74,6 +74,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams params){
                 if(chooser!=null)chooser.onReceiveValue(null);chooser=callback;
                 Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
+                if(params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
                 try{startActivityForResult(i,OPEN);}catch(ActivityNotFoundException e){chooser.onReceiveValue(null);chooser=null;}
                 return true;
             }
@@ -214,7 +215,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
         Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
-        if(request==OPEN&&chooser!=null){chooser.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);chooser=null;}
+        if(request==OPEN&&chooser!=null){java.util.ArrayList<Uri> chosen=new java.util.ArrayList<>();if(result==RESULT_OK&&data!=null&&data.getClipData()!=null){android.content.ClipData clip=data.getClipData();for(int n=0;n<clip.getItemCount()&&n<1000;n++){Uri u=clip.getItemAt(n).getUri();if(u!=null&&"content".equals(u.getScheme()))chosen.add(u);}}else if(uri!=null&&"content".equals(uri.getScheme()))chosen.add(uri);chooser.onReceiveValue(chosen.isEmpty()?null:chosen.toArray(new Uri[0]));chooser=null;}
         if(request==AZAN){
             int slot=azanImportSlot;azanImportSlot=-1;
             if(uri!=null&&AzanFiles.valid(slot)&&"content".equals(uri.getScheme())&&!azanCopying){

@@ -15,3 +15,5 @@ nav{flex-wrap:wrap}nav button{min-width:fit-content}#androidCompass{margin-top:1
 .location-step{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.location-step h3{font-size:14px;margin:0 0 8px}.location-step summary{font-weight:600;cursor:pointer}.location-step small{display:block;margin:6px 0}#locationDeviceStep button[hidden]{display:none}
 
 #locationMap{touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+
+#geoPackPanel{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px}#geoPackResults{width:100%;box-sizing:border-box}#geoPackStatus{overflow-wrap:anywhere}

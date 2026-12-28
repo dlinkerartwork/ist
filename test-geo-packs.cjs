@@ -1,0 +1,7 @@
+'use strict';
+const assert=require('node:assert/strict'),G=require('./geo-packs.js'),fs=require('node:fs');
+const p={schema:G.SCHEMA,source:'GeoNames',country:'ID',snapshot:'a'.repeat(64),part:1,parts:1,rows:[[1,'Srondol Wetan',['Srondol','Śrondol Wetan'],-7.04,110.43,'P.PPL',['Jawa Tengah','Semarang','Banyumanik'],'Asia/Jakarta'],[2,'Srondol Kulon',[],-7.05,110.42,'P.PPL',['Jawa Tengah','Semarang'],'Asia/Jakarta']]};
+const r=G.validate(p);assert.equal(r.length,2);assert(r[0].tokens.includes('ID:srondol'));assert.equal(G.rank(r,'srondol','Banyumanik')[0].id,1);assert.equal(G.rank(r,'śrondol wetan')[0].id,1);assert.equal(G.rank(r,'srondol','London').length,0);assert.equal(G.rank(r,'srondol')[0].accuracy,null);assert.equal(G.rank(r,'srondol')[0].source,'geonames-reference');
+assert.throws(()=>G.validate({...p,country:'XYZ'}));assert.throws(()=>G.validate({...p,rows:[p.rows[0],p.rows[0]]}));assert.throws(()=>G.validate({...p,rows:[[1,'bad',[],91,0,'P.PPL',[],'']]}));assert.throws(()=>G.validate({...p,part:2}));assert.throws(()=>G.validate({...p,rows:[]}));
+for(const path of ['index.html','sw.js','package.json','android/app/build.gradle','.github/workflows/android-build.yml'])for(const asset of ['geo-packs.js','geo-packs-ui.js'])assert(fs.readFileSync(path,'utf8').includes(asset),path);
+console.log('GeoNames pack schema, alias/admin search, coordinate validation and assets PASS (synthetic fixtures)');

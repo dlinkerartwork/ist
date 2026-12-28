@@ -28,7 +28,7 @@
  function guard(old,next,worship){if(L.key(old)!==L.key(next)&&worship?.method==='official'&&worship.official?.location!==L.key(next))throw Error('Nonaktifkan kalender Hijriah impor sebelum mengubah lokasi.');return next}
  function quality(p){
   const source=p?.source||'unknown',a=p?.accuracy;
-  const labels={'gps':'GPS perangkat','network':'Lokasi jaringan perangkat','browser-location':'Lokasi browser (penyedia tidak diketahui)','phone-transfer':'QR/kode dari perangkat lain','windows-estimate':'Perkiraan Windows','city-reference':'Titik referensi kota','map-point':'Titik peta offline','manual':'Koordinat manual','unknown':'Lokasi tersimpan (sumber belum diketahui)'};
+  const labels={'gps':'GPS perangkat','network':'Lokasi jaringan perangkat','browser-location':'Lokasi browser (penyedia tidak diketahui)','phone-transfer':'QR/kode dari perangkat lain','windows-estimate':'Perkiraan Windows','city-reference':'Titik referensi kota','geonames-reference':'Titik referensi GeoNames','map-point':'Titik peta offline','manual':'Koordinat manual','unknown':'Lokasi tersimpan (sumber belum diketahui)'};
   const radius=Number.isFinite(a)&&a>=0&&a<=100000?a:null;
   const level=radius===null?'Belum terukur':radius<=100?'Sangat baik (dilaporkan)':radius<=1000?'Baik (dilaporkan)':radius<=5000?'Perkiraan': 'Akurasi rendah';
   return {source,radius,level,label:(labels[source]||labels.unknown)+' · '+level+(radius===null?'':' · radius '+Math.ceil(radius)+' m')+(source==='phone-transfer'?' · pastikan kedua perangkat berada di lokasi yang sama':'')};
