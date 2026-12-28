@@ -93,3 +93,5 @@ jobs:
         run: node test-precise-location.cjs
       - name: Offline QR round trip and map asset isolation
         run: node test-location-qr.cjs
+      - name: Default azan mapping, original file checksums and fallback
+        run: node test-default-azan.cjs

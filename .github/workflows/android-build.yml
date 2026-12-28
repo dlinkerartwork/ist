@@ -35,6 +35,15 @@ jobs:
           for file in index.html engine.js worship.js lunar.js month-decision.js special-worship.js universal-preview.js universal-ui.js location-engine.js geographic-timezone.js native-alarm-plan.js travel-location.js travel-worker.html ist-sdk.js vendor/location-land.js location-picker.js location-picker-ui.js vendor/qrcode.js vendor/jsQR.js location-qr.js location-qr-ui.js vendor/tz-lookup.js vendor/geographic-places.js vendor/astronomy.browser.min.js; do
             unzip -l "$APK" "assets/$file" | grep -F "assets/$file"
           done
+          if [ -f assets/azan/Adzan.mp3 ] || [ -f assets/azan/Adzan_Subuh.mp3 ]; then
+            test -f assets/azan/Adzan.mp3
+            test -f assets/azan/Adzan_Subuh.mp3
+            for file in Adzan.mp3 Adzan_Subuh.mp3; do
+              test "$(unzip -p "$APK" "assets/assets/azan/$file" | sha256sum | cut -d' ' -f1)" = "$(sha256sum "assets/azan/$file" | cut -d' ' -f1)"
+            done
+          else
+            echo 'Original bundled MP3 assets pending; APK uses custom audio or notification fallback.'
+          fi
           mkdir -p dist
           cp "$APK" dist/IST-Clock-v1-Android-debug.apk
           sha256sum dist/IST-Clock-v1-Android-debug.apk

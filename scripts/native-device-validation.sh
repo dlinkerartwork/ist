@@ -9,7 +9,7 @@ adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee native-validation-output/instrumentation.txt
-grep -Eq 'OK \(3 tests\)' native-validation-output/instrumentation.txt
+grep -Eq 'OK \(4 tests\)' native-validation-output/instrumentation.txt
 adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity"
 for i in $(seq 1 45); do

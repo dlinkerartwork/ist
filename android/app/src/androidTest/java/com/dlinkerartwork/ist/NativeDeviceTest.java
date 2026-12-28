@@ -2,6 +2,9 @@ package com.dlinkerartwork.ist;
 import android.app.*;
 import android.content.*;
 import android.os.SystemClock;
+import android.content.res.AssetFileDescriptor;
+import android.media.MediaMetadataRetriever;
+import java.io.FileOutputStream;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.*;
@@ -14,12 +17,14 @@ import static org.junit.Assert.*;
 public class NativeDeviceTest {
     private Context c;
     private SharedPreferences alarm;
+    private int priorVolume;
     @Before public void setup(){
         c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         alarm=c.getSharedPreferences("ist_prayer_native_v1",Context.MODE_PRIVATE);
+        priorVolume=AzanFiles.volume(c,1);AzanFiles.volume(c,1,0); // No full azan during synthetic alarm delivery.
         main(()->{PrayerAlarms.clear(c);IstWidget.clear(c);alarm.edit().clear().commit();});
     }
-    @After public void cleanup(){main(()->{PrayerAlarms.clear(c);IstWidget.clear(c);alarm.edit().clear().commit();c.getSystemService(NotificationManager.class).cancelAll();});}
+    @After public void cleanup(){main(()->{PrayerAlarms.clear(c);IstWidget.clear(c);alarm.edit().clear().commit();c.getSystemService(NotificationManager.class).cancelAll();AzanFiles.volume(c,1,priorVolume);});}
     private void main(Runnable r){InstrumentationRegistry.getInstrumentation().runOnMainSync(r);}
     private JSONObject plan(long due,boolean travel)throws Exception{
         JSONObject event=new JSONObject().put("id","1|"+due).put("due",due).put("prayer",due).put("slot",1).put("kind","entry").put("title","IST emulator test").put("body","Synthetic notification, not prayer time").put("source","solar");
@@ -42,6 +47,30 @@ public class NativeDeviceTest {
         assertFalse(TravelService.isActive());
         String json=plan(System.currentTimeMillis()+60000,true).toString();
         main(()->{PrayerAlarms.replace(c,json);assertFalse(alarm.contains("plan"));});
+    }
+    @Test public void defaultAzanSelection()throws Exception{
+        assertEquals("Adzan_Subuh.mp3",AzanFiles.defaultName(0));
+        for(int n=1;n<5;n++)assertEquals("Adzan.mp3",AzanFiles.defaultName(n));
+        assertEquals(AzanFiles.hasDefault(c,0),AzanFiles.hasDefault(c,1));
+        boolean bundled=AzanFiles.hasDefault(c,0);
+        for(int n=0;n<5;n++){assertFalse("Fresh emulator must not have custom audio",AzanFiles.file(c,n).exists());assertEquals(bundled?"default":"none",AzanFiles.source(c,n));}
+        if(bundled)for(int n=0;n<2;n++){
+            try(AssetFileDescriptor fd=AzanFiles.openDefault(c,n)){
+                MediaMetadataRetriever m=new MediaMetadataRetriever();
+                try{m.setDataSource(fd.getFileDescriptor(),fd.getStartOffset(),fd.getLength());
+                    assertEquals("yes",m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
+                    long ms=Long.parseLong(m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+                    assertTrue(Math.abs(ms-(n==0?280051:203277))<3000);
+                }finally{m.release();}
+            }
+        }
+        // Synthetic private slot checks selection only, not decoding.
+        try{
+            try(FileOutputStream out=new FileOutputStream(AzanFiles.file(c,0))){out.write(new byte[]{1,2,3});}
+            assertEquals("custom",AzanFiles.source(c,0));assertEquals(bundled?"default":"none",AzanFiles.source(c,1));
+        }finally{AzanFiles.remove(c,0);}
+        assertEquals(bundled?"default":"none",AzanFiles.source(c,0));
+        assertFalse(AzanFiles.available(c,1)); // relative volume zero suppresses all audio
     }
     @Test public void widgetStorageExpiryAndIsolation()throws Exception{
         long now=System.currentTimeMillis();

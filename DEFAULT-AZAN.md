@@ -5,3 +5,6 @@ The source-code connector cannot directly read conversation binary attachments. 
 - assets/azan/Adzan.mp3 — 1423360 bytes; SHA256 43ade766272ff9c89c86908959df6ddd7f3a34961897caf09f965a3841e1bcd2
 - assets/azan/Adzan_Subuh.mp3 — 706744 bytes; SHA256 29b076d0e0eb2b279768d3e7a7787144131435400be2ddc3ed00049d60e2db34
 Both were decoded successfully with ffmpeg in the attachment environment. Confirm redistribution rights for the recordings before publicly distributing installers. Without these two files, the application retains custom audio and standard notification fallback; no bundled audio is claimed. Android Gradle sync and Electron package include the asset directory when supplied. No version bump or release.
+
+## Verification
+Run `npm run test:azan-assets` after copying both files. This deliberately fails if originals are absent or checksums differ. Normal CI verifies both-or-neither, selection and missing fallback, and prints pending if assets are absent. Android APK verification compares contained MP3 hashes when present; emulator metadata test checks both recordings when packaged, never plays synthetic alarm azan. Windows smoke checks actual Chromium MP3 metadata when available. Physical playback still needs UAT.
