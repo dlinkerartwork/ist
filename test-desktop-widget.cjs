@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),{script,apply}=require('./desktop/desktop-visibility.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),{script,apply,monitor}=require('./desktop/desktop-visibility.cjs');
 let visible=false,show=0,hide=0;
 const w={isDestroyed:()=>false,isVisible:()=>visible,showInactive:()=>{visible=true;show++},hide:()=>{visible=false;hide++}};
 apply(w,true,false);assert.equal(show,0);
@@ -16,3 +16,14 @@ assert(main.includes("title:'IST',width:330")&&main.includes('alwaysOnTop:false,
 assert(html.includes('<title>IST</title>')&&html.includes('<span>IST</span>')&&!html.includes('IST MINI'));
 assert(pkg.build.files.includes('desktop/desktop-visibility.cjs'));
 console.log('Desktop visibility transitions, native shell guard, title and packaging PASS');
+
+const {EventEmitter}=require('node:events');
+async function heartbeat(){
+ const child=new EventEmitter();child.stdout=new EventEmitter();child.stdout.setEncoding=()=>{};child.killed=false;child.kill=()=>{child.killed=true};
+ const states=[],m=monitor(v=>states.push(v),{platform:'win32',spawnProcess:(_exe,args)=>{assert(args.includes('-EncodedCommand'));assert(Buffer.from(args.at(-1),'base64').toString('utf16le').includes('IstDesktopGate'));return child}});
+ child.stdout.emit('data','desk');child.stdout.emit('data','top\r\n');assert.equal(await m.first,true);assert.equal(m.getState(),true);
+ child.stdout.emit('data','other\r\n');assert.equal(m.getState(),false);child.stdout.emit('data','desktop\n');assert.equal(m.getState(),true);
+ child.emit('exit',1);assert.equal(m.getState(),false);assert(child.killed);assert.deepEqual(states,[true,false,true,false]);
+ console.log('Desktop gate fragmented heartbeat, shell transitions and fail-closed exit PASS');
+}
+heartbeat().catch(e=>{console.error(e);process.exitCode=1});

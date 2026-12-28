@@ -13,12 +13,12 @@ function apply(window,desktop,ready){
 function monitor(onState,{spawnProcess=spawn,platform=process.platform,now=Date.now}={}){
  let child=null,timer=null,closed=false,state=null,last=now(),buffer='',settle;
  const first=new Promise(resolve=>settle=resolve);
- function publish(value){if(state===value)return;state=value;onState(value)}
+ function publish(value){state=value;onState(value)}
  function stop(){if(closed)return;closed=true;if(timer)clearInterval(timer);if(child&&!child.killed)child.kill();publish(false);settle(false)}
  if(platform!=='win32'){publish(false);settle(false);return {first,stop,getState:()=>state}}
  try{
   const exe=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
-  child=spawnProcess(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',script(process.pid)],{windowsHide:true,stdio:['ignore','pipe','ignore']});
+  child=spawnProcess(exe,['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script(process.pid),'utf16le').toString('base64')],{windowsHide:true,stdio:['ignore','pipe','ignore']});
   child.stdout.setEncoding('utf8');child.stdout.on('data',chunk=>{
    if(closed)return;buffer+=chunk;
    if(buffer.length>4096){stop();return}
