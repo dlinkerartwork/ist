@@ -59,6 +59,13 @@ function chains(){
  if(starts.length>1)W.parseStarts('date,hijriYear,hijriMonth\n'+starts.map(x=>[x.date,x.year,x.month].join(',')).join('\n'));
  return {method,completed:decisions.length,blocked,starts,decisions};});
 }
+// Require the candidate sunset to belong to the target local evening as
+// well as the post-cutoff UTC interval. A following local evening is not
+// evidence for the previous night. This is still a named sample, not PKG2.
+function americaWitnesses(d,j){
+ const zones=['America/Anchorage','America/Anchorage','America/Vancouver','America/Los_Angeles','America/Los_Angeles','America/Los_Angeles','America/Tijuana','America/Mexico_City','America/Lima','America/Santiago','America/Argentina/Buenos_Aires'];
+ return america.map((s,i)=>{const r=evaluateSite(d+D,d+2*D,j,s,false);return {...r,zone:zones[i],localDate:r.sunset===undefined?null:iso(E.day(r.sunset,{zone:zones[i]}))}}).filter(r=>r.status==='evaluated'&&r.khgt&&r.localDate===iso(d));
+}
 function report(){
  const phase=usno(),scans=phase.rows.map(x=>{const j=Date.parse(x.computed),d=Math.floor(j/D)*D;return scanDay(d,j)});
  const cases=[
@@ -66,8 +73,8 @@ function report(){
  {name:'KHGT Syawal',start:'2026-02-18',month:9,method:'khgt',expected:'2026-03-20'},
  {name:'MABIMS Ramadan',start:'2026-01-20',month:8,method:'mabims',expected:'2026-02-19'},
  {name:'MABIMS Syawal',start:'2026-02-19',month:9,method:'mabims',expected:'2026-03-21'}].map(x=>{const r=M.decide({...x,year:1447,region:'indonesia'},E.defaults);return {...x,predicted:r.start===null?null:iso(r.start),status:r.status,rule:r.rule||null}});
- const j=Date.parse(phase.rows[1].computed),d=Math.floor(j/D)*D,west=america.map(s=>evaluateSite(d+D,d+2*D,j,s,false)).filter(x=>x.status==='evaluated'&&x.khgt);
- return {kind:'research-only',phase,century:century(),grid:{stepDegrees:10,latMin:-80,latMax:80,sites:grid.length,utcWindows:scans.length,siteWindows:grid.length*scans.length,scans},americaAfterCutoff:{date:iso(d+D),sites:america.length,witnesses:west,warning:'Named mainland sample only; no land mask or exact NZ dawn validation'},authorityCases:cases,chains:chains(),decision:'not-approved; negative grid samples do not prove global absence; no calendar activation'};
+ const j=Date.parse(phase.rows[1].computed),d=Math.floor(j/D)*D,west=americaWitnesses(d,j);
+ return {kind:'research-only',phase,century:century(),grid:{stepDegrees:10,latMin:-80,latMax:80,sites:grid.length,utcWindows:scans.length,siteWindows:grid.length*scans.length,scans},americaAfterCutoff:{date:iso(d+D),sites:america.length,witnesses:west,warning:'Named mainland sample, same target local evening only; no land mask or exact NZ dawn validation'},authorityCases:cases,chains:chains(),decision:'not-approved; negative grid samples do not prove global absence; no calendar activation'};
 }
 if(require.main===module){const fs=require('node:fs');fs.writeFileSync(process.argv[2]||'uhc-validation-report.json',JSON.stringify(report(),null,2)+'\n')}
-module.exports={scores,yallop,odeh,evaluateSite,scanDay,grid,century,usno,chains,report};
+module.exports={scores,yallop,odeh,evaluateSite,scanDay,grid,century,usno,chains,americaWitnesses,report};
