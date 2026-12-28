@@ -6,7 +6,7 @@ const polygons=land.polygons.map((rings,id)=>{const xs=rings[0].map(x=>x[0]),ys=
 function contains(p,x,y){const [a,b,c,d]=p.bbox;return x>=a&&x<=c&&y>=b&&y<=d&&insideRing(x,y,p.rings[0])&&!p.rings.slice(1).some(r=>insideRing(x,y,r))}
 const mainland=new Set(polygons.filter(p=>[[-105,40],[-55,-10],[-150,64]].some(([x,y])=>contains(p,x,y))).map(p=>p.id));
 function classify(lat,lon){const p=polygons.find(p=>contains(p,wrap(lon),lat));return !p?'ocean-or-unmapped':mainland.has(p.id)?'american-mainland':'other-land'}
-const named=[['Makkah',21.4225,39.8262],['Alaska benchmark',56+48/60+49/3600,-(158+51/60+44/3600)],['Greenland benchmark',64+59/60+57.47/3600,42+3/60+3.47/3600],['Semarang',-6.97,110.42]];
+const named=[['Makkah',21.4225,39.8262],['Alaska benchmark',56+48/60+49/3600,-(158+51/60+44/3600)],['Northern Eurasia reference (42E)',64+59/60+57.47/3600,42+3/60+3.47/3600],['Semarang',-6.97,110.42]];
 function search(d,j,rule,{refine=true}={}){
  const start=rule==='PKG1'?d:d+D,end=start+D,seen=new Set(),stats={tested:0,eligible:0,noSunset:0,outside:0,coarse:0,refined:0},near=[];
  let witness=null;
