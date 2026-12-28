@@ -19,7 +19,7 @@
    plan.events=plan.events.filter(x=>x.due<plan.expires);
    if(plan.expires<=now)return fail('stale');
    if(!plan.enabled)return fail('disabled');
-   return {status:'accepted',cfg:next,last:accepted,plan,widget:SDK.snapshot(now,next,{expires:plan.expires}),geo:G.label(g)};
+   return {status:'accepted',cfg:next,last:accepted,plan,widget:SDK.widgetSnapshot(now,next,{expires:plan.expires}),geo:G.label(g)};
   }catch{return fail('calculation-failed')}
  }
  const api={evaluate,horizon,maxAge};if(typeof module==='object')module.exports=api;else root.ISTTravel=api;

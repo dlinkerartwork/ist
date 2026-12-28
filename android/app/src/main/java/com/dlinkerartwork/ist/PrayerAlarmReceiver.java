@@ -10,7 +10,7 @@ public final class PrayerAlarmReceiver extends BroadcastReceiver {
         String action=intent.getAction();
         if (PrayerAlarms.ACTION.equals(action)){PrayerAlarms.deliver(context,intent);IstWidget.refresh(context);}
         else if (Intent.ACTION_TIMEZONE_CHANGED.equals(action)){IstWidget.clearAutomatic(context);PrayerAlarms.zoneChanged(context);TravelService.changed(context);}
-        else if(Intent.ACTION_TIME_CHANGED.equals(action)&&TravelService.isActive())TravelService.changed(context);
+        else if(Intent.ACTION_TIME_CHANGED.equals(action)&&TravelService.isActive()){IstWidget.clear(context);TravelService.changed(context);}
         else if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
                 || Intent.ACTION_TIME_CHANGED.equals(action)

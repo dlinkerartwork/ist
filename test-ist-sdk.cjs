@@ -10,3 +10,10 @@ const pole=S.snapshot(now,{...c,lat:90,lon:0,zone:'manual',tz:0});assert.equal(p
 const ref=S.snapshot(now,{...c,lat:90,lon:0,zone:'manual',tz:0,globalMode:'reference'});assert(ref.clock);assert(ref.events.every(x=>x.source==='reference'));
 for(const file of ['index.html','sw.js','android/app/build.gradle','.github/workflows/android-build.yml','package.json','travel-worker.html'])assert(fs.readFileSync(file,'utf8').includes('ist-sdk.js'),file);
 console.log(JSON.stringify({sdk:'PASS',regionalParity:'PASS',privacy:'PASS',expiry:'PASS',polar:'PASS',assets:'PASS',events:s.events.length}));
+
+const w=S.widgetSnapshot(now,c);assert.equal(w.schema,'ist.widget.clock.v1');assert(w.expiresAt>now+2*3600000);assert(w.anchors[0].at<=now);assert(w.anchors.at(-1).at>=w.expiresAt);assert(!('location' in w));assert.equal(w.alarmScheduling,false);
+const model=E.anchors(d,c);
+for(const [i,l] of w.anchors.entries()){const r=w.anchors[i+1];if(!r)break;const t=Math.max(now,l.at)+Math.floor((Math.min(w.expiresAt,r.at)-Math.max(now,l.at))/2);if(t>=w.expiresAt)continue;const m=l.m+(t-l.at)*(r.m-l.m)/(r.at-l.at);assert.equal(E.fmt(m),E.fmt(E.state(t,model).ist));assert.equal(r.name,E.state(t,model).next.name)}
+const auto=S.widgetSnapshot(now,c,{expires:now+120000});assert.equal(auto.expiresAt,now+120000);assert(auto.anchors.at(-1).at>=auto.expiresAt);
+assert.throws(()=>S.widgetSnapshot(now,c,{expires:now}));assert.throws(()=>S.widgetSnapshot(now,{...c,lat:90,lon:0,zone:'manual',tz:0}));
+console.log('Widget segment interpolation, actual next anchor, fixed/automatic horizons and unavailable clock PASS');

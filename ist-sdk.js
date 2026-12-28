@@ -20,5 +20,20 @@
   return r;
  }
  function next(s,now){if(!s||s.schema!=='ist.regional.snapshot.v1'||!Number.isFinite(now)||now<s.generatedAt||now>=s.expiresAt)return null;return s.events.find(e=>e.at>=now)||null}
- const api={snapshot,next};if(typeof module==='object')module.exports=api;else root.ISTSDK=api;
+ // Private native widget model, distinct from the public two-hour SDK contract.
+ function widgetSnapshot(now,settings,{expires=now+48*3600000}={}){
+  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(expires)||expires<now||expires>now+48*3600000)throw Error('Invalid widget horizon');
+  const c=E.validate({...E.defaults,...settings}),d=E.day(now,c),a=E.anchors(d,c),s=E.state(now,a),clock=a.clock||a.a;
+  const start=clock.indexOf(s.prev);
+  const end=Math.min(expires,clock.at(-1).t);
+  if(end<=now||start<0)throw Error('Widget data expired');
+  // Include the first anchor at/after expiry for interpolation, never advertise it as an active countdown beyond expiry.
+  const anchors=[];
+  for(const x of clock.slice(start)){
+   anchors.push({at:x.t,m:x.m,name:x.name,source:x.source,civil:E.civil(x.t,c),ist:E.fmt(x.m)});
+   if(x.t>=end)break;
+  }
+  return {schema:'ist.widget.clock.v1',mode:'regional',alarmScheduling:false,generatedAt:now,expiresAt:end,zone:c.zone,anchors};
+ }
+ const api={snapshot,next,widgetSnapshot};if(typeof module==='object')module.exports=api;else root.ISTSDK=api;
 })(globalThis);

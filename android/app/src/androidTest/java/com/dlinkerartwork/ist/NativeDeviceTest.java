@@ -94,11 +94,17 @@ public class NativeDeviceTest {
     }
     @Test public void widgetStorageExpiryAndIsolation()throws Exception{
         long now=System.currentTimeMillis();
-        JSONObject event=new JSONObject().put("slot",1).put("at",now+60000).put("civil","12:00").put("source","solar");
-        JSONObject s=new JSONObject().put("schema","ist.regional.snapshot.v1").put("mode","regional").put("alarmScheduling",false).put("generatedAt",now).put("expiresAt",now+120000).put("zone","Asia/Jakarta").put("events",new JSONArray().put(event));
-        assertTrue(IstWidget.valid(s,now));assertNotNull(IstWidget.next(s,now));assertNull(IstWidget.next(s,now+120000));
+        JSONObject left=new JSONObject().put("at",now-60000).put("m",240).put("name","Subuh").put("civil","04:20").put("ist","04:00").put("source","solar");
+        JSONObject right=new JSONObject().put("at",now+60000).put("m",330).put("name","Terbit").put("civil","05:30").put("ist","05:30").put("source","solar");
+        JSONObject third=new JSONObject().put("at",now+240000).put("m",360).put("name","Duha").put("civil","05:33").put("ist","06:00").put("source","solar-estimate");
+        JSONObject s=new JSONObject().put("schema","ist.widget.clock.v1").put("mode","regional").put("alarmScheduling",false).put("generatedAt",now).put("expiresAt",now+120000).put("zone","Asia/Jakarta").put("anchors",new JSONArray().put(left).put(right).put(third));
+        assertTrue(IstWidget.valid(s,now,true));assertEquals("04:45",IstWidget.clock(s,now));assertEquals("Terbit",IstWidget.next(s,now).getString("name"));
+        assertEquals("05:30",IstWidget.clock(s,now+60000));assertNull(IstWidget.next(s,now+60000));assertNull(IstWidget.next(s,now+120000));
         main(()->{IstWidget.save(c,s.toString(),true,false);assertNotNull(IstWidget.read(c,System.currentTimeMillis()));IstWidget.clearAutomatic(c);assertNull(IstWidget.read(c,System.currentTimeMillis()));});
-        s.put("location",new JSONObject());assertFalse(IstWidget.valid(s,now));
-        s.remove("location");s.put("alarmScheduling",true);assertFalse(IstWidget.valid(s,now));
+        s.put("location",new JSONObject());assertFalse(IstWidget.valid(s,now,true));
+        s.remove("location");s.put("alarmScheduling",true);assertFalse(IstWidget.valid(s,now,true));
+        s.put("alarmScheduling",false);s.put("expiresAt",now+3*3600000L);assertFalse(IstWidget.valid(s,now,true));
+        s.put("expiresAt",now+120000);right.put("m",200);assertFalse(IstWidget.valid(s,now,true));
+        main(()->{android.view.View v=android.view.LayoutInflater.from(c).inflate(R.layout.ist_widget,null);assertTrue(v.findViewById(R.id.widget_countdown) instanceof android.widget.Chronometer);assertNotNull(v.findViewById(R.id.widget_clock));});
     }
 }

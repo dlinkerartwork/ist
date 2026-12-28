@@ -119,9 +119,9 @@ function refreshWidget(force=false){
  if(!android||typeof android.widgetSnapshot!=='function'||!window.ISTSDK||travelActive)return;
  try{const now=Date.now(),key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,deviceZone(),Math.floor(now/60000)]);
  if(!force&&key===widgetKey)return;
- let expires=now+2*3600000;
+ let expires=now+(locationState.mode==='automatic'?2:48)*3600000;
  if(locationState.mode==='automatic')expires=nativeLocationVerified&&nativeVerifiedDeviceZone===deviceZone()&&locationState.last?Math.max(now,Math.min(expires,locationState.last.at+2*3600000)):now;
- android.widgetSnapshot(JSON.stringify(ISTSDK.snapshot(now,cfg,{expires})),locationState.mode==='automatic');widgetKey=key;
+ android.widgetSnapshot(JSON.stringify(ISTSDK.widgetSnapshot(now,cfg,{expires})),locationState.mode==='automatic');widgetKey=key;
  }catch(e){android.clearWidgetSnapshot();widgetKey=''}
 }
 function initDevices(){
