@@ -2,9 +2,6 @@
 const assert=require('node:assert/strict'),E=require('./engine.js'),P=require('./location-picker.js'),L=require('./location-engine.js'),W=require('./desktop/location.cjs'),fs=require('node:fs');
 const d=Date.UTC(2026,11,28),cfg={...E.defaults};
 assert.equal(P.parse('-6.9667,110.4167').lon,110.4167);
-assert.equal(P.parse('https://www.google.com/maps/search/?api=1&query=-6.9667%2C110.4167').source,'google-pin');
-assert.equal(P.parse('https://www.google.com/maps/place/Test/@-6.9,110.4,12z/data=!3d-6.95!4d110.42').lat,-6.95);
-assert.equal(P.parse('https://www.google.com/maps/@-6.9,110.4,12z').source,'google-center');
 for(const s of ['https://maps.app.goo.gl/abc','https://evil.example/maps?q=0,0','https://www.google.com/mapsbad?q=0,0','http://www.google.com/maps?q=0,0','91,0','0,181','https://www.google.com/maps?q=Jakarta','https://www.google.com/maps/data=!3d1!4d2!3d3!4d4'])assert.throws(()=>P.parse(s),s);
 const transfer=P.transfer(cfg,d,30);assert.equal(P.parse(transfer,d).accuracy,30);assert.equal(P.parse(transfer,d).lat,cfg.lat);assert.throws(()=>P.parse(transfer,d+86400001));assert.throws(()=>P.parse(transfer,d-60001));
 assert(P.search('Semarang').some(x=>x.name.includes('Semarang')));assert(P.search('Jakarta').length);assert.equal(P.search('x').length,0);
@@ -26,4 +23,4 @@ for(const c of cities)for(const day of [d,Date.UTC(2026,2,20),Date.UTC(2026,5,21
  }
 }
 for(const file of ['index.html','sw.js','android/app/build.gradle','.github/workflows/android-build.yml','package.json'])for(const asset of ['location-picker.js','location-picker-ui.js','vendor/location-land.js'])assert(fs.readFileSync(file,'utf8').includes(asset),file+' '+asset);
-console.log(JSON.stringify({rows,offsetCases:cases,rawEvents:cases*5,maxDeltaMs:maxDelta,search:'PASS',urlParsing:'PASS',transfer:'PASS',importGuard:'PASS',windowsOutputValidation:'PASS',assets:'PASS'}));
+console.log(JSON.stringify({rows,offsetCases:cases,rawEvents:cases*5,maxDeltaMs:maxDelta,search:'PASS',urlRejection:'PASS',transfer:'PASS',importGuard:'PASS',windowsOutputValidation:'PASS',assets:'PASS'}));

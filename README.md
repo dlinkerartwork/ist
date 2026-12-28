@@ -97,4 +97,4 @@ Local SDK/API commands: `npm run sdk:snapshot -- examples/sdk-settings.json` and
 
 Precise location picker, Windows location estimate and local transfer code: [PRECISE-LOCATION.md](PRECISE-LOCATION.md).
 
-Google Maps HTTPS picker and offline QR transfer: [GOOGLE-MAPS-QR.md](GOOGLE-MAPS-QR.md).
+Offline map, city search and QR location transfer: [LOCATION-QR.md](LOCATION-QR.md).

@@ -77,10 +77,9 @@
       "vendor/qrcode.js",
       "vendor/jsQR.js",
       "location-qr.js",
-      "google-map-channel.js",
-      "location-online-ui.js",
       "vendor/QRCODE-LICENSE.txt",
-      "vendor/JSQR-LICENSE.txt"
+      "vendor/JSQR-LICENSE.txt",
+      "location-qr-ui.js"
     ],
     "win": {
       "target": [

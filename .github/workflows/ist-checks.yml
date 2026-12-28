@@ -91,5 +91,5 @@ jobs:
         run: node test-sdk-server.cjs
       - name: Precise location and solar UTC independence
         run: node test-precise-location.cjs
-      - name: Offline QR round trip and map message isolation
+      - name: Offline QR round trip and map asset isolation
         run: node test-location-qr.cjs

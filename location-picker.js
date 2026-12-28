@@ -18,20 +18,7 @@
    if(x.schema!==1||!Number.isSafeInteger(x.at)||x.at>now+60000||now-x.at>86400000)throw Error('Kode lokasi kedaluwarsa (24 jam) atau tidak valid.');
    return point(x.lat,x.lon,'phone-transfer',x.accuracy??null);
   }
-  let u;try{u=new URL(s)}catch{throw Error('Masukkan koordinat, URL peta lengkap, atau kode ISTLOC1.')}
-  if(u.protocol!=='https:'||u.username||u.password||u.port)throw Error('URL peta tidak valid.');
-  if(['maps.app.goo.gl','goo.gl'].includes(u.hostname))throw Error('Buka tautan pendek di browser, lalu salin koordinat atau URL lengkap.');
-  if(!['google.com','www.google.com','maps.google.com','google.co.id','www.google.co.id'].includes(u.hostname)||(!/^\/maps(?:\/|$)/.test(u.pathname)&&u.hostname!=='maps.google.com'))throw Error('Hanya URL Google Maps lengkap yang didukung.');
-  for(const k of ['query','q']){const v=u.searchParams.get(k);if(v&&pair.test(v.trim()))return parsePair(v,'google-pin')}
-  // !3d/!4d is often a selected place; reject multiple different pairs.
-  const matches=[...u.pathname.matchAll(/!3d([+-]?\d+(?:\.\d+)?)!4d([+-]?\d+(?:\.\d+)?)/g)];
-  const distinct=[...new Set(matches.map(m=>m[1]+','+m[2]))];
-  if(distinct.length===1)return parsePair(distinct[0],'google-pin');
-  if(distinct.length>1)throw Error('URL berisi beberapa titik. Salin koordinat titik yang dimaksud.');
-  const center=/@([+-]?\d+(?:\.\d+)?),([+-]?\d+(?:\.\d+)?)(?:,|\/|$)/.exec(u.pathname);
-  if(center)return point(+center[1],+center[2],'google-center');
-  const v=u.searchParams.get('center');if(v&&pair.test(v.trim()))return parsePair(v,'google-center');
-  throw Error('URL tidak berisi koordinat. Pilih titik di peta lalu salin lintang,bujur.');
+  throw Error('Masukkan koordinat lintang,bujur atau kode ISTLOC1.');
  }
  function transfer(c,now,accuracy=null){const p=point(c.lat,c.lon,'phone-transfer',accuracy);if(!Number.isSafeInteger(now))throw Error('Waktu tidak valid');return 'ISTLOC1:'+JSON.stringify({schema:1,lat:p.lat,lon:p.lon,accuracy:p.accuracy,at:now})}
  const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
