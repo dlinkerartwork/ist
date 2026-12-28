@@ -1,7 +1,7 @@
 'use strict';const E=Engine,$=id=>document.getElementById(id),KEY='ist-settings-v2';let cfg={...E.defaults};try{const stored=localStorage.getItem(KEY);if(stored)cfg=E.validate({...cfg,...JSON.parse(stored)});else{const old=JSON.parse(localStorage.getItem('ist-settings-v1')||'null');if(old)cfg=E.validate({...cfg,...old,zone:'manual'})}}catch{cfg={...E.defaults}};
 let data=null,dayKey=null,calcError='',rowKey='',monthData=[],currentTab='home',lastTick=null,played=new Set(),audio=null,wake=null,wantWake=false,installPrompt=null;
 const desktop=window.istDesktop||null,android=window.ISTAndroid||null;
-let pickerDraft=null,pickerSaved=null;try{pickerSaved=JSON.parse(localStorage.getItem('ist-location-source-v1')||'null')}catch{}
+let pickerDraft=null;
 function syncDesktop(){if(desktop)desktop.sync(cfg,(()=>{try{return localStorage.getItem('ist-azan-dual-v1')==='true'}catch{return false}})()).catch(e=>{console.error('Desktop sync failed',e);const el=$('desktopStatus');if(el)el.textContent='Sinkronisasi pengingat Windows gagal.';});}
 function save(){stopTravelForEdit();try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}syncDesktop();syncNativeAlarms();refreshWidget(true)}
 function setTheme(){document.documentElement.dataset.theme=cfg.theme==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):cfg.theme;}matchMedia('(prefers-color-scheme:light)').addEventListener('change',setTheme);setTheme();
@@ -108,7 +108,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
  };
 }
 
-const L=ISTLocation,GEO=window.ISTGeographic,LOCATION_KEY='ist-location-v1';let locationState=L.initial();
+const L=ISTLocation,GEO=window.ISTGeographic,LOCATION_KEY='ist-location-v1';let pickerSaved=null;try{pickerSaved=JSON.parse(localStorage.getItem('ist-location-source-v1')||'null')}catch{}let locationState=L.initial();
 try{locationState=L.normalize(JSON.parse(localStorage.getItem(LOCATION_KEY)||'null'))}catch{}
 if(desktop&&locationState.mode==='automatic')locationState.mode='manual';
 let locationMessage='',geoPending=null,geoApproval=null,geoMessage='';
