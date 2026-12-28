@@ -63,3 +63,5 @@ jobs:
         run: node test-global-calendar.cjs
       - name: Universal Hijri candidate numbering, provenance and sunset boundary
         run: node test-uhc-candidate.cjs
+      - name: Integrated universal research contract and isolation
+        run: node test-universal-contract.cjs

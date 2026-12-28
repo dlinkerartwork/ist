@@ -47,3 +47,5 @@ Universal Hijri validation research: [UHC-VALIDATION.md](UHC-VALIDATION.md). Cen
 Global calendar decision research: [GLOBAL-CALENDAR.md](GLOBAL-CALENDAR.md). Positive evidence and provisional dates distinguished; century workflow pending verification.
 
 IST-UHC C1 companion candidate: [IST-UHC-CANDIDATE.md](IST-UHC-CANDIDATE.md). Century sampled decisions completed; numbered candidate century report requires new run. Production gate remains blocked.
+
+Integrated C1 specification and executable research contract: [IST-UNIVERSAL-SPEC.md](IST-UNIVERSAL-SPEC.md). No activation or policy approval.

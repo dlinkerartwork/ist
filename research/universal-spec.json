@@ -1,0 +1,119 @@
+{
+  "id": "IST-UNIVERSAL-C1",
+  "productVersion": "v1",
+  "status": "research-only",
+  "productionEnabled": false,
+  "approval": "not-approved",
+  "components": {
+    "time": "IST-UTS-C1",
+    "hisab": "IST-UHS-C1",
+    "calendar": "IST-UHC-C1"
+  },
+  "time": {
+    "physical": "UTC epoch milliseconds",
+    "civil": "IANA zone or explicit fixed offset",
+    "cycle": "civil date of solar transit",
+    "scale": "unwrapped IST minutes; 1440 per complete cycle",
+    "interpolation": "piecewise-linear, positive ordered intervals",
+    "anchors": [
+      {
+        "id": "lastThird",
+        "minute": 60,
+        "kind": "optional"
+      },
+      {
+        "id": "fajr",
+        "minute": 240,
+        "kind": "mandatory"
+      },
+      {
+        "id": "rise",
+        "minute": 330,
+        "kind": "optional"
+      },
+      {
+        "id": "duha",
+        "minute": 360,
+        "kind": "optional"
+      },
+      {
+        "id": "noonCaution",
+        "minute": 705,
+        "kind": "optional"
+      },
+      {
+        "id": "dhuhr",
+        "minute": 720,
+        "kind": "mandatory"
+      },
+      {
+        "id": "asr",
+        "minute": 900,
+        "kind": "mandatory"
+      },
+      {
+        "id": "sunsetCaution",
+        "minute": 1050,
+        "kind": "optional"
+      },
+      {
+        "id": "maghrib",
+        "minute": 1080,
+        "kind": "mandatory"
+      },
+      {
+        "id": "isha",
+        "minute": 1140,
+        "kind": "mandatory"
+      }
+    ],
+    "rateWarning": {
+      "min": 0.2,
+      "max": 5,
+      "clamp": false
+    },
+    "missing": "explicit unavailable, never fabricate anchors",
+    "inverse": "within supplied ordered anchor window only"
+  },
+  "modes": {
+    "regional": {
+      "preserve": true
+    },
+    "experimental": {
+      "default": "strict",
+      "explicitAlternatives": [
+        "angle",
+        "seventh",
+        "reference"
+      ],
+      "alarms": false,
+      "officialCalendar": false,
+      "persist": false
+    },
+    "universalProduction": {
+      "enabled": false
+    }
+  },
+  "gates": {
+    "fieldFajr": "open",
+    "fieldIsha": "open",
+    "fiqhReview": "open",
+    "polarPolicy": "open",
+    "candidateSolarCentury": "open",
+    "calendarNegativeCoverage": "open",
+    "pkg2Exact": "open",
+    "calendarAuthorityComparison": "open",
+    "dateLineDiscontinuity": "open",
+    "deviceUAT": "open",
+    "explicitApproval": "required"
+  },
+  "contracts": {
+    "solarUnavailableDoesNotInvalidateCivil": true,
+    "calendarUnavailableDoesNotInvalidateSolar": true,
+    "calendarBoundaryUsesLocalSunsetNotScheduledMaghrib": true,
+    "estimatedSolarDoesNotSupplyHijriSunset": true,
+    "regionalSettingsNeverMutated": true,
+    "alarmScheduling": "UTC only; research preview cannot schedule",
+    "authorityImport": "forbidden for research output"
+  }
+}

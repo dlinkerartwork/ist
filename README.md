@@ -73,3 +73,5 @@ Universal Hijri research: [UHC-VALIDATION.md](UHC-VALIDATION.md). Independent ph
 Global calendar decision research: [GLOBAL-CALENDAR.md](GLOBAL-CALENDAR.md); pinned land mask and adaptive sampled UTC search. No active calendar change.
 
 Research-only IST-UHC C1: [IST-UHC-CANDIDATE.md](IST-UHC-CANDIDATE.md). Numbered provisional calendar with explicit source status and local sunset lookup; no activation.
+
+Integrated research specification: [IST-UNIVERSAL-SPEC.md](IST-UNIVERSAL-SPEC.md) (UTS/UHS/UHC C1, isolated preview contract, production blocked).
