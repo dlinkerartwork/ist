@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),E=require('./engine.js'),P=require('./native-alarm-plan.js');
 const now=Date.UTC(2026,11,28,3),c={...E.defaults,alarm:true,lead:5},before=JSON.stringify(c);
 const a=P.build(now,c);assert.equal(a.enabled,true);assert.equal(a.expires-now,30*E.DAY);assert(a.events.length>=145&&a.events.length<=155);
-for(const [i,x] of a.events.entries()){assert(x.due>now&&x.due<a.expires);assert.equal(x.prayer-x.due,5*E.MIN);assert(i===0||x.due>=a.events[i-1].due);assert(x.source==='solar')}
+for(const [i,x] of a.events.entries()){assert(x.due>now&&x.due<a.expires);assert.equal(x.prayer-x.due,5*E.MIN);assert.equal(x.kind,'pre');assert(i===0||x.due>=a.events[i-1].due);assert(x.source==='solar')}
 assert.equal(new Set(a.events.map(x=>x.id)).size,a.events.length);assert.equal(JSON.stringify(c),before);
 assert.equal(P.build(now,{...c,alarm:false}).events.length,0);
 assert.equal(P.build(now,c,'automatic',{at:now},false).enabled,false);

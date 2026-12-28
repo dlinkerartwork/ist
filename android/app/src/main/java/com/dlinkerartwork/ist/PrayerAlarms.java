@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat;
  * All public entry points execute on the process main thread. */
 final class PrayerAlarms {
     static final String ACTION="com.dlinkerartwork.ist.PRAYER_DUE";
-    private static final String CHANNEL="ist_prayer_native", PREF="ist_prayer_native_v1";
+    private static final String CHANNEL="ist_prayer_native", QUIET="ist_prayer_audio_v1", PREF="ist_prayer_native_v1";
     private static final long DAY=86400000L, LATE=5*60000L;
     private static final int REQUEST=7301;
     private PrayerAlarms(){}
@@ -27,7 +27,8 @@ final class PrayerAlarms {
         return n.areNotificationsEnabled()&&(ch==null||ch.getImportance()!=NotificationManager.IMPORTANCE_NONE);
     }
     static void channel(Context c){
-        c.getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL,"Pengingat salat IST (native)",NotificationManager.IMPORTANCE_HIGH));
+        NotificationManager n=c.getSystemService(NotificationManager.class);n.createNotificationChannel(new NotificationChannel(CHANNEL,"Pengingat salat IST (native)",NotificationManager.IMPORTANCE_HIGH));
+        NotificationChannel q=new NotificationChannel(QUIET,"Waktu salat dengan audio lokal",NotificationManager.IMPORTANCE_LOW);q.setSound(null,null);n.createNotificationChannel(q);
     }
     private static Intent alarmIntent(Context c){return new Intent(c,PrayerAlarmReceiver.class).setAction(ACTION);}
     private static void cancel(Context c){
@@ -35,7 +36,7 @@ final class PrayerAlarms {
         if(pi!=null){manager(c).cancel(pi);pi.cancel();}
     }
     static void clear(Context c){
-        cancel(c);prefs(c).edit().remove("plan").remove("token").remove("deviceZone").commit();
+        AzanService.stop(c);cancel(c);prefs(c).edit().remove("plan").remove("token").remove("deviceZone").commit();
     }
     private static JSONObject read(Context c){
         try{return new JSONObject(prefs(c).getString("plan",""));}catch(Exception e){return null;}
@@ -65,13 +66,15 @@ final class PrayerAlarms {
             boolean automatic=p.getBoolean("automatic"),enabled=p.getBoolean("enabled");
             JSONArray events=p.getJSONArray("events");
             if(!enabled){clear(c);return "Android · alarm nonaktif atau lokasi otomatis belum terkonfirmasi.";}
-            if(expires<=now||expires>now+(automatic?DAY:30*DAY)+60000||events.length()>170)throw new IllegalArgumentException("expiry/count");
+            if(expires<=now||expires>now+(automatic?DAY:30*DAY)+60000||events.length()>340)throw new IllegalArgumentException("expiry/count");
             long prior=0;Set<String> ids=new HashSet<>();JSONArray valid=new JSONArray();
             for(int i=0;i<events.length();i++){
                 JSONObject x=events.getJSONObject(i);long due=x.getLong("due"),prayer=x.getLong("prayer");
                 String id=x.getString("id"),title=x.getString("title"),body=x.getString("body"),source=x.getString("source");
+                String kind=x.getString("kind");int slot=x.getInt("slot");
+                if(!AzanFiles.valid(slot)||!("pre".equals(kind)||"entry".equals(kind))||("entry".equals(kind)?due!=prayer:due>=prayer)||!id.equals(("pre".equals(kind)?"pre:":"")+slot+"|"+prayer))throw new IllegalArgumentException("kind/slot");
                 if(due<prior||due>=expires||prayer<due||prayer-due>15*60000L
-                        ||!id.matches("[0-4]\\|[0-9]{10,15}")||!id.endsWith("|"+prayer)||!ids.add(id)
+                        ||!id.matches("(pre:)?[0-4]\\|[0-9]{10,15}")||!id.endsWith("|"+prayer)||!ids.add(id)
                         ||title.length()>160||body.length()>300||source.length()>40)throw new IllegalArgumentException("event");
                 prior=due;if(due>now&&!isFired(c,id))valid.put(x);
             }
@@ -143,7 +146,12 @@ final class PrayerAlarms {
         channel(c);
         PendingIntent open=PendingIntent.getActivity(c,REQUEST,new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         String body=x.optString("body")+(delay>=60000?" · pengingat terlambat "+(delay/60000)+" menit":"");
-        Notification n=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_ist).setContentTitle(x.optString("title"))
+        boolean entry="entry".equals(x.optString("kind"));
+        int slot=x.optInt("slot",-1);
+        boolean custom=entry&&AzanFiles.valid(slot)&&AzanFiles.file(c,slot).isFile();
+        boolean started=custom&&AzanService.play(c,slot,false);
+        if(custom&&!started)body+=" · audio tidak diputar (volume, izin atau mode senyap/DND).";
+        Notification n=new Notification.Builder(c,custom?QUIET:CHANNEL).setSmallIcon(R.drawable.ic_ist).setContentTitle(x.optString("title"))
                 .setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))
                 .setWhen(x.optLong("due")).setShowWhen(true).setContentIntent(open).setAutoCancel(true).build();
         try{c.getSystemService(NotificationManager.class).notify(x.optString("id"),REQUEST,n);}catch(SecurityException ignored){}

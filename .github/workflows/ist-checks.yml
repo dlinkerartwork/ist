@@ -79,3 +79,5 @@ jobs:
         run: node test-geographic-timezone.cjs
       - name: Regional native alarm UTC plan and expiry
         run: node test-native-alarm-plan.cjs
+      - name: Separate pre-prayer and entry audio alarm events
+        run: node test-azan-plan.cjs

@@ -99,6 +99,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
  locationError:(msg,id,denied)=>locationController.failure(id,msg,denied),
  locationResume:()=>{refreshAuto();syncNativeAlarms()},
  alarmPlanStatus:msg=>$('desktopStatus').textContent=msg,
+ azanInfo:(slot,name,volume)=>{if(Number($('azanSlot').value)===slot){$('azanFile').textContent=name||'Belum ada audio — notifikasi standar';$('azanVolume').value=volume;$('azanVolumeText').textContent=volume+'%'}},
+ azanStatus:msg=>$('azanStatus').textContent=msg,
  compassError:msg=>$('compassResult').textContent=msg,
  heading:heading=>{const q=W.qibla(cfg.lat,cfg.lon);if(q===null){$('compassResult').textContent='Kiblat tidak unik.';return;}const delta=((q-heading+540)%360)-180;$('compassResult').textContent='Arah ponsel '+heading.toFixed(1)+'° · kiblat '+q.toFixed(1)+'° · '+(Math.abs(delta)<=5?'Hampir sejajar': 'Putar '+(delta>0?'kanan ':'kiri ')+Math.abs(delta).toFixed(1)+'°')+' (perkiraan sensor).'},
  notificationStatus:msg=>$('notify').textContent=msg
@@ -109,10 +111,12 @@ const L=ISTLocation,GEO=window.ISTGeographic,LOCATION_KEY='ist-location-v1';let 
 try{locationState=L.normalize(JSON.parse(localStorage.getItem(LOCATION_KEY)||'null'))}catch{}
 if(desktop&&locationState.mode==='automatic')locationState.mode='manual';
 let locationMessage='',geoPending=null,geoApproval=null,geoMessage='';
-let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null;
+let nativeLocationVerified=false,nativePlanKey='',nativeVerifiedDeviceZone=null,azanDual=false;
+try{azanDual=localStorage.getItem('ist-azan-dual-v1')==='true'}catch{}
+function initAzan(){if(!android)return;const slot=()=>Number($('azanSlot').value);$('azanPanel').hidden=false;$('azanDual').checked=azanDual;$('azanDual').onchange=()=>{azanDual=$('azanDual').checked;try{localStorage.setItem('ist-azan-dual-v1',String(azanDual))}catch{}syncNativeAlarms(true)};$('azanSlot').onchange=()=>android.azanInfo(slot());$('azanImport').onclick=()=>android.importAzan(slot());$('azanRemove').onclick=()=>android.removeAzan(slot());$('azanTest').onclick=()=>android.testAzan(slot());$('azanStop').onclick=()=>android.stopAzan();$('azanVolume').oninput=()=>$('azanVolumeText').textContent=$('azanVolume').value+'%';$('azanVolume').onchange=()=>android.azanVolume(slot(),Number($('azanVolume').value));android.azanInfo(slot())}
 function syncNativeAlarms(force=false){
  if(!android||!window.ISTNativeAlarmPlan)return;
- try{const now=Date.now();if(locationState.mode==='automatic'&&nativeVerifiedDeviceZone!==deviceZone())nativeLocationVerified=false;const key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,E.day(now,cfg)]);if(!force&&key===nativePlanKey){android.refreshAlarmStatus();return}const plan=ISTNativeAlarmPlan.build(now,cfg,locationState.mode,locationState.last,nativeLocationVerified);android.replaceAlarmPlan(JSON.stringify(plan));nativePlanKey=key}catch(e){nativePlanKey='';android.clearAlarmPlan();$('desktopStatus').textContent='Alarm native gagal: '+e.message}
+ try{const now=Date.now();if(locationState.mode==='automatic'&&nativeVerifiedDeviceZone!==deviceZone())nativeLocationVerified=false;const key=JSON.stringify([cfg,locationState.mode,locationState.last?.at,nativeLocationVerified,E.day(now,cfg),azanDual]);if(!force&&key===nativePlanKey){android.refreshAlarmStatus();return}const plan=ISTNativeAlarmPlan.build(now,cfg,locationState.mode,locationState.last,nativeLocationVerified,azanDual);android.replaceAlarmPlan(JSON.stringify(plan));nativePlanKey=key}catch(e){nativePlanKey='';android.clearAlarmPlan();$('desktopStatus').textContent='Alarm native gagal: '+e.message}
 }
 function suspendNativeLocation(){nativeLocationVerified=false;syncNativeAlarms(true)}
 function saveLocation(){try{localStorage.setItem(LOCATION_KEY,JSON.stringify(locationState))}catch{}}
@@ -194,4 +198,4 @@ window.addEventListener('focus',()=>refreshAuto());
 locationUI();
 setInterval(()=>{refreshAuto();if(android)syncNativeAlarms()},60000);
 
-render();if(android)android.ready(Boolean(data&&E.fixed.join(',')==='240,720,900,1080,1140'&&window.Lunar&&window.SpecialWorship&&window.MonthDecision));setInterval(render,250);syncNativeAlarms(true);refreshAuto(true,false);
+render();if(android)android.ready(Boolean(data&&E.fixed.join(',')==='240,720,900,1080,1140'&&window.Lunar&&window.SpecialWorship&&window.MonthDecision));setInterval(render,250);initAzan();syncNativeAlarms(true);refreshAuto(true,false);

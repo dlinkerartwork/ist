@@ -20,7 +20,9 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity implements SensorEventListener {
     private static final String HOST="appassets.androidplatform.net", ENTRY="https://"+HOST+"/assets/index.html", CHANNEL="ist_prayer_foreground";
-    private static final int GPS=11, NOTIFY=12, OPEN=13, SAVE=14;
+    private static final int GPS=11, NOTIFY=12, OPEN=13, SAVE=14, AZAN=15;
+    private int azanImportSlot=-1;
+    private boolean azanCopying=false;
     private WebView web;
     private Handler handler=new Handler(Looper.getMainLooper());
     private LocationManager locations;
@@ -105,6 +107,23 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void clearAlarmPlan(){runOnUiThread(()->{PrayerAlarms.clear(MainActivity.this);emit("alarmPlanStatus","Android · rencana alarm dibatalkan.");});}
         @JavascriptInterface public void refreshAlarmStatus(){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.status(MainActivity.this)));}
         @JavascriptInterface public void requestExactAlarm(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=31&&!PrayerAlarms.exact(MainActivity.this)){try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(ActivityNotFoundException e){emit("alarmPlanStatus","Buka pengaturan Alarm & pengingat Android.");}}else emit("alarmPlanStatus",PrayerAlarms.restore(MainActivity.this));});}
+        @JavascriptInterface public void azanInfo(int slot){runOnUiThread(()->sendAzanInfo(slot));}
+        @JavascriptInterface public void azanVolume(int slot,int value){runOnUiThread(()->{AzanFiles.volume(MainActivity.this,slot,value);sendAzanInfo(slot);});}
+        @JavascriptInterface public void importAzan(int slot){runOnUiThread(()->{
+            if(!resumed||!AzanFiles.valid(slot)||azanImportSlot>=0||azanCopying)return;
+            azanImportSlot=slot;
+            try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("audio/*").addCategory(Intent.CATEGORY_OPENABLE),AZAN);}
+            catch(ActivityNotFoundException e){azanImportSlot=-1;emit("azanStatus","Pemilih audio tidak tersedia.");}
+        });}
+        @JavascriptInterface public void removeAzan(int slot){runOnUiThread(()->{
+            if(!AzanFiles.valid(slot)||azanCopying)return;
+            AzanService.stop(MainActivity.this);AzanFiles.remove(MainActivity.this,slot);sendAzanInfo(slot);emit("azanStatus","Audio lokal dihapus.");
+        });}
+        @JavascriptInterface public void testAzan(int slot){runOnUiThread(()->{
+            if(!resumed)return;
+            emit("azanStatus",AzanService.play(MainActivity.this,slot,true)?"Permintaan tes audio dikirim.":"Audio tidak tersedia atau volume/izin/mode senyap/DND memblokir pemutaran.");
+        });}
+        @JavascriptInterface public void stopAzan(){runOnUiThread(()->{AzanService.stop(MainActivity.this);emit("azanStatus","Audio dihentikan.");});}
         @JavascriptInterface public void notifyPrayer(String title,String text){runOnUiThread(()->{
             if(!resumed||title==null||text==null||title.length()>160||text.length()>300)return;
             postNotice(title,text);
@@ -163,6 +182,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         double heading=(Math.toDegrees(o[0])+field.getDeclination()+360)%360;
         js("window.ISTNative && window.ISTNative.heading("+heading+")");
     }
+    private void sendAzanInfo(int slot){if(AzanFiles.valid(slot))js("window.ISTNative && window.ISTNative.azanInfo("+slot+","+JSONObject.quote(AzanFiles.name(this,slot))+","+AzanFiles.volume(this,slot)+")");}
     private void notificationStatus(){emit("notificationStatus",getSystemService(NotificationManager.class).areNotificationsEnabled()?"Notifikasi Android diizinkan.":"Notifikasi dinonaktifkan di pengaturan Android.");}
     private void postNotice(String title,String body){
         if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return;
@@ -175,6 +195,20 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onActivityResult(request,result,data);
         Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
         if(request==OPEN&&chooser!=null){chooser.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);chooser=null;}
+        if(request==AZAN){
+            int slot=azanImportSlot;azanImportSlot=-1;
+            if(uri!=null&&AzanFiles.valid(slot)&&"content".equals(uri.getScheme())&&!azanCopying){
+                azanCopying=true;emit("azanStatus","Menyalin audio…");
+                Context app=getApplicationContext();
+                new Thread(()->{
+                    String msg;
+                    try{AzanFiles.copy(app,slot,uri);msg="Audio tersimpan offline.";}
+                    catch(Exception e){msg="Impor gagal; audio sebelumnya dipertahankan. Gunakan audio maksimum 20 MiB/10 menit.";}
+                    final String status=msg;
+                    runOnUiThread(()->{azanCopying=false;sendAzanInfo(slot);emit("azanStatus",status);});
+                },"ist-azan-import").start();
+            }
+        }
         if(request==SAVE){String text=pendingText;pendingText=null;if(uri!=null&&text!=null&&"content".equals(uri.getScheme()))try(OutputStream out=getContentResolver().openOutputStream(uri,"w")){if(out==null)throw new java.io.IOException();out.write(text.getBytes(StandardCharsets.UTF_8));toast("File tersimpan.");}catch(Exception e){toast("Gagal menyimpan file.");}}
     }
     @Override protected void onResume(){super.onResume();resumed=true;if(web!=null){web.onResume();js("window.ISTNative && window.ISTNative.locationResume && window.ISTNative.locationResume()");}}
