@@ -19,7 +19,7 @@
   }
   function links(){if(!selected)return;const {lat,lon}=selected;$('openGoogleMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lon);$('openOSM').href='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=16/'+lat+'/'+lon}
   function select(p,recenter=true){
-   sequence++;
+   sequence++;online.stopCamera();online.closeMap();
    const r=P.proposal(p,Date.now(),Intl.DateTimeFormat().resolvedOptions().timeZone);
    selected=r;if(recenter){center={lat:r.lat,lon:r.lon};zoom=Math.max(zoom,4)}draw();links();
    onSelect(r);onStatus((r.source==='google-center'?'PERHATIAN: pusat tampilan peta, bukan pin. ':'')+(r.accuracy!==null?'Akurasi dilaporkan '+Math.round(r.accuracy)+' m. ':'')+root.ISTGeographic.label(r.geo)+' · periksa koordinat dan zona, lalu simpan.');
@@ -33,7 +33,7 @@
   $('mapZoomOut').onclick=()=>{zoom=Math.max(1,zoom/2);draw()};
   canvas.onclick=e=>safe(()=>{const r=canvas.getBoundingClientRect(),scale=canvas.width/360*zoom;const lon=center.lon+((e.clientX-r.left)*canvas.width/r.width-canvas.width/2)/scale,lat=center.lat-((e.clientY-r.top)*canvas.height/r.height-canvas.height/2)/scale;select(P.point(lat,lon,'map-point'),true)});
   if(root.ISTAndroid){$('openGoogleMap').target='_self';$('openOSM').target='_self'}
-  for(const id of ['lat','lon','name','zoneInput','tz','locationMode'])$(id).addEventListener('input',()=>{sequence++});
+  for(const id of ['lat','lon','name','zoneInput','tz','locationMode'])$(id).addEventListener('input',()=>{sequence++;online.stopCamera();online.closeMap()});
   $('windowsLocate').hidden=!desktop;
   $('windowsLocate').onclick=async()=>{const id=++sequence;onStatus('Meminta lokasi Windows…');try{const x=await desktop.locate();if(id!==sequence||!$('dialog').open)return;select(P.point(x.lat,x.lon,'windows-estimate',x.accuracy))}catch(e){if(id===sequence)onStatus('Lokasi Windows tidak tersedia: '+e.message+' · pilih kota/peta.')}};
   $('locationShare').onclick=()=>safe(()=>{const c=getCfg(),l=getLocation();if(l.mode==='automatic'&&(!l.last||Date.now()-l.last.at>86400000))throw Error('Perbarui GPS terlebih dahulu.');const accuracy=l.last&&Math.abs(c.lat-l.last.lat)<.0001&&Math.abs(c.lon-l.last.lon)<.0001?l.last.accuracy:null;$('locationCode').value=P.transfer(c,Date.now(),accuracy);online.showQR($('locationCode').value);$('locationCode').select();onStatus('QR dan kode memuat koordinat lokasi tersimpan. Salin hanya ke perangkat tepercaya di lokasi yang sama.')});
