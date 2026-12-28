@@ -82,6 +82,20 @@ final class PrayerAlarms {
         }catch(Exception e){clear(c);return "Android · rencana alarm ditolak; jadwal lama dibatalkan.";}
     }
     private static String stamp(long t){SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.ROOT);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.format(new Date(t))+" UTC";}
+    // Status polling must not cancel an alarm already due and queued for delivery.
+    static String status(Context c){
+        JSONObject p=read(c);long now=System.currentTimeMillis();
+        if(p==null)return "Android · tidak ada rencana alarm tersimpan.";
+        if(staleZone(c,p)||p.optLong("expires")<=now){clear(c);return "Android · rencana kedaluwarsa/zona berubah; perbarui lokasi.";}
+        if(!notifications(c))return "Android · izin notifikasi diperlukan.";
+        if(!exact(c))return "Android · izin alarm presisi diperlukan.";
+        JSONArray events=p.optJSONArray("events");
+        JSONObject first=events==null?null:events.optJSONObject(0);
+        if(first==null)return "Android · tidak ada pengingat tersisa; buka aplikasi untuk memperbarui.";
+        PendingIntent pi=PendingIntent.getBroadcast(c,REQUEST,alarmIntent(c),PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);
+        if(pi==null)return restore(c);
+        return "Android · "+events.length()+" pengingat native; berikut "+stamp(first.optLong("due"))+"; cakupan hingga "+stamp(p.optLong("expires"))+".";
+    }
     static String restore(Context c){
         cancel(c);channel(c);
         JSONObject p=read(c);long now=System.currentTimeMillis();

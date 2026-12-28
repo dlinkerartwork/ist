@@ -12,3 +12,10 @@ const polar={...c,lat:90,lon:0,zone:'manual',tz:0};assert.equal(P.build(now,pola
 const london=P.build(now,{...c,name:'London',lat:51.5,lon:-.12,zone:'Europe/London',tz:0});assert.notEqual(london.events[0].prayer,a.events[0].prayer);
 const next=P.build(a.events[0].due,c);assert(!next.events.some(x=>x.id===a.events[0].id));
 console.log(JSON.stringify({events:a.events.length,autoEvents:auto.events.length,regional:'PASS',utcLead:'PASS',expiry:'PASS',dedupe:'PASS',polar:'PASS',locationChange:'PASS'}));
+
+const fs=require('node:fs');
+for(const file of ['index.html','sw.js','android/app/build.gradle','.github/workflows/android-build.yml','package.json'])assert(fs.readFileSync(file,'utf8').includes('native-alarm-plan.js'),file);
+const app=fs.readFileSync('app.js','utf8');assert(app.includes('function checkAlarm(now){if(desktop||android)'));assert(app.includes('nativeVerifiedDeviceZone!==deviceZone()'));assert(app.includes('suspendNativeLocation();statusLocation'));
+const manifest=fs.readFileSync('android/app/src/main/AndroidManifest.xml','utf8');assert(manifest.includes('SCHEDULE_EXACT_ALARM'));assert(manifest.includes('RECEIVE_BOOT_COMPLETED'));assert(manifest.includes('android:name=".PrayerAlarmReceiver" android:exported="false"'));
+const java=fs.readFileSync('android/app/src/main/java/com/dlinkerartwork/ist/PrayerAlarms.java','utf8');assert(java.includes('setExactAndAllowWhileIdle'));assert(java.includes('AlarmManager.RTC_WAKEUP'));assert(!java.includes('setAndAllowWhileIdle('));assert(java.includes('staleZone(c,p)'));assert(java.includes('markFired(c,x.optString("id"))'));
+console.log('Native asset and integration wiring checks PASS (not Android runtime tests)');

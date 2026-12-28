@@ -103,7 +103,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         });}
         @JavascriptInterface public void replaceAlarmPlan(String plan){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.replace(MainActivity.this,plan)));}
         @JavascriptInterface public void clearAlarmPlan(){runOnUiThread(()->{PrayerAlarms.clear(MainActivity.this);emit("alarmPlanStatus","Android · rencana alarm dibatalkan.");});}
-        @JavascriptInterface public void refreshAlarmStatus(){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.restore(MainActivity.this)));}
+        @JavascriptInterface public void refreshAlarmStatus(){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.status(MainActivity.this)));}
         @JavascriptInterface public void requestExactAlarm(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=31&&!PrayerAlarms.exact(MainActivity.this)){try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(ActivityNotFoundException e){emit("alarmPlanStatus","Buka pengaturan Alarm & pengingat Android.");}}else emit("alarmPlanStatus",PrayerAlarms.restore(MainActivity.this));});}
         @JavascriptInterface public void notifyPrayer(String title,String text){runOnUiThread(()->{
             if(!resumed||title==null||text==null||title.length()>160||text.length()>300)return;
