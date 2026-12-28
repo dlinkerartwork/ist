@@ -105,3 +105,5 @@ Selected transparent IST Clock logo, Windows executable resource settings and An
 Global offline settlement packs: [GLOBAL-GEOGRAPHY.md](GLOBAL-GEOGRAPHY.md). Existing city search, GPS, network, QR and map stay available.
 
 The native EXE/APK distribution pipeline is now [Global Installer Builds](.github/workflows/global-installers.yml), embedding all GeoNames country databases; see GLOBAL-GEOGRAPHY.md.
+
+Security warning investigation and manual official signing: [OFFICIAL-SIGNING.md](OFFICIAL-SIGNING.md). Do not bypass browser malware warnings or treat successful builds as a malware clearance.

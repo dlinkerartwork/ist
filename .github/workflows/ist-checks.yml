@@ -109,3 +109,5 @@ jobs:
         run: |
           node test-native-geography.cjs
           python3 scripts/build-world-geography.py --self-test
+      - name: Official signing policy regression
+        run: node test-signing-policy.cjs

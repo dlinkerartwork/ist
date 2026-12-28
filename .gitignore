@@ -12,3 +12,7 @@ century-report.json
 century-summary.json
 century-parts/
 part-*.json
+
+*.p12
+*.pfx
+ist-signed-build.json

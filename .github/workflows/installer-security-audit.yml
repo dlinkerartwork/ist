@@ -1,0 +1,65 @@
+name: IST installer security audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/installer-security-audit.yml'
+      - 'scripts/audit-installer.sh'
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: 'Successful Global Installer Builds run ID to inspect'
+        required: true
+        default: '52246581909'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BUILD_RUN: ${{ inputs.build_run || '52246581909' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve source and artifact provenance
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > source-run.json
+          python -c 'import json; r=json.load(open("source-run.json")); assert r["path"].split("@")[0]==".github/workflows/global-installers.yml" and r["conclusion"]=="success" and r["head_branch"]=="main" and r["event"] in ("push","workflow_dispatch"); print(r["head_sha"])'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_RUN }}
+          name: IST-Clock-v1-Windows-x64
+          path: suspect
+      - name: Install and update independent scanner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav p7zip-full
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Inspect without executing
+        run: |
+          set -euo pipefail
+          mkdir -p audit-report
+          bash scripts/audit-installer.sh suspect/IST-Clock-v1-Windows-Setup.exe | tee audit-report/scan.txt
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          r=json.load(open('source-run.json'))
+          f=pathlib.Path('suspect/IST-Clock-v1-Windows-Setup.exe')
+          h=hashlib.sha256()
+          with f.open('rb') as src:
+              for b in iter(lambda:src.read(1048576),b''): h.update(b)
+          pathlib.Path('audit-report/review.json').write_text(json.dumps({'build_run':os.environ['BUILD_RUN'],'source_commit':r['head_sha'],'sha256':h.hexdigest(),'scan':'no-detection'},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: IST-installer-security-report
+          path: audit-report/
+          if-no-files-found: warn
+          retention-days: 14

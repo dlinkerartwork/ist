@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),{config}=require('./scripts/signed-windows-config.cjs'),pkg=require('./package.json');
+const c=config(pkg.build,'a'.repeat(40));
+assert.equal(pkg.build.win.signExecutable,false);
+assert.equal(c.win.signExecutable,true);assert.equal(c.forceCodeSigning,true);
+assert.equal(c.win.signtoolOptions.certificateSha1,'a'.repeat(40));assert.deepEqual(c.win.signtoolOptions.signingHashAlgorithms,['sha256']);
+assert.throws(()=>config(pkg.build,''));assert.throws(()=>config(pkg.build,'invalid'));
+assert.equal(c.nsis.runAfterFinish,false);assert.equal(c.appId,pkg.build.appId);assert.deepEqual(c.extraResources,pkg.build.extraResources);
+const w=fs.readFileSync('.github/workflows/official-signing.yml','utf8');
+assert(w.includes('workflow_dispatch:')&&!w.includes('pull_request:')&&!w.includes('contents: write'));
+assert(w.includes('inputs.reviewed == true')&&w.includes('needs: gate'));
+assert(w.includes('environment: ist-windows-signing')&&w.includes('environment: ist-android-signing'));
+assert(w.includes('apksigner" verify --verbose --print-certs')&&w.includes('verify-windows-signatures.ps1')&&w.includes('CERT_SHA256'));
+assert(w.includes('IST-world-geography-build-data')&&w.includes('--publish never')&&!w.includes('gh release create'));
+console.log('Manual signing isolation, required signature, pinned fingerprints and no publication PASS');

@@ -1,0 +1,221 @@
+name: IST v1 official signing (manual, reviewed builds only)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Platform to sign'
+        type: choice
+        options: [windows, android]
+        required: true
+      build_run:
+        description: 'Successful Global Installer Builds run of this exact main commit'
+        required: true
+      audit_run:
+        description: 'Successful installer security audit of the exact build'
+        required: true
+      reviewed:
+        description: 'I reviewed scan results and resolved Chrome malware warning before signing'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ist-official-signing
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/main' && inputs.reviewed == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.audit_run }}
+          name: IST-installer-security-report
+          path: audit-report
+      - name: Check review provenance and source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+          AUDIT_RUN: ${{ inputs.audit_run }}
+        run: python scripts/verify-signing-input.py --build "$BUILD_RUN" --audit "$AUDIT_RUN" --commit "$GITHUB_SHA"
+  windows:
+    needs: gate
+    if: inputs.target == 'windows'
+    environment: ist-windows-signing
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: IST-world-geography-build-data
+          path: assets/geography
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify data and regression
+        run: |
+          python scripts/build-world-geography.py --verify assets/geography
+          npm install --no-audit --no-fund
+          npm run test:release-assets
+          npm test
+          npm run desktop:smoke
+        env:
+          IST_REQUIRE_WORLD: '1'
+      - name: Validate credentials and prepare authentication certificate
+        shell: pwsh
+        env:
+          CLIENT_CERT: ${{ secrets.SM_CLIENT_CERT_FILE_B64 }}
+          SM_API_KEY: ${{ secrets.SM_API_KEY }}
+          SM_CLIENT_CERT_PASSWORD: ${{ secrets.SM_CLIENT_CERT_PASSWORD }}
+          SM_HOST: ${{ vars.SM_HOST }}
+          KEY_ALIAS: ${{ vars.SM_KEYPAIR_ALIAS }}
+          IST_WINDOWS_CERT_SHA1: ${{ vars.IST_WINDOWS_CERT_SHA1 }}
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($k in @('CLIENT_CERT','SM_API_KEY','SM_CLIENT_CERT_PASSWORD','SM_HOST','KEY_ALIAS','IST_WINDOWS_CERT_SHA1')){
+            if([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($k))){throw "Missing signing configuration: $k"}
+          }
+          if($env:IST_WINDOWS_CERT_SHA1 -notmatch '^[a-fA-F0-9]{40}$'){throw 'Invalid certificate thumbprint'}
+          $file=Join-Path $env:RUNNER_TEMP 'ist-client-cert.p12'
+          [IO.File]::WriteAllBytes($file,[Convert]::FromBase64String($env:CLIENT_CERT))
+          "SM_CLIENT_CERT_FILE=$file" >> $env:GITHUB_ENV
+          node scripts/signed-windows-config.cjs
+      - name: Set up DigiCert KeyLocker tools
+        uses: digicert/code-signing-software-trust-action@fae23a455ba4bde62b64fd7cb2f81ade788f5a95
+        with:
+          simple-signing-mode: false
+        env:
+          SM_HOST: ${{ vars.SM_HOST }}
+          SM_API_KEY: ${{ secrets.SM_API_KEY }}
+          SM_CLIENT_CERT_FILE: ${{ env.SM_CLIENT_CERT_FILE }}
+          SM_CLIENT_CERT_PASSWORD: ${{ secrets.SM_CLIENT_CERT_PASSWORD }}
+      - name: Sign executable and installer using CA backed key
+        shell: pwsh
+        env:
+          SM_HOST: ${{ vars.SM_HOST }}
+          SM_API_KEY: ${{ secrets.SM_API_KEY }}
+          SM_CLIENT_CERT_FILE: ${{ env.SM_CLIENT_CERT_FILE }}
+          SM_CLIENT_CERT_PASSWORD: ${{ secrets.SM_CLIENT_CERT_PASSWORD }}
+          KEY_ALIAS: ${{ vars.SM_KEYPAIR_ALIAS }}
+          IST_WINDOWS_CERT_SHA1: ${{ vars.IST_WINDOWS_CERT_SHA1 }}
+        run: |
+          $ErrorActionPreference='Stop'
+          smctl windows certsync --keypair-alias=$env:KEY_ALIAS
+          if($LASTEXITCODE -ne 0){throw 'Certificate synchronization failed'}
+          if(!(Test-Path "Cert:\CurrentUser\My\$env:IST_WINDOWS_CERT_SHA1")){throw 'Expected signing certificate missing'}
+          npx --no-install electron-builder --config ist-signed-build.json --win nsis --x64 --publish never
+          if($LASTEXITCODE -ne 0){throw 'Signed build failed'}
+          ./scripts/verify-windows-signatures.ps1 -Thumbprint $env:IST_WINDOWS_CERT_SHA1
+          python scripts/build-world-geography.py --verify dist/win-unpacked/resources/geography
+          if($LASTEXITCODE -ne 0){throw 'Geography verification failed'}
+      - name: Remove client authentication file
+        if: always()
+        shell: pwsh
+        run: |
+          Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'ist-client-cert.p12') -ErrorAction SilentlyContinue -Force
+      - name: Scan signed executable and installer with Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if(!(Get-MpComputerStatus).AntivirusEnabled){throw 'Defender unavailable; distribution blocked'}
+          Update-MpSignature
+          $scanner=Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          foreach($file in @('dist/win-unpacked','dist/IST-Clock-v1-Windows-Setup.exe')){
+            & $scanner -Scan -ScanType 3 -File (Resolve-Path $file).Path -DisableRemediation
+            if($LASTEXITCODE -ne 0){throw 'Defender detection or scan failure'}
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IST-v1-Windows-signed-review
+          path: |
+            dist/IST-Clock-v1-Windows-Setup.exe
+            dist/SHA256SUMS.txt
+            dist/PUBLISHER.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+  android:
+    needs: gate
+    if: inputs.target == 'android'
+    environment: ist-android-signing
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: IST-world-geography-build-data
+          path: assets/geography
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build unsigned non-debug release APK
+        run: |
+          set -euo pipefail
+          python scripts/build-world-geography.py --verify assets/geography
+          npm run test:release-assets
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          gradle -p android :app:assembleRelease --no-daemon
+          test -f android/app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Sign with permanent owner-supplied Android release key
+        env:
+          KEYSTORE: ${{ secrets.IST_ANDROID_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.IST_ANDROID_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.IST_ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ vars.IST_ANDROID_KEY_ALIAS }}
+          CERT_SHA256: ${{ vars.IST_ANDROID_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for k in KEYSTORE STORE_PASS KEY_PASS KEY_ALIAS CERT_SHA256; do
+            if [ -z "${!k}" ]; then echo "Missing Android signing setting: $k"; exit 1; fi
+          done
+          [[ "$CERT_SHA256" =~ ^[a-fA-F0-9]{64}$ ]]
+          ks="$(mktemp "$RUNNER_TEMP/ist-release-XXXXXX.jks")"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$ks"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p dist
+          "$BT/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out dist/IST-Clock-v1-Android-release.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/IST-Clock-v1-Android-release.apk | tee dist/SIGNING.txt
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' dist/SIGNING.txt)"
+          test "${actual,,}" = "${CERT_SHA256,,}"
+          "$BT/aapt" dump badging dist/IST-Clock-v1-Android-release.apk > dist/APK-INFO.txt
+          if grep -q '^application-debuggable' dist/APK-INFO.txt; then exit 1; fi
+          python scripts/build-world-geography.py --verify assets/geography --apk dist/IST-Clock-v1-Android-release.apk
+          (cd dist && sha256sum IST-Clock-v1-Android-release.apk > SHA256SUMS.txt)
+      - name: Scan signed APK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          clamscan --infected --max-filesize=1500M --max-scansize=2000M --alert-exceeds-max=yes dist/IST-Clock-v1-Android-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IST-v1-Android-signed-review
+          path: |
+            dist/IST-Clock-v1-Android-release.apk
+            dist/SHA256SUMS.txt
+            dist/SIGNING.txt
+            dist/APK-INFO.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
