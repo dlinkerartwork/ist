@@ -1,6 +1,7 @@
 'use strict';
 const {app,BrowserWindow,Tray,Menu,Notification,ipcMain,nativeImage,shell,session,powerMonitor}=require('electron');
-const path=require('node:path'),{pathToFileURL}=require('node:url');
+const path=require('node:path'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),os=require('node:os');
+let smokeAudioDir=null;
 const {createAlarm}=require('./alarm.cjs');
 const {createStore,slot}=require('./azan.cjs');
 let azanStore=null,alarmSerial=Promise.resolve(),alarmEpoch=0;
@@ -11,7 +12,7 @@ let win=null,tray=null,quitting=false,timer=null,notifications=new Set(),current
 const smoke=process.argv.includes('--ist-smoke');
 const scheduler=createAlarm({notify:showAlarm});
 function stopAzan(){alarmEpoch++;if(win&&!win.isDestroyed())win.webContents.send('ist:azan-stop');}
-function showAlarm(event){const epoch=alarmEpoch;alarmSerial=alarmSerial.then(async()=>{if(epoch!==alarmEpoch&&event.kind)return;let audio=null;if(event.kind==='entry'&&azanStore)try{audio=await azanStore.audio(event.slot)}catch(e){console.error('Azan read failed',e)}if(epoch!==alarmEpoch&&event.kind)return;const custom=Boolean(audio);if(custom&&audio.volume>0&&win&&!win.isDestroyed())win.webContents.send('ist:azan-play',audio);notifyAlarm(event,custom)}).catch(console.error);}
+function showAlarm(event){const epoch=alarmEpoch;alarmSerial=alarmSerial.then(async()=>{if(epoch!==alarmEpoch&&event.kind)return;let audio=null;if(event.kind==='entry'&&azanStore)try{audio=await azanStore.audio(event.slot)}catch(e){console.error('Azan read failed',e)}if(epoch!==alarmEpoch&&event.kind)return;const custom=Boolean(audio&&win&&!win.isDestroyed());if(custom&&audio.volume>0&&win&&!win.isDestroyed())win.webContents.send('ist:azan-play',audio);notifyAlarm(event,custom)}).catch(console.error);}
 function notifyAlarm(event,custom=false){
  if(Notification.isSupported()){const n=new Notification({title:event.title,body:event.body,icon:iconPath,silent:custom});notifications.add(n);n.on('close',()=>notifications.delete(n));n.on('failed',()=>notifications.delete(n));n.on('click',()=>{notifications.delete(n);show()});n.show();}
  if(win&&!win.isDestroyed())win.webContents.send('ist:alarm',event);
@@ -44,6 +45,9 @@ function createWindow(){
    if(!previewOK)throw Error('Universal preview smoke assertion failed');
    const geoOK=await win.webContents.executeJavaScript("(()=>{const before=localStorage.getItem('ist-settings-v2');document.getElementById('settings').click();document.getElementById('lat').value='-6.97';document.getElementById('lon').value='110.42';document.getElementById('geoCheck').click();const ok=document.getElementById('zoneInput').value==='Asia/Jakarta'&&document.getElementById('geoFormInfo').textContent.includes('Semarang')&&localStorage.getItem('ist-settings-v2')===before;document.getElementById('close').click();return Boolean(ok)})()");
    if(!geoOK)throw Error('Geographic timezone smoke assertion failed');
+   const audioOK=await win.webContents.executeJavaScript("(async()=>{const b=new Uint8Array(8044),v=new DataView(b.buffer),tag=(p,s)=>{for(let i=0;i<s.length;i++)b[p+i]=s.charCodeAt(i)};tag(0,'RIFF');v.setUint32(4,b.length-8,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);tag(36,'data');v.setUint32(40,8000,true);b.fill(128,44);const d=window.istDesktop;await d.azanSave(0,'smoke.wav',b,1000);await d.azanVolume(0,40);const info=await d.azanInfo(0),a=await d.azanTest(0),url=URL.createObjectURL(new Blob([a.bytes],{type:a.mime}));try{const audio=new Audio();const duration=await new Promise((resolve,reject)=>{audio.onloadedmetadata=()=>resolve(audio.duration);audio.onerror=()=>reject(Error('WAV decode failed'));audio.src=url;audio.load()});await d.azanStop();await d.azanRemove(0);return info.name==='smoke.wav'&&info.volume===40&&Math.abs(duration-1)<.01&&!(await d.azanInfo(0)).name&&!document.getElementById('azanPanel').hidden}catch(e){throw e}finally{URL.revokeObjectURL(url)}})()");
+   if(!audioOK)throw Error('Desktop audio IPC and WAV metadata smoke assertion failed');
+   console.log('IST desktop audio IPC/metadata smoke PASS');
    console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
   }catch(e){console.error(e);app.exit(1)}});
  }else if(!process.argv.includes('--tray'))win.once('ready-to-show',()=>win?.show());
@@ -58,7 +62,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   session.defaultSession.setPermissionCheckHandler(()=>false);
   // All local app files remain offline. External links are opened outside Electron.
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_details,callback)=>callback({cancel:true}));
-  azanStore=createStore(path.join(app.getPath('userData'),'azan-v1'));
+  if(smoke){smokeAudioDir=fs.mkdtempSync(path.join(os.tmpdir(),'ist-azan-smoke-'));app.on('quit',()=>{try{fs.rmSync(smokeAudioDir,{recursive:true,force:true})}catch{}})}
+  azanStore=createStore(smoke?smokeAudioDir:path.join(app.getPath('userData'),'azan-v1'));
   ipcMain.handle('ist:sync',(e,cfg,dual)=>{trusted(e);if(!cfg||typeof cfg!=='object'||JSON.stringify(cfg).length>130000)throw Error('Invalid settings');const next=E.validate({...E.defaults,...cfg});if(!next.alarm||(currentCfg&&['lat','lon','zone','tz'].some(k=>currentCfg[k]!==next[k])))stopAzan();currentCfg=next;scheduler.configure(currentCfg,dual===true);return true});
   ipcMain.handle('ist:azan-info',(e,n)=>{trusted(e);return azanStore.info(slot(n))});
   ipcMain.handle('ist:azan-save',(e,n,name,bytes,duration)=>{trusted(e);return azanStore.save(slot(n),name,bytes,duration)});

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),E=require('./engine.js'),{createAlarm}=require('./desktop/alarm.cjs'),{createStore,format}=require('./desktop/azan.cjs');
 async function run(){
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ist-azan-'));try{
-  const s=createStore(dir),bytes=Buffer.alloc(44);bytes.write('RIFF');bytes.write('WAVE',8);
+  const s=createStore(dir),bytes=Buffer.alloc(8044,128);bytes.write('RIFF');bytes.writeUInt32LE(8036,4);bytes.write('WAVE',8);bytes.write('fmt ',12);bytes.writeUInt32LE(16,16);bytes.writeUInt16LE(1,20);bytes.writeUInt16LE(1,22);bytes.writeUInt32LE(8000,24);bytes.writeUInt32LE(8000,28);bytes.writeUInt16LE(1,32);bytes.writeUInt16LE(8,34);bytes.write('data',36);bytes.writeUInt32LE(8000,40);
   assert.equal(format(bytes),'audio/wav');assert.throws(()=>format(Buffer.alloc(44)));
   assert.equal((await s.info(0)).name,'');await s.save(0,'subuh.wav',bytes,1000);await s.volume(0,40);await s.save(1,'zuhur.wav',bytes,2000);
   assert.equal((await s.audio(0)).volume,40);assert.equal((await s.info(1)).volume,70);assert.equal((await createStore(dir).info(0)).name,'subuh.wav');
