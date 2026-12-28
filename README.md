@@ -83,3 +83,5 @@ Candidate technical validation and separate C1 century audit: [UNIVERSAL-VALIDAT
 Automatic foreground location (Android/web): [LOCATION.md](LOCATION.md). Opt-in, offline retained fix, import safety; geographic timezone lookup pending.
 
 Offline approximate timezone lookup and reference places: [GEOGRAPHIC-TIMEZONE.md](GEOGRAPHIC-TIMEZONE.md).
+
+Android native regional prayer reminders (bounded offline plan, exact-alarm permission): [NATIVE-ALARM.md](NATIVE-ALARM.md). Full azan playback and physical-device testing pending.

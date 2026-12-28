@@ -77,3 +77,5 @@ jobs:
         run: node test-location.cjs
       - name: Geographic timezone lookup, DST and conflict guards
         run: node test-geographic-timezone.cjs
+      - name: Regional native alarm UTC plan and expiry
+        run: node test-native-alarm-plan.cjs

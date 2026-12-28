@@ -43,7 +43,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         sensors=(SensorManager)getSystemService(SENSOR_SERVICE);
         rotation=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         NotificationManager nm=getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Pengingat salat IST (aplikasi aktif)",NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Tes notifikasi IST",NotificationManager.IMPORTANCE_DEFAULT));
+        PrayerAlarms.channel(this);
         FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(Color.rgb(11,22,38));
         web=new WebView(this);frame.addView(web,new FrameLayout.LayoutParams(-1,-1));
         setContentView(frame);
@@ -100,6 +101,10 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void requestNotifications(){runOnUiThread(()->{
             if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFY);else notificationStatus();
         });}
+        @JavascriptInterface public void replaceAlarmPlan(String plan){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.replace(MainActivity.this,plan)));}
+        @JavascriptInterface public void clearAlarmPlan(){runOnUiThread(()->{PrayerAlarms.clear(MainActivity.this);emit("alarmPlanStatus","Android · rencana alarm dibatalkan.");});}
+        @JavascriptInterface public void refreshAlarmStatus(){runOnUiThread(()->emit("alarmPlanStatus",PrayerAlarms.restore(MainActivity.this)));}
+        @JavascriptInterface public void requestExactAlarm(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=31&&!PrayerAlarms.exact(MainActivity.this)){try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(ActivityNotFoundException e){emit("alarmPlanStatus","Buka pengaturan Alarm & pengingat Android.");}}else emit("alarmPlanStatus",PrayerAlarms.restore(MainActivity.this));});}
         @JavascriptInterface public void notifyPrayer(String title,String text){runOnUiThread(()->{
             if(!resumed||title==null||text==null||title.length()>160||text.length()>300)return;
             postNotice(title,text);
@@ -117,7 +122,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants){
         super.onRequestPermissionsResult(code,permissions,grants);
         if(code==GPS){locationPermissionPending=false;if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate();else finishLocationError("Izin lokasi ditolak; gunakan preset/manual.",true);}
-        if(code==NOTIFY)notificationStatus();
+        if(code==NOTIFY){notificationStatus();emit("alarmPlanStatus",PrayerAlarms.restore(this));}
     }
     private void stopLocation(){if(timeout!=null){handler.removeCallbacks(timeout);timeout=null;}if(listener!=null){try{locations.removeUpdates(listener);}catch(Exception ignored){}listener=null;}}
     private void locationFailure(int id,String msg,boolean denied){js("window.ISTNative && window.ISTNative.locationError("+JSONObject.quote(msg)+","+id+","+denied+")");}
