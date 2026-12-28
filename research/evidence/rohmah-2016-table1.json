@@ -1,0 +1,189 @@
+{
+  "kind": "published-derived-angle-table",
+  "citation": "Nihayatur Rohmah (2016), The Effect of atmospheric humidity level to the determination of Islamic Fajr/morning prayer time and twilight appearance, J. Phys.: Conf. Ser. 771 012048, Table 1, p. 3.",
+  "doi": "10.1088/1742-6596/771/1/012048",
+  "url": "https://doi.org/10.1088/1742-6596/771/1/012048",
+  "license": "CC BY 3.0",
+  "transcription": "Extracted PDF text; screenshot failed. DMS magnitudes transcribed from negative altitudes. Exact observer coordinates and timestamp uncertainty not supplied. Not raw field records. Paper narrative minimum conflicts with row 20.",
+  "utcOffsetHours": 7,
+  "event": "image-based-dawn",
+  "reportedMeanDms": "18:39:29.4",
+  "rows": [
+    {
+      "row": 1,
+      "date": "2010-10-11",
+      "site": "Juwiring",
+      "localTime": "04:02:09",
+      "depressionDms": "19:09:05",
+      "status": "reported-detection"
+    },
+    {
+      "row": 2,
+      "date": "2010-07-21",
+      "site": "Juwiring",
+      "localTime": "04:31:10",
+      "depressionDms": "19:33:50",
+      "status": "reported-detection"
+    },
+    {
+      "row": 3,
+      "date": "2010-07-23",
+      "site": "Juwiring",
+      "localTime": "04:37:44",
+      "depressionDms": "18:02:08",
+      "status": "reported-detection"
+    },
+    {
+      "row": 4,
+      "date": "2013-07-27",
+      "site": "Juwiring",
+      "localTime": "04:25:36",
+      "depressionDms": "20:52:29",
+      "status": "reported-detection"
+    },
+    {
+      "row": 5,
+      "date": "2013-07-29",
+      "site": "Juwiring",
+      "localTime": "04:22:03",
+      "depressionDms": "21:41:48",
+      "status": "reported-detection"
+    },
+    {
+      "row": 6,
+      "date": "2013-08-01",
+      "site": "Juwiring",
+      "localTime": "04:33:01",
+      "depressionDms": "19:02:45",
+      "status": "reported-detection"
+    },
+    {
+      "row": 7,
+      "date": "2013-08-19",
+      "site": "Juwiring",
+      "localTime": "04:05:16",
+      "depressionDms": "24:53:20",
+      "status": "reported-detection"
+    },
+    {
+      "row": 8,
+      "date": "2013-08-20",
+      "site": "Juwiring",
+      "localTime": "04:34:21",
+      "depressionDms": "17:43:47",
+      "status": "reported-detection"
+    },
+    {
+      "row": 9,
+      "date": "2012-07-22",
+      "site": "Pati",
+      "localTime": "04:27:03",
+      "depressionDms": "19:50:38",
+      "status": "reported-detection"
+    },
+    {
+      "row": 10,
+      "date": "2012-07-23",
+      "site": "Pati",
+      "localTime": "04:37:23",
+      "depressionDms": "17:25:34",
+      "status": "reported-detection"
+    },
+    {
+      "row": 11,
+      "date": "2012-09-22",
+      "site": "Pati",
+      "localTime": "04:19:56",
+      "depressionDms": "17:03:02",
+      "status": "reported-detection"
+    },
+    {
+      "row": 12,
+      "date": "2012-09-23",
+      "site": "Pati",
+      "localTime": "04:16:49",
+      "depressionDms": "17:41:27",
+      "status": "reported-detection"
+    },
+    {
+      "row": 13,
+      "date": "2010-08-19",
+      "site": "Kaibon",
+      "localTime": "04:19:27",
+      "depressionDms": "20:41:44",
+      "status": "reported-detection"
+    },
+    {
+      "row": 14,
+      "date": "2010-08-20",
+      "site": "Kaibon",
+      "localTime": "04:29:07",
+      "depressionDms": "18:15:55",
+      "status": "reported-detection"
+    },
+    {
+      "row": 15,
+      "date": "2010-08-23",
+      "site": "Kaibon",
+      "localTime": "04:20:17",
+      "depressionDms": "20:10:07",
+      "status": "reported-detection"
+    },
+    {
+      "row": 16,
+      "date": "2011-02-07",
+      "site": "Kaibon",
+      "localTime": null,
+      "depressionDms": null,
+      "status": "cloud-obscured"
+    },
+    {
+      "row": 17,
+      "date": "2011-02-09",
+      "site": "Sedoro",
+      "localTime": null,
+      "depressionDms": null,
+      "status": "cloud-obscured"
+    },
+    {
+      "row": 18,
+      "date": "2011-07-06",
+      "site": "Merbabu",
+      "localTime": "04:39:04",
+      "depressionDms": "17:33:27",
+      "status": "reported-detection"
+    },
+    {
+      "row": 19,
+      "date": "2012-09-18",
+      "site": "Yogjakarta",
+      "localTime": "04:20:58",
+      "depressionDms": "18:03:55",
+      "status": "reported-detection"
+    },
+    {
+      "row": 20,
+      "date": "2010-10-11",
+      "site": "Bandung",
+      "localTime": "04:36:10",
+      "depressionDms": "14:02:34",
+      "status": "reported-detection"
+    },
+    {
+      "row": 21,
+      "date": "2010-10-12",
+      "site": "Bandung",
+      "localTime": "04:28:15",
+      "depressionDms": "15:51:27",
+      "status": "reported-detection"
+    },
+    {
+      "row": 22,
+      "date": "2010-10-15",
+      "site": "Bandung",
+      "localTime": "04:28:10",
+      "depressionDms": "15:30:46",
+      "status": "reported-detection"
+    }
+  ]
+}

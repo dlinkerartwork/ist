@@ -1,0 +1,44 @@
+[
+  {
+    "doi": "10.1088/1742-6596/771/1/012048",
+    "event": "image-based-dawn",
+    "level": "published-row-table",
+    "scope": "Indonesia, 20 detections and 2 cloud exclusions"
+  },
+  {
+    "doi": "10.1088/1742-6596/1523/1/012007",
+    "event": "photometric-dawn",
+    "level": "aggregate",
+    "scope": "83 measurements, five Indonesian sites; recommendation 18.5°"
+  },
+  {
+    "url": "https://ir.uitm.edu.my/id/eprint/60126/",
+    "event": "photometric-dawn-and-dusk",
+    "level": "aggregate",
+    "scope": "574 observation days, five Malaysian sites; average tendency 17.6–18.7°"
+  },
+  {
+    "url": "https://neuseal.mod.gov.my/neuseal/Record/ukm-12670/Description",
+    "event": "image-based-dawn",
+    "level": "aggregate",
+    "scope": "64 days Malaysia/Indonesia; mean 16.67°, range 14.5–18.5°"
+  },
+  {
+    "url": "https://knova.um.edu.my/research_publications_2011_2015/2082/",
+    "event": "photometric-dusk",
+    "level": "aggregate",
+    "scope": "West coast Malaysia; annual average range 17.3–19.5°"
+  },
+  {
+    "url": "https://journal.ummat.ac.id/index.php/orbita/article/view/11363",
+    "event": "photometric-dusk",
+    "level": "aggregate",
+    "scope": "12 days, Indonesia; range 16°22′17″–17°28′47″"
+  },
+  {
+    "url": "https://uijournal.usim.edu.my/index.php/uij/article/view/269",
+    "event": "photometric-dawn-and-dusk",
+    "level": "aggregate",
+    "scope": "Multi-country research, reports around 12–13°; not pooled"
+  }
+]

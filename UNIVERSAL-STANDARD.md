@@ -37,3 +37,5 @@ Daily century audit infrastructure: [CENTURY-VALIDATION.md](CENTURY-VALIDATION.m
 Twilight research and observation ingestion: [TWILIGHT-RESEARCH.md](TWILIGHT-RESEARCH.md). Literature review and geometric simulations only; no field dataset or universal angle selected.
 
 Clock stability research: [CLOCK-STABILITY.md](CLOCK-STABILITY.md). Fixed-anchor feasibility limits and optional-anchor subset experiment; no universal policy selected.
+
+Published observation evidence audit and Asr/polar comparison: [HISAB-VALIDATION.md](HISAB-VALIDATION.md). Field-validation gate remains open; polar shadow solver correction required; no final policy selected.

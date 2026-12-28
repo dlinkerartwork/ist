@@ -7,12 +7,13 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs && node test-sunnah.cjs && node test-restrictions.cjs && node test-ten-anchors.cjs && node test-worship.cjs && node test-lunar.cjs && node test-month-decision.cjs && node test-special-worship.cjs && node test-universal-research.cjs && node test-century-audit.cjs && node test-astronomical-day.cjs && node test-twilight.cjs && node test-clock-stability.cjs",
+    "test": "node test-engine.cjs && node test-global.cjs && node test-regional.cjs && node test-accuracy.cjs && node test-desktop.cjs && node test-sunnah.cjs && node test-restrictions.cjs && node test-ten-anchors.cjs && node test-worship.cjs && node test-lunar.cjs && node test-month-decision.cjs && node test-special-worship.cjs && node test-universal-research.cjs && node test-century-audit.cjs && node test-astronomical-day.cjs && node test-twilight.cjs && node test-clock-stability.cjs && node test-hisab-validation.cjs",
     "desktop:smoke": "electron . --ist-smoke",
     "build:windows": "electron-builder --win nsis --x64 --publish never",
     "research:century": "node research/century-audit.cjs",
     "research:twilight": "node research/twilight.cjs simulate",
-    "research:stability": "node research/clock-stability.cjs"
+    "research:stability": "node research/clock-stability.cjs",
+    "research:hisab": "node research/hisab-validation.cjs"
   },
   "devDependencies": {
     "electron": "45.8.2",
