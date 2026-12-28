@@ -3,3 +3,5 @@
 .prayer.caution span:first-child{color:var(--gold)}.prayer.caution-active{background:var(--active);outline:1px solid var(--gold);border-radius:8px}.prayer{overflow-wrap:anywhere}.prayer span{min-width:0}
 
 nav{flex-wrap:wrap}nav button{min-width:fit-content}#androidCompass{margin-top:12px}#androidCompass button{margin-right:6px}
+
+.u-clock{font-size:clamp(40px,10vw,90px)}.u-compare{white-space:normal}.u-compare td,.u-compare th{font-size:11px;overflow-wrap:anywhere}.u-compare th:last-child,.u-compare td:last-child{text-align:left}#universal .fields{margin-top:12px}#uCertainty{line-height:1.6}#uOptional .prayer{font-size:13px}

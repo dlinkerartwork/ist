@@ -75,3 +75,5 @@ Global calendar decision research: [GLOBAL-CALENDAR.md](GLOBAL-CALENDAR.md); pin
 Research-only IST-UHC C1: [IST-UHC-CANDIDATE.md](IST-UHC-CANDIDATE.md). Numbered provisional calendar with explicit source status and local sunset lookup; no activation.
 
 Integrated research specification: [IST-UNIVERSAL-SPEC.md](IST-UNIVERSAL-SPEC.md) (UTS/UHS/UHC C1, isolated preview contract, production blocked).
+
+Universal C1 experimental tab (offline, isolated from regional settings and alarms): [UNIVERSAL-PREVIEW.md](UNIVERSAL-PREVIEW.md).

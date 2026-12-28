@@ -65,3 +65,7 @@ jobs:
         run: node test-uhc-candidate.cjs
       - name: Integrated universal research contract and isolation
         run: node test-universal-contract.cjs
+      - name: Verify generated offline universal preview bundle and UI contract
+        run: |
+          node research/build-universal-preview.cjs --check
+          node test-universal-preview.cjs

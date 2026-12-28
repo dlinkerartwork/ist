@@ -12,3 +12,5 @@ snapshot(utcEpochMs, explicitLocation, researchCalendar, mode='strict') returns 
 
 ## Evidence and gates
 Run 52204081879 completed: 1237 starts, 1236 closed months, 546 provisional, 561 sample-positive, 130 proxy-positive, zero continuity issues. Not certified. Earlier solar century evaluated 18/18 policy, not C1 18.5/18. Gates: reviewed independent dawn/dusk observations, fiqh review, candidate solar century audit, exact PKG2/negative coverage and official calendar comparison, polar boundary, skipped civil dates, device UAT and explicit approval. Production gate always denies for this research revision. Run node test-universal-contract.cjs. Tests verify component/anchor consistency, inverse round trip, local sunset, polar estimate isolation, coverage, date-line label distinction, regional settings isolation and closed activation gate. Existing date-line discontinuities and local sunset approximation remain limitations.
+
+Experimental UI: [UNIVERSAL-PREVIEW.md](UNIVERSAL-PREVIEW.md). Isolated offline preview only, no production authorization.

@@ -35,6 +35,8 @@ function createWindow(){
   win.webContents.once('did-finish-load',async()=>{try{
    const ok=await win.webContents.executeJavaScript("Boolean(window.istDesktop && document.getElementById('clock') && window.Engine && Engine.fixed.join(',')==='240,720,900,1080,1140' && !document.getElementById('error').textContent)");
    if(!ok)throw Error('Renderer smoke assertion failed');
+   const previewOK=await win.webContents.executeJavaScript("(()=>{const before=localStorage.getItem('ist-settings-v2');document.querySelector('[data-tab=universal]').click();document.getElementById('uInstant').value='2026-12-28T03:00:00';document.getElementById('uApply').click();const ok=window.ISTUniversalPreview&&!ISTUniversalPreview.gate().allowed&&document.getElementById('uCompare').children.length===5&&document.getElementById('uHijri').textContent.includes('Rajab')&&document.getElementById('uError').hidden&&localStorage.getItem('ist-settings-v2')===before;document.querySelector('[data-tab=home]').click();return Boolean(ok)})()");
+   if(!previewOK)throw Error('Universal preview smoke assertion failed');
    console.log('IST desktop smoke PASS');clearTimeout(deadline);app.exit(0);
   }catch(e){console.error(e);app.exit(1)}});
  }else if(!process.argv.includes('--tray'))win.once('ready-to-show',()=>win?.show());
