@@ -1,0 +1,26 @@
+{
+  "assets/azan/Adzan.mp3": {
+    "bytes": 1423360,
+    "sha256": "43ade766272ff9c89c86908959df6ddd7f3a34961897caf09f965a3841e1bcd2"
+  },
+  "assets/azan/Adzan_Subuh.mp3": {
+    "bytes": 706744,
+    "sha256": "29b076d0e0eb2b279768d3e7a7787144131435400be2ddc3ed00049d60e2db34"
+  },
+  "assets/branding/ist-clock.ico": {
+    "bytes": 134132,
+    "sha256": "ac1ff0afd257be495bfec3877044241f1b0bb6874ab6f876aa67607b6a3e3fbf"
+  },
+  "assets/branding/ist-clock.png": {
+    "bytes": 1334677,
+    "sha256": "5bb22ab578c3b91ffc35aa662f5fdd124900e69586d23b37bd33a4272fa33cce"
+  },
+  "icon-192.png": {
+    "bytes": 53742,
+    "sha256": "c6767d9469c9d902c32bdb9fb410211c053531ae0f4b1134224b86409884a501"
+  },
+  "icon-512.png": {
+    "bytes": 264398,
+    "sha256": "70679ca014c603aad9003cb68ba9b1f4ec0c4b146c9f944836ab8a94528a5e1a"
+  }
+}
